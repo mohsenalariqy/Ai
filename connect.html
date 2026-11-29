@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ربط الحسابات | مساعد التسويق الذكي</title>
+<style>
+:root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--ok:#2e7d4f;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}
+header h1{font-size:18px;margin:0}
+header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.card .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:#fbf7ea;display:flex;align-items:center;justify-content:center;flex:none}
+.card .tx{flex:1}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:700}
+button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
+.ok{color:var(--ok);font-weight:700;font-size:13px}
+.res{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;font-size:14px}
+.res li{margin:4px 0}
+.beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><h1>ربط حساباتك</h1><a href="./">← الرجوع للمساعد</a></header>
+<main>
+<span class="beta">الإصدار التجريبي — قيد التطوير</span>
+<p style="color:var(--muted);font-size:14px;margin-top:0">اربط حساباتك مرة وحدة، والمساعد يقرأ أداء نشاطك ويقترح عليك خطوات التسويق. ما ننشر ولا نغيّر شي بدون موافقتك.</p>
+
+<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل</h3><p id="gstat">Search Console وGoogle Analytics وأدسنس (قراءة فقط)</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button></div>
+<div id="gres"></div>
+
+<div class="card"><div class="ic">📣</div><div class="tx"><h3>إعلانات جوجل / أدسنس</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
+<div class="card"><div class="ic">f</div><div class="tx"><h3>فيسبوك وانستجرام</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
+<div class="card"><div class="ic">♪</div><div class="tx"><h3>تيكتوك</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ضع هنا معرّف عميل OAuth (Web client ID) من Google Cloud. هو معرّف عام وليس سرًا. */
+const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
+const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/adsense.readonly';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tokenClient;
+if(!GOOGLE_CLIENT_ID){ $('gbtn').disabled = true; $('gbtn').textContent = 'قريبًا'; }
+$('gbtn').onclick = () => {
+  if(!window.google || !google.accounts){ $('gstat').textContent = 'تعذر تحميل جوجل، حدّث الصفحة'; return; }
+  tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({client_id: GOOGLE_CLIENT_ID, scope: SCOPES, callback: onToken});
+  tokenClient.requestAccessToken({prompt: 'consent'});
+};
+async function api(url, tok){ const r = await fetch(url, {headers:{Authorization:'Bearer '+tok}}); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function onToken(resp){
+  if(resp.error){ $('gstat').textContent = 'لم يكتمل الربط'; return; }
+  const tok = resp.access_token;
+  $('gbtn').style.display = 'none'; $('gout').style.display = '';
+  $('gout').onclick = () => google.accounts.oauth2.revoke(tok, () => location.reload());
+  $('gstat').innerHTML = '<span class="ok">✓ تم الربط</span>';
+  let html = '<div class="res">';
+  try{ const u = await api('https://www.googleapis.com/oauth2/v3/userinfo', tok); html += '<b>الحساب:</b> ' + esc(u.email) + '<br>'; }catch(e){}
+  try{ const s = await api('https://www.googleapis.com/webmasters/v3/sites', tok);
+    const l = (s.siteEntry||[]).map(x => '<li>'+esc(x.siteUrl)+'</li>').join('');
+    html += '<b>مواقعك في Search Console:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>تعذر قراءة Search Console</p>'; }
+  try{ const a = await api('https://analyticsadmin.googleapis.com/v1beta/accountSummaries', tok);
+    const l = (a.accountSummaries||[]).flatMap(x => (x.propertySummaries||[]).map(p => '<li>'+esc(p.displayName)+'</li>')).join('');
+    html += '<b>مواقعك في Analytics:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>تعذر قراءة Analytics</p>'; }
+  try{ const ad = await api('https://adsense.googleapis.com/v2/accounts', tok);
+    const l = (ad.accounts||[]).map(x => '<li>'+esc(x.displayName||x.name)+'</li>').join('');
+    html += '<b>حسابات أدسنس:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>أدسنس غير متاح لهذا الحساب</p>'; }
+  $('gres').innerHTML = html + '</div>';
+}
+</script>
+</body>
+</html>
