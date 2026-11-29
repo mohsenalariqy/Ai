@@ -42,6 +42,8 @@ button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
 <script>
 /* ضع هنا معرّف عميل OAuth (Web client ID) من Google Cloud. هو معرّف عام وليس سرًا. */
 const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
+const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
+const MODEL = 'gemini-3.6-flash';
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/adsense.readonly';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -63,14 +65,35 @@ async function onToken(resp){
   try{ const u = await api('https://www.googleapis.com/oauth2/v3/userinfo', tok); html += '<b>الحساب:</b> ' + esc(u.email) + '<br>'; }catch(e){}
   try{ const s = await api('https://www.googleapis.com/webmasters/v3/sites', tok);
     const l = (s.siteEntry||[]).map(x => '<li>'+esc(x.siteUrl)+'</li>').join('');
-    html += '<b>مواقعك في Search Console:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>تعذر قراءة Search Console</p>'; }
+    html += '<b>مواقعك في Search Console:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>';
+    if((s.siteEntry||[]).length) window.__site = s.siteEntry[0].siteUrl; }catch(e){ html += '<p>تعذر قراءة Search Console</p>'; }
   try{ const a = await api('https://analyticsadmin.googleapis.com/v1beta/accountSummaries', tok);
     const l = (a.accountSummaries||[]).flatMap(x => (x.propertySummaries||[]).map(p => '<li>'+esc(p.displayName)+'</li>')).join('');
     html += '<b>مواقعك في Analytics:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>تعذر قراءة Analytics</p>'; }
   try{ const ad = await api('https://adsense.googleapis.com/v2/accounts', tok);
     const l = (ad.accounts||[]).map(x => '<li>'+esc(x.displayName||x.name)+'</li>').join('');
     html += '<b>حسابات أدسنس:</b><ul>' + (l || '<li>لا يوجد</li>') + '</ul>'; }catch(e){ html += '<p>أدسنس غير متاح لهذا الحساب</p>'; }
-  $('gres').innerHTML = html + '</div>';
+  $('gres').innerHTML = html + '</div><div id="rep"></div>';
+  if(window.__site) report(tok, window.__site);
+}
+
+function iso(d){ return d.toISOString().slice(0,10); }
+async function report(tok, site){
+  const box = $('rep'); box.innerHTML = '<div class="res">جاري تحليل أداء موقعك…</div>';
+  try{
+    const end = new Date(Date.now()-3*864e5), start = new Date(end.getTime()-27*864e5);
+    const r = await fetch('https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site)+'/searchAnalytics/query', {method:'POST', headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}, body: JSON.stringify({startDate: iso(start), endDate: iso(end), dimensions:['query'], rowLimit: 15})});
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json(); const rows = d.rows || [];
+    if(!rows.length){ box.innerHTML = '<div class="res">لا توجد بيانات بحث كافية لهذا الموقع بعد.</div>'; return; }
+    const tbl = rows.map(x => '<tr><td>'+esc(x.keys[0])+'</td><td>'+x.clicks+'</td><td>'+x.impressions+'</td><td>'+(x.position||0).toFixed(1)+'</td></tr>').join('');
+    box.innerHTML = '<div class="res"><b>أفضل كلمات البحث (آخر 28 يوم) — '+esc(site)+'</b><table style="width:100%;font-size:13px;margin-top:8px"><tr><th align="right">الكلمة</th><th>نقرات</th><th>ظهور</th><th>الترتيب</th></tr>'+tbl+'</table><div id="ai" style="margin-top:10px">جاري كتابة التوصيات…</div></div>';
+    const prompt = 'أنت خبير تسويق. هذه أفضل كلمات البحث لموقع '+site+' (كلمة، نقرات، ظهور، متوسط الترتيب):\n'+rows.map(x=>x.keys[0]+' | '+x.clicks+' | '+x.impressions+' | '+(x.position||0).toFixed(1)).join('\n')+'\nاكتب بالعربي 3 توصيات عملية قصيرة لتحسين الظهور والنقرات. بدون أسعار.';
+    const g = await fetch(PROXY+'/v1beta/models/'+MODEL+':generateContent', {method:'POST', headers:{'Content-Type':'application/json','x-mt-uid':localStorage.getItem('mt_uid')||''}, body: JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.7,maxOutputTokens:1024}})});
+    const gj = await g.json();
+    const t = gj.candidates && gj.candidates[0] && gj.candidates[0].content.parts.map(p=>p.text).join('');
+    $('ai').innerHTML = t ? '<b>توصيات المساعد:</b><div style="white-space:pre-wrap;margin-top:6px">'+esc(t)+'</div>' : 'تعذر توليد التوصيات الآن.';
+  }catch(e){ box.innerHTML = '<div class="res">تعذر قراءة تقرير الأداء.</div>'; }
 }
 </script>
 </body>
