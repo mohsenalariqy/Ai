@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وكيل التسويق لنشاطك | مساعد التسويق الذكي</title>
+<style>
+:root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}
+header h1{font-size:18px;margin:0}
+header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}
+input,textarea{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+button{font:inherit;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;width:100%;margin-top:14px}
+button[disabled]{opacity:.6;cursor:default}
+.beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+#out{white-space:pre-wrap;word-break:break-word}
+.copy{width:auto;padding:6px 12px;font-size:13px;margin-top:10px;background:#fbf7ea;border:1px solid var(--border)}
+.wa{display:block;text-align:center;text-decoration:none;margin-top:12px;background:#1fa855;color:#fff;border-radius:12px;padding:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>وكيل التسويق لنشاطك</h1><a href="./">← الرجوع للمساعد</a></header>
+<main>
+<span class="beta">تجربة مجانية — الإصدار التجريبي قيد التطوير</span>
+<div class="card">
+  <p style="margin-top:0">اكتب وصف نشاطك، والوكيل يطلع لك أفكار محتوى ومنشورات جاهزة تنشرها اليوم. ما يحتاج تسجيل دخول.</p>
+  <label for="desc">وصف نشاطك</label>
+  <textarea id="desc" placeholder="مثال: نقدم خدمات تأسيس الشركات والمنصات الحكومية في السعودية، والبيع عن طريق واتساب، وعملاؤنا رواد أعمال ومستثمرون"></textarea>
+  <label for="url">رابط متجرك أو موقعك (اختياري، يحسّن النتيجة)</label>
+  <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://yourstore.salla.sa" autocomplete="url">
+  <button id="go">اطلع لي المحتوى</button>
+  <p class="muted" style="margin-bottom:0">المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر.</p>
+</div>
+<div class="card" id="res" style="display:none"><div id="out"></div><button class="copy" id="cp" style="display:none">📋 نسخ الكل</button></div>
+</main>
+<script>
+const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
+const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+const $ = id => document.getElementById(id);
+let uid = localStorage.getItem('mt_uid');
+if(!uid){ uid = (crypto.randomUUID ? crypto.randomUUID() : 'u'+Date.now()+Math.random().toString(36).slice(2,12)); localStorage.setItem('mt_uid', uid); }
+const SYSTEM = 'أنت وكيل تسويق عربي محترف لأصحاب الأنشطة التجارية والخدمية والمتاجر. تكتب بلهجة بيضاء قريبة من العميل الخليجي. لا تذكر أي أسعار أو خصومات أرقام. لا تخترع خدمات أو منتجات غير مذكورة في بيانات النشاط، ولا تعد بنتائج مضمونة أو بموافقات حكومية. اختم المنشورات بدعوة للتواصل عبر واتساب.';
+function normUrl(u){ u = u.trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; try{ const x = new URL(u); return x.protocol.startsWith('http') ? x.href : ''; }catch(e){ return ''; } }
+async function readStore(u){
+  try{
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+    const r = await fetch('https://r.jina.ai/' + u, {signal: c.signal}); clearTimeout(t);
+    if(!r.ok) return '';
+    return (await r.text()).slice(0, 7000);
+  }catch(e){ return ''; }
+}
+async function gen(prompt){
+  for(const m of MODELS){
+    try{
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 45000);
+      const r = await fetch(PROXY + '/v1beta/models/' + m + ':generateContent', {method:'POST', signal:c.signal, headers:{'Content-Type':'application/json','x-mt-uid':uid}, body: JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]}, contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.8,maxOutputTokens:3000}})});
+      clearTimeout(t);
+      if(!r.ok) continue;
+      const j = await r.json();
+      const txt = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(p => p.text).join('');
+      if(txt) return txt;
+    }catch(e){}
+  }
+  return '';
+}
+$('go').onclick = async () => {
+  const url = normUrl($('url').value), desc = $('desc').value.trim();
+  if(!url && !desc){ alert('اكتب رابط متجرك أو وصف نشاطك'); return; }
+  const btn = $('go'); btn.disabled = true; btn.textContent = 'الوكيل يقرأ متجرك…';
+  $('res').style.display = ''; $('cp').style.display = 'none'; $('out').textContent = 'جاري قراءة المتجر…';
+  const page = url ? await readStore(url) : '';
+  $('out').textContent = page ? 'قرأت متجرك، جاري كتابة المحتوى…' : 'ما قدرت أقرأ صفحة المتجر، بكتب من الوصف اللي كتبته…';
+  if(!page && !desc){ $('out').textContent = 'ما قدرت أقرأ الرابط. اكتب وصف نشاطك في الخانة اللي فوق وجرّب مرة ثانية.'; btn.disabled = false; btn.textContent = 'اطلع لي المحتوى'; return; }
+  const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'وصف صاحب المتجر: ' + desc + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
+    '\nاكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات إنستجرام جاهزة للنسخ، كل واحد بهاشتاقات مناسبة (5 هاشتاقات).\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
+  const txt = await gen(prompt);
+  if(txt){ $('out').textContent = txt; $('cp').style.display = ''; }
+  else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
+  btn.disabled = false; btn.textContent = 'اطلع لي المحتوى';
+};
+$('cp').onclick = () => navigator.clipboard.writeText($('out').textContent).then(() => { $('cp').textContent = 'تم النسخ ✓'; });
+</script>
+</body>
+</html>
