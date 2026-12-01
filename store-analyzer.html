@@ -56,8 +56,14 @@ if(TURNSTILE_SITEKEY){
 }
 async function tsToken(){
   // Turnstile tokens are single-use and expire: always mint a fresh one.
+  // After reset() the old token lingers until re-solve, so wait for a CHANGED value.
+  const old = (() => { try{ return turnstile.getResponse() || ''; }catch(e){ return ''; } })();
   try{ turnstile.reset(); }catch(e){}
-  for(let i=0;i<24;i++){ const t = turnstile.getResponse(); if(t) return t; await new Promise(r=>setTimeout(r,500)); }
+  for(let i=0;i<40;i++){
+    await new Promise(r=>setTimeout(r,500));
+    let t = ''; try{ t = turnstile.getResponse() || ''; }catch(e){}
+    if(t && t !== old) return t;
+  }
   return '';
 }
 async function discoverCompetitors(store){
