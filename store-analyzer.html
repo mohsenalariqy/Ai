@@ -46,7 +46,7 @@ button[disabled]{opacity:.6;cursor:default}
 <script>
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
 const DISCOVERY = 'https://competitor-discovery.itmamsa3.workers.dev/discover';
-const TURNSTILE_SITEKEY = '0x4AAAAAAGahjk6hgeaQlfSq';
+const TURNSTILE_SITEKEY = ''; /* يعبأ عند النشر: مفتاح موقع Turnstile من لوحة Cloudflare */
 let tsReady = false;
 if(TURNSTILE_SITEKEY){
   const s = document.createElement('script');
@@ -54,16 +54,28 @@ if(TURNSTILE_SITEKEY){
   s.onload = () => { turnstile.render('#ts', {sitekey: TURNSTILE_SITEKEY, action: 'competitor_search', theme: 'light'}); tsReady = true; };
   document.head.appendChild(s);
 }
+async function tsToken(){
+  // Turnstile tokens are single-use and expire: always mint a fresh one.
+  try{ turnstile.reset(); }catch(e){}
+  for(let i=0;i<24;i++){ const t = turnstile.getResponse(); if(t) return t; await new Promise(r=>setTimeout(r,500)); }
+  return '';
+}
 async function discoverCompetitors(store){
   if(!tsReady) return {skipped: true};
-  try{
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 90000);
-    const r = await fetch(DISCOVERY, {method:'POST', signal:c.signal, headers:{'Content-Type':'application/json'}, body: JSON.stringify({storeUrl: store, turnstileToken: turnstile.getResponse()})});
-    clearTimeout(t);
-    const j = await r.json().catch(() => null);
-    if(!r.ok || !j) return {error: (j && j.error) || 'discovery_unavailable'};
-    return j;
-  }catch(e){ return {error: 'discovery_unavailable'}; }
+  for(let attempt=0; attempt<2; attempt++){
+    const token = await tsToken();
+    if(!token) return {error: 'verification_failed'};
+    try{
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 90000);
+      const r = await fetch(DISCOVERY, {method:'POST', signal:c.signal, headers:{'Content-Type':'application/json'}, body: JSON.stringify({storeUrl: store, turnstileToken: token})});
+      clearTimeout(t);
+      const j = await r.json().catch(() => null);
+      if(j && j.error === 'verification_failed') continue; // stale token race: reset and retry once
+      if(!r.ok || !j) return {error: (j && j.error) || 'discovery_unavailable'};
+      return j;
+    }catch(e){ return {error: 'discovery_unavailable'}; }
+  }
+  return {error: 'verification_failed'};
 }
 const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 const $ = id => document.getElementById(id);
