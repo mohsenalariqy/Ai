@@ -33,10 +33,11 @@ button[disabled]{opacity:.6;cursor:default}
   <p style="margin-top:0">حط رابط متجرك، والوكيل يحلله ويقارنه بالمنافسين اللي تضيف روابطهم ويطلع لك الصورة كاملة: المشاكل وحلولها، خطة المحتوى والنشر المجانية، وخطة الحملة الإعلانية المدفوعة. ما يحتاج تسجيل دخول.</p>
   <label for="store">رابط متجرك</label>
   <input id="store" type="url" inputmode="url" dir="ltr" placeholder="https://salla.sa/yourstore" autocomplete="url">
-  <label for="comp">روابط المنافسين (اختياري، حتى 3، كل رابط في سطر)</label>
+  <label for="comp">روابط المنافسين (اختياري، حتى 3، كل رابط في سطر — إن تركتها فارغة يحاول الوكيل اكتشاف منافسيك تلقائيًا)</label>
   <textarea id="comp" dir="ltr" placeholder="https://salla.sa/competitor1&#10;https://competitor2.com"></textarea>
   <label for="desc">وصف نشاطك وجمهورك وميزانيتك التقريبية (اختياري، يحسّن الخطة)</label>
   <textarea id="desc" placeholder="مثال: متجر هدايا وتوزيعات مناسبات، عملاؤنا نساء في الرياض وجدة، ميزانية الإعلان 1500 ريال شهريًا"></textarea>
+  <div id="ts" style="margin-top:12px"></div>
   <button id="go">حلل متجري</button>
   <p class="muted" style="margin-bottom:0">قراءة الروابط تتم عبر Jina، والوصف والنص المقروء يرسلان إلى Google Gemini للتحليل. لا تدخل بيانات خاصة أو أسرارًا. التحليل نصّي فقط، ولا يفحص الصور أو السرعة أو الدفع فعليًا. لا تُشغّل أي حملة من هذه الصفحة. المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل التنفيذ.</p>
 </div>
@@ -44,6 +45,26 @@ button[disabled]{opacity:.6;cursor:default}
 </main>
 <script>
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
+const DISCOVERY = 'https://competitor-discovery.itmamsa3.workers.dev/discover';
+const TURNSTILE_SITEKEY = '0x4AAAAAAGahjk6hgeaQlfSq';
+let tsReady = false;
+if(TURNSTILE_SITEKEY){
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.onload = () => { turnstile.render('#ts', {sitekey: TURNSTILE_SITEKEY, action: 'competitor_search', theme: 'light'}); tsReady = true; };
+  document.head.appendChild(s);
+}
+async function discoverCompetitors(store){
+  if(!tsReady) return {skipped: true};
+  try{
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 90000);
+    const r = await fetch(DISCOVERY, {method:'POST', signal:c.signal, headers:{'Content-Type':'application/json'}, body: JSON.stringify({storeUrl: store, turnstileToken: turnstile.getResponse()})});
+    clearTimeout(t);
+    const j = await r.json().catch(() => null);
+    if(!r.ok || !j) return {error: (j && j.error) || 'discovery_unavailable'};
+    return j;
+  }catch(e){ return {error: 'discovery_unavailable'}; }
+}
 const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 const $ = id => document.getElementById(id);
 let uid = localStorage.getItem('mt_uid');
@@ -77,16 +98,42 @@ async function gen(prompt){
 function note(msg){ const d = document.createElement('div'); d.className = 'note'; d.textContent = msg; $('notes').appendChild(d); }
 $('go').onclick = async () => {
   const store = normUrl($('store').value), desc = $('desc').value.trim();
-  const comps = $('comp').value.split(/\s+/).map(normUrl).filter(Boolean).slice(0,3);
+  let comps = $('comp').value.split(/\s+/).map(normUrl).filter(Boolean).slice(0,3);
   if(!store && !desc){ alert('اكتب رابط متجرك أو وصف نشاطك'); return; }
   const btn = $('go'); btn.disabled = true; btn.textContent = 'الوكيل يحلل…';
-  $('res').style.display = ''; $('cp').style.display = 'none'; $('notes').innerHTML = ''; $('out').textContent = 'جاري قراءة المتجر والمنافسين…';
+  $('res').style.display = ''; $('cp').style.display = 'none'; $('notes').innerHTML = '';
+  let discoveredNote = '';
+  if(!comps.length && store && tsReady){
+    $('out').textContent = 'الوكيل يكتشف منافسيك تلقائيًا…';
+    const d = await discoverCompetitors(store);
+    if(d.competitors && d.competitors.length){
+      comps = d.competitors.map(c => c.url);
+      const div = document.createElement('div'); div.className = 'note'; div.style.background = '#eef7ee'; div.style.borderColor = '#bfe0bf'; div.style.color = '#1d5c1d';
+      const head = document.createElement('div'); head.textContent = 'اكتشف الوكيل ' + d.competitors.length + ' منافسًا محتملًا (بحث Tavily، ' + (d.checkedAt||'').slice(0,10) + ') — راجعهم قبل الاعتماد عليهم:'; div.appendChild(head);
+      d.competitors.forEach(c => {
+        const a = document.createElement('a'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'ltr'; a.style.display = 'block'; a.textContent = (c.title || c.url) + ' — ' + c.url; div.appendChild(a);
+        if(c.evidence && c.evidence.length){ const ev = document.createElement('div'); ev.className = 'muted'; ev.textContent = 'الدليل: ' + c.evidence.join(' • '); div.appendChild(ev); }
+      });
+      $('notes').appendChild(div);
+    } else if(d.error === 'free_limit_reached'){
+      discoveredNote = 'وصلنا حد الاكتشاف التلقائي المجاني لهذا اليوم/الشهر. أضف روابط منافسيك يدويًا أو جرّب لاحقًا.';
+    } else if(d.error === 'under_construction' || d.error === 'insufficient_content' || d.error === 'market_or_category_unclear'){
+      discoveredNote = 'صفحة متجرك العامة ما فيها محتوى كافٍ لاكتشاف المنافسين تلقائيًا. أضف روابطهم يدويًا أو أعد المحاولة بعد إطلاق المتجر.';
+    } else if(d.error && d.error !== 'discovery_unavailable' && !d.skipped){
+      discoveredNote = 'تعذر اكتشاف المنافسين تلقائيًا (' + d.error + '). يمكنك إضافة روابطهم يدويًا.';
+    } else if(d.error === 'discovery_unavailable'){
+      discoveredNote = 'خدمة اكتشاف المنافسين غير متاحة حاليًا. يمكنك إضافة روابطهم يدويًا.';
+    }
+  }
+  $('out').textContent = 'جاري قراءة المتجر والمنافسين…';
   const [sp, ...cp] = await Promise.all([store ? readPage(store) : Promise.resolve(''), ...comps.map(readPage)]);
   const storeOk = usable(sp);
   if(store && !storeOk) note(UNDER.test(sp||'') ? 'متجرك لسه "قيد الإنشاء" وصفحته العامة ما فيها منتجات، فالتحليل بيعتمد على وصفك فقط. أعد التحليل بعد إطلاق المتجر.' : 'ما قدرت أقرأ صفحة متجرك (ممكن الموقع يمنع القراءة الآلية)، فالتحليل بيعتمد على وصفك فقط.');
   const compOk = cp.map(usable);
   comps.forEach((u,i) => { if(!compOk[i]) note('ما قدرت أقرأ المنافس: ' + u); });
-  if(!comps.length) note('ما أضفت منافسين، فالمقارنة بتكون مع ممارسات عامة في المجال وليست مع متاجر محددة. أضف روابط منافسين لمقارنة أدق.');
+  if(discoveredNote) note(discoveredNote);
+  if(!comps.length && !discoveredNote) note('ما أضفت منافسين ولم يُكتشفوا تلقائيًا، فالمقارنة بتكون مع ممارسات عامة في المجال وليست مع متاجر محددة. أضف روابط منافسين لمقارنة أدق.');
+  if(!comps.length && discoveredNote) note('بدون منافسين محددين، المقارنة مع ممارسات عامة في المجال وليست مع متاجر محددة.');
   if(!storeOk && !desc){ $('out').textContent = 'ما قدرت أقرأ المتجر ولا وصلني وصف. اكتب وصف نشاطك وجرّب مرة ثانية.'; btn.disabled = false; btn.textContent = 'حلل متجري'; return; }
   $('out').textContent = 'جاري كتابة التحليل والخطط…';
   let prompt = 'بيانات المتجر:\n' + (store ? 'الرابط: ' + store + '\n' : '') + (desc ? 'وصف صاحب المتجر: ' + desc + '\n' : '') + (storeOk ? 'محتوى صفحة المتجر المقروء:\n' + sp + '\n' : 'لم يُقرأ محتوى صفحة المتجر.\n');
