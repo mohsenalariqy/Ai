@@ -21,7 +21,19 @@ button[disabled]{opacity:.6;cursor:default}
 .beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
 .muted{color:var(--muted);font-size:13px}
 .note{background:#fff6e0;border:1px solid #f0d58a;color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
-#out{white-space:pre-wrap;word-break:break-word}
+#out{word-break:break-word;font-size:15px;line-height:1.9}
+#out h3{color:var(--navy);font-size:18px;margin:20px 0 8px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+#out h4{color:var(--navy-2);font-size:15.5px;margin:14px 0 6px}
+#out p{margin:8px 0}
+#out ul,#out ol{margin:6px 0 10px;padding-inline-start:20px}
+#out li{margin:4px 0}
+#out table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;display:block;overflow-x:auto}
+#out th{background:var(--navy);color:#fff;padding:8px 10px;text-align:right;border:1px solid #26456f;white-space:nowrap}
+#out td{padding:7px 10px;border:1px solid var(--border);vertical-align:top;min-width:90px}
+#out tr:nth-child(even) td{background:#faf8f2}
+#out hr{border:none;border-top:1px dashed var(--border);margin:16px 0}
+#out strong{color:var(--navy)}
+#out code{direction:ltr;unicode-bidi:embed;background:#f2efe6;padding:0 6px;border-radius:6px;font-size:13px}
 .copy{width:auto;padding:6px 12px;font-size:13px;margin-top:10px;background:#fbf7ea;border:1px solid var(--border)}
 </style>
 </head>
@@ -82,6 +94,34 @@ async function discoverCompetitors(store){
     }catch(e){ return {error: 'discovery_unavailable'}; }
   }
   return {error: 'verification_failed'};
+}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function mdInline(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>')}
+function renderMD(md){
+  const lines=md.split('\n'); let h='',i=0;
+  while(i<lines.length){
+    const L=lines[i];
+    if(/^\s*$/.test(L)){i++;continue}
+    if(/^\s*---+\s*$/.test(L)){h+='<hr>';i++;continue}
+    let m=L.match(/^(#{1,4})\s+(.*)/);
+    if(m){const lv=m[1].length>=4?4:3; h+='<h'+lv+'>'+mdInline(m[2].trim())+'</h'+lv+'>';i++;continue}
+    if(/^\s*\|/.test(L)){
+      let rows=[];
+      while(i<lines.length && /^\s*\|/.test(lines[i])){rows.push(lines[i]);i++}
+      rows=rows.filter(r=>!/^\s*\|[\s:|-]+\|?\s*$/.test(r));
+      h+='<table>'+rows.map((r,ri)=>{
+        const cells=r.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|');
+        const tag=ri===0?'th':'td';
+        return '<tr>'+cells.map(c=>'<'+tag+'>'+mdInline(c.trim())+'</'+tag+'>').join('')+'</tr>';
+      }).join('')+'</table>';
+      continue}
+    m=L.match(/^\s*[*•\-]\s+(.*)/);
+    if(m){h+='<ul>'; while(i<lines.length){const mm=lines[i].match(/^\s*[*•\-]\s+(.*)/); if(!mm)break; h+='<li>'+mdInline(mm[1].trim())+'</li>';i++} h+='</ul>';continue}
+    m=L.match(/^\s*\d+[.)]\s+(.*)/);
+    if(m){h+='<ol>'; while(i<lines.length){const mm=lines[i].match(/^\s*\d+[.)]\s+(.*)/); if(!mm)break; h+='<li>'+mdInline(mm[1].trim())+'</li>';i++} h+='</ol>';continue}
+    h+='<p>'+mdInline(L.trim())+'</p>';i++;
+  }
+  return h;
 }
 const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 const $ = id => document.getElementById(id);
@@ -158,7 +198,7 @@ $('go').onclick = async () => {
   comps.forEach((u,i) => { prompt += '\nمنافس ' + (i+1) + ' (' + u + '): ' + (compOk[i] ? '\n' + cp[i] : 'لم يُقرأ.') + '\n'; });
   prompt += '\nاكتب بالعربي وبهذا الترتيب بعناوين واضحة، والمطلوب صورة كاملة وليس الإعلانات فقط:\n1) ملخص المتجر (ما الذي قرأته فعلًا، وما الناقص).\n2) المقارنة مع المنافسين (جدول نصي مختصر: العرض، الهوية، وضوح الصفحة، الثقة). إن لم تتوفر بيانات منافسين مقروءة قل ذلك وقارن بممارسات المجال العامة.\n3) مشاكل المتجر وحلولها: حتى 7 مشاكل مثبتة أو فحوص مقترحة عند نقص الدليل مرتبة حسب الأثر (الهوية، وصف المتجر والسيو، صور وأوصاف المنتجات، الأقسام، الثقة والتقييمات، سهولة الشراء والدفع والشحن، واتساب)، وكل مشكلة بحل عملي.\n4) الخطة المجانية لأول 30 يومًا أسبوعًا بأسبوع: المحتوى وجدول النشر (ريلز/ستوري/منشورات)، السيو، واتساب، شراكات وتجارب، مراجعات العملاء.\n5) خطة الحملة الإعلانية المدفوعة: القنوات المناسبة (جوجل، سناب، تيكتوك، ميتا) ولماذا، الجمهور، فكرة 3 إعلانات، ميزانية مقترحة موزعة بالنسب (استخدم ميزانية صاحب المتجر إن ذكرها وإلا قل إنها تحتاج تحديد)، ومؤشرات قياس النجاح. بدون وعود بنتائج.\n6) أول 3 خطوات يسويها اليوم.';
   const txt = await gen(prompt);
-  if(txt){ $('out').textContent = txt; $('cp').style.display = ''; }
+  if(txt){ $('out').innerHTML = renderMD(txt); $('cp').style.display = ''; }
   else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
   btn.disabled = false; btn.textContent = 'حلل متجري';
 };
