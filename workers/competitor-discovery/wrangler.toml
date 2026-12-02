@@ -1,0 +1,27 @@
+name = "competitor-discovery"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+PAGES_ORIGIN = "https://mohsenalariqy.github.io"
+TURNSTILE_HOSTNAME = "mohsenalariqy.github.io"
+TURNSTILE_ACTION = "competitor_search"
+TAVILY_MONTHLY_CAP = "150"
+IP_DAILY_CAP = "5"
+
+[[services]]
+binding = "GEMINI_PROXY"
+service = "gemini-proxy"
+
+[[durable_objects.bindings]]
+name = "SEARCH_GATE"
+class_name = "SearchGate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SearchGate"]
+
+# Secrets set with `wrangler secret put` (never committed):
+#   TAVILY_API_KEY
+#   TURNSTILE_SECRET
