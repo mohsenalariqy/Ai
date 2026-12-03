@@ -36,6 +36,8 @@ export default {
       if (!env.SALLA_CLIENT_ID || !env.SALLA_CLIENT_SECRET || !env.CONNECT_KV) {
         return html(AR_PAGE('ربط سلة قيد التفعيل', 'نستكمل تفعيل تطبيق سلة خلال ساعات. جرّب ربط جوجل الآن من صفحة الربط، ويصلك تنبيه فور جاهزية سلة.', env.PAGES_CONNECT, '← الرجوع لصفحة الربط'));
       }
+      // Easy Mode: the official installation URL is the entry point
+      if (env.SALLA_INSTALL_URL) return Response.redirect(env.SALLA_INSTALL_URL, 302);
       const state = crypto.randomUUID();
       await env.CONNECT_KV.put('state:' + state, '1', { expirationTtl: 600 });
       const q = new URLSearchParams({
@@ -48,12 +50,53 @@ export default {
       return Response.redirect(env.SALLA_AUTH_URL + '?' + q.toString(), 302);
     }
 
+    // Easy Mode: Salla delivers tokens server-to-server via the app.store.authorize webhook
+    if (url.pathname === '/salla/webhook' && request.method === 'POST') {
+      if (!env.CONNECT_KV || !env.TOKEN_ENC_KEY) return new Response('not ready', { status: 503 });
+      const strategy = request.headers.get('x-salla-security-strategy') || '';
+      const signature = request.headers.get('x-salla-signature') || '';
+      // If a signature value is pinned via secret, enforce equality; otherwise require the strategy header
+      if (env.SALLA_WEBHOOK_SIGNATURE) {
+        if (signature !== env.SALLA_WEBHOOK_SIGNATURE) return new Response('bad signature', { status: 401 });
+      } else if (!strategy) {
+        return new Response('missing security headers', { status: 401 });
+      }
+      let evt;
+      try { evt = await request.json(); } catch (e) { return new Response('bad json', { status: 400 }); }
+      const merchant = String(evt.merchant || '');
+      if (evt.event === 'app.store.authorize' && evt.data && evt.data.access_token && merchant) {
+        const payload = JSON.stringify({
+          access_token: evt.data.access_token,
+          refresh_token: evt.data.refresh_token || '',
+          expires_at: Number(evt.data.expires || 0) * 1000,
+          scope: evt.data.scope || '',
+          store: { name: '', domain: '' },
+          linked_at: new Date().toISOString(),
+          mode: 'easy',
+        });
+        const enc = await encToken(payload, env.TOKEN_ENC_KEY);
+        await env.CONNECT_KV.put('salla:' + merchant, JSON.stringify(enc));
+        await env.CONNECT_KV.put('salla:latest', merchant);
+        return new Response('ok', { status: 200 });
+      }
+      if (evt.event === 'app.uninstalled' && merchant) {
+        await env.CONNECT_KV.delete('salla:' + merchant);
+        return new Response('ok', { status: 200 });
+      }
+      return new Response('ignored', { status: 200 });
+    }
+
     if (url.pathname === '/salla/callback') {
       const fail = msg => html(AR_PAGE('لم يكتمل الربط', msg + ' — حاول مرة أخرى من صفحة الربط.', env.PAGES_CONNECT, '← الرجوع لصفحة الربط'), 400);
       if (!env.SALLA_CLIENT_ID || !env.SALLA_CLIENT_SECRET || !env.CONNECT_KV || !env.TOKEN_ENC_KEY) return fail('التطبيق غير مفعّل بعد');
       const code = url.searchParams.get('code');
       const state = url.searchParams.get('state') || '';
-      if (!code) return fail('لم يصل رمز التفويض');
+      if (!code) {
+        // Easy Mode: the merchant lands here after installing; tokens arrive via the webhook
+        const back = new URL(env.PAGES_CONNECT);
+        back.searchParams.set('salla', 'ok');
+        return html(AR_PAGE('تم استلام طلب الربط ✓', 'أكملنا الربط مع سلة. عُد لصفحة الربط لرؤية حالة متجرك.', back.toString(), 'فتح صفحة الربط'));
+      }
       const seen = await env.CONNECT_KV.get('state:' + state);
       if (!seen) return fail('انتهت صلاحية الجلسة');
       await env.CONNECT_KV.delete('state:' + state);
