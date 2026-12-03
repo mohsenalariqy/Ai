@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ربط الحسابات | مساعد التسويق الذكي</title>
+<title>اربط | المسوق الذكي</title>
 <style>
 :root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--ok:#2e7d4f;--radius:16px}
 *{box-sizing:border-box}
@@ -12,34 +12,62 @@ header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;p
 header h1{font-size:18px;margin:0}
 header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
-.card .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:#fbf7ea;display:flex;align-items:center;justify-content:center;flex:none}
-.card .tx{flex:1}
+.lead{font-size:15px;margin-top:0}
+.lead b{color:var(--navy)}
+.sub{color:var(--muted);font-size:13px;margin-top:-6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.card .ic{font-size:22px;width:44px;height:44px;border-radius:12px;background:#fbf7ea;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;color:var(--navy)}
+.card .tx{flex:1;min-width:180px}
 .card h3{margin:0 0 4px;font-size:16px}
 .card p{margin:0;color:var(--muted);font-size:13px}
+.chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
+.chip.live{background:#e7f3ec;color:var(--ok)}
+.chip.soon{background:#fbf7ea;color:var(--gold-2)}
+.chip.later{background:#eef1f5;color:var(--muted)}
 button{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:700}
 button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
 .ok{color:var(--ok);font-weight:700;font-size:13px}
-.res{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;font-size:14px}
+.res{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;font-size:14px;flex-basis:100%}
 .res li{margin:4px 0}
-.beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
+.note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
+.pending{font-size:13px;color:var(--gold-2);font-weight:700;margin-top:6px;display:none}
 </style>
 </head>
 <body>
-<header><h1>ربط حساباتك</h1><a href="./">← الرجوع للمساعد</a></header>
+<header><h1>اربط</h1><a href="./">← الرجوع للمسوق الذكي</a></header>
 <main>
-<span class="beta">الإصدار التجريبي — قيد التطوير</span>
-<p style="color:var(--muted);font-size:14px;margin-top:0">اربط حساباتك مرة وحدة، والمساعد يقرأ أداء نشاطك ويقترح عليك خطوات التسويق. ما ننشر ولا نغيّر شي بدون موافقتك.</p>
+<p class="lead"><b>اربط قنواتك مرة واحدة</b> — المسوق الذكي يقرأ أداءك الحقيقي، يحلل، ويقترح خطواتك التسويقية.</p>
+<p class="sub">القراءة تكفي للبدء. الكتابة والنشر اختيارية لكل قناة، ولا تُفعَّل إلا بموافقتك أولًا. لا ننشر ولا نغيّر أي شيء دون إذنك.</p>
 
-<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل</h3><p id="gstat">Search Console وGoogle Analytics وأدسنس (قراءة فقط)</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button></div>
-<div id="gres"></div>
+<div class="card"><div class="ic">🛍️</div><div class="tx"><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3><p id="sstat">قراءة المنتجات والطلبات والإعدادات — أساس تحليل متجرك واكتشاف منافسيك</p><div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات — جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div></div><button id="sbtn">اربط متجرك</button></div>
 
-<div class="card"><div class="ic">📣</div><div class="tx"><h3>إعلانات جوجل / أدسنس</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
-<div class="card"><div class="ic">f</div><div class="tx"><h3>فيسبوك وانستجرام</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
-<div class="card"><div class="ic">♪</div><div class="tx"><h3>تيكتوك</h3><p>قريبًا</p></div><button disabled>قريبًا</button></div>
+<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل<span class="chip live">متاح الآن</span></h3><p id="gstat">Search Console وGoogle Analytics وأدسنس (قراءة فقط) + تقرير فوري بأفضل كلمات البحث</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button>
+<div id="gres" style="flex-basis:100%"></div></div>
+
+<div class="card"><div class="ic">📸</div><div class="tx"><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3><p>قراءة الحساب والمحتوى، ونشر المنشورات بموافقتك — يتطلب تطبيق ميتا (جاهز خلال أيام)</p></div><button disabled>قريبًا</button></div>
+
+<div class="card"><div class="ic">f</div><div class="tx"><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3><p>إدارة الصفحة والمنشورات — مع تطبيق ميتا نفسه</p></div><button disabled>قريبًا</button></div>
+
+<div class="card"><div class="ic">👻</div><div class="tx"><h3>سناب شات<span class="chip later">إرشاد يدوي حاليًا</span></h3><p>النشر الرسمي يتطلب اعتماد شراكة من Snap — حاليًا الوكيل يجهّز المحتوى ويرشدك للنشر خطوة بخطوة</p></div><button disabled>يدوي</button></div>
+
+<div class="card"><div class="ic">♪</div><div class="tx"><h3>تيكتوك<span class="chip later">قريبًا</span></h3><p>قراءة الحساب والمحتوى — تُفعَّل بعد سلة وإنستقرام</p></div><button disabled>قريبًا</button></div>
+
+<p class="note">ابدأ بقناة واحدة على الأقل — حسابات التواصل وحدها تكفي إن لم يكن لديك متجر. بياناتك تبقى لك، ويمكنك قطع الربط في أي وقت من نفس الصفحة.</p>
 </main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
+/* إعدادات سلة — تُفعَّل فور إنشاء التطبيق في بوابة شركاء سلة */
+const SALLA_CLIENT_ID = '';
+const SALLA_CALLBACK = 'https://connect.itmamsa3.workers.dev/salla/callback';
+const SALLA_SCOPES = 'offline_access settings.read products.read orders.read';
+
+$('sbtn').onclick = () => {
+  if(!SALLA_CLIENT_ID){ $('spend').style.display = 'block'; return; }
+  const state = Math.random().toString(36).slice(2);
+  localStorage.setItem('salla_state', state);
+  location.href = 'https://accounts.salla.sa/oauth2/auth?client_id=' + encodeURIComponent(SALLA_CLIENT_ID) + '&response_type=code&redirect_uri=' + encodeURIComponent(SALLA_CALLBACK) + '&scope=' + encodeURIComponent(SALLA_SCOPES) + '&state=' + state;
+};
+
 /* ضع هنا معرّف عميل OAuth (Web client ID) من Google Cloud. هو معرّف عام وليس سرًا. */
 const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
