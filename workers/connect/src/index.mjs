@@ -54,10 +54,10 @@ export default {
     if (url.pathname === '/salla/webhook' && request.method === 'POST') {
       if (!env.CONNECT_KV || !env.TOKEN_ENC_KEY) return new Response('not ready', { status: 503 });
       const strategy = request.headers.get('x-salla-security-strategy') || '';
-      const signature = request.headers.get('x-salla-signature') || '';
-      // If a signature value is pinned via secret, enforce equality; otherwise require the strategy header
+      const presented = request.headers.get('x-salla-signature') || request.headers.get('x-salla-token') || '';
+      // Pinned secret: accept it via either header (Signature or Token strategy). Without a pinned secret, require the strategy header.
       if (env.SALLA_WEBHOOK_SIGNATURE) {
-        if (signature !== env.SALLA_WEBHOOK_SIGNATURE) return new Response('bad signature', { status: 401 });
+        if (!presented || presented !== env.SALLA_WEBHOOK_SIGNATURE) return new Response('bad token', { status: 401 });
       } else if (!strategy) {
         return new Response('missing security headers', { status: 401 });
       }
