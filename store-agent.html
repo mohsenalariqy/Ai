@@ -43,7 +43,7 @@ button[disabled]{opacity:.6;cursor:default}
 </main>
 <script>
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
-const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite'];
 const $ = id => document.getElementById(id);
 let uid = localStorage.getItem('mt_uid');
 if(!uid){ uid = (crypto.randomUUID ? crypto.randomUUID() : 'u'+Date.now()+Math.random().toString(36).slice(2,12)); localStorage.setItem('mt_uid', uid); }
