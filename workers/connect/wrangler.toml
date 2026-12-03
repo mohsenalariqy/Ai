@@ -1,0 +1,23 @@
+name = "connect"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+PAGES_ORIGIN = "https://mohsenalariqy.github.io"
+PAGES_CONNECT = "https://mohsenalariqy.github.io/Ai/connect.html"
+SALLA_AUTH_URL = "https://accounts.salla.sa/oauth2/auth"
+SALLA_TOKEN_URL = "https://accounts.salla.sa/oauth2/token"
+SALLA_USERINFO_URL = "https://accounts.salla.sa/oauth2/user/info"
+CALLBACK_URL = "https://connect.itmamsa3.workers.dev/salla/callback"
+SALLA_SCOPES = "offline_access settings.read products.read orders.read"
+
+# KV namespace id is filled by deploy script (wrangler kv namespace create CONNECT_KV)
+[[kv_namespaces]]
+binding = "CONNECT_KV"
+id = "9614ede9e44740a886706062c71f1083"
+
+# Secrets set with `wrangler secret put` (never committed):
+#   SALLA_CLIENT_ID      (after Salla Partners app is created)
+#   SALLA_CLIENT_SECRET
+#   TOKEN_ENC_KEY        (32-byte hex, for AES-GCM token encryption at rest)

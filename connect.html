@@ -56,25 +56,37 @@ button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
 </main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-/* إعدادات سلة — تُفعَّل فور إنشاء التطبيق في بوابة شركاء سلة */
-const SALLA_CLIENT_ID = '';
-const SALLA_CALLBACK = 'https://connect.itmamsa3.workers.dev/salla/callback';
-const SALLA_SCOPES = 'offline_access settings.read products.read orders.read';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-$('sbtn').onclick = () => {
-  if(!SALLA_CLIENT_ID){ $('spend').style.display = 'block'; return; }
-  const state = Math.random().toString(36).slice(2);
-  localStorage.setItem('salla_state', state);
-  location.href = 'https://accounts.salla.sa/oauth2/auth?client_id=' + encodeURIComponent(SALLA_CLIENT_ID) + '&response_type=code&redirect_uri=' + encodeURIComponent(SALLA_CALLBACK) + '&scope=' + encodeURIComponent(SALLA_SCOPES) + '&state=' + state;
-};
+/* ربط سلة يمر عبر خدمة الربط (الخادم يحفظ التوكن مشفرًا) — تُفعَّل فور إنشاء التطبيق دون نشر جديد */
+const SALLA_START = 'https://connect.itmamsa3.workers.dev/salla/start';
+
+$('sbtn').onclick = () => { location.href = SALLA_START; };
+
+/* عرض نتيجة العودة من سلة أو آخر ربط محفوظ */
+(function(){
+  const q = new URLSearchParams(location.search);
+  const show = name => {
+    $('sstat').innerHTML = '<span class="ok">✓ مرتبط</span> — ' + (name ? 'متجر «' + esc(name) + '»' : 'متجرك') + ' — الوكيل يقرأ منتجاتك وطلباتك ويحللها';
+    $('sbtn').textContent = 'إعادة الربط';
+  };
+  if(q.get('salla') === 'ok'){
+    const name = q.get('store') || localStorage.getItem('salla_store') || '';
+    localStorage.setItem('salla_store', name);
+    localStorage.setItem('salla_merchant', q.get('m') || '');
+    show(name);
+    history.replaceState(null, '', location.pathname);
+  } else if(localStorage.getItem('salla_store')){
+    show(localStorage.getItem('salla_store'));
+  }
+})();
 
 /* ضع هنا معرّف عميل OAuth (Web client ID) من Google Cloud. هو معرّف عام وليس سرًا. */
 const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
 const MODEL = 'gemini-3.5-flash-lite';
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/adsense.readonly';
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tokenClient;
 if(!GOOGLE_CLIENT_ID){ $('gbtn').disabled = true; $('gbtn').textContent = 'قريبًا'; }
 $('gbtn').onclick = () => {
