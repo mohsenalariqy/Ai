@@ -57,7 +57,10 @@ export default {
       const presented = request.headers.get('x-salla-signature') || request.headers.get('x-salla-token') || '';
       // Pinned secret: accept it via either header (Signature or Token strategy). Without a pinned secret, require the strategy header.
       if (env.SALLA_WEBHOOK_SIGNATURE) {
-        if (!presented || presented !== env.SALLA_WEBHOOK_SIGNATURE) return new Response('bad token', { status: 401 });
+        if (!presented || presented !== env.SALLA_WEBHOOK_SIGNATURE) {
+          console.log('webhook rejected: strategy=' + strategy + ' sig_header=' + Boolean(request.headers.get('x-salla-signature')) + ' token_header=' + Boolean(request.headers.get('x-salla-token')) + ' matched=false');
+          return new Response('bad token', { status: 401 });
+        }
       } else if (!strategy) {
         return new Response('missing security headers', { status: 401 });
       }
