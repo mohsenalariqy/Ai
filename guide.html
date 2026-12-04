@@ -127,6 +127,17 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:14px}
     <p>المحتوى يوصلك خلال ثوانٍ، وفيه زر <b>📋 نسخ</b> تحت كل رد. التصاميم والكاروسيل تتحمّل كصور بضغطة، وصفحة الهبوط تنشرها برابط مباشر من زر واحد.</p>
   </div>
 
+  <div class="step">
+    <div class="step-head"><div class="num">4</div><h2>قِس نقرات واتساب في صفحتك</h2></div>
+    <p>زر واتساب في صفحة الهبوط هو هدفك — قِسه حتى تعرف أي إعلان يجيب عملاء فعلًا. الطريقة الجاهزة (5 دقائق):</p>
+    <p style="margin-top:8px"><b>عبر Google Tag Manager (الأفضل):</b> أنشئ Trigger نوعه «Click - Just Links» بشرط <span dir="ltr">Click URL contains wa.me</span>، ثم Tag نوعه «GA4 Event» باسم الحدث <span dir="ltr">whatsapp_click</span> واربطه بالـTrigger وانشر. بعدها تظهر النقرات في تقارير GA4، ويمكن تسجيلها كـKey Event لاستخدامها هدفًا في إعلانات جوجل.</p>
+    <p style="margin-top:8px"><b>بديل سريع بدون GTM:</b> أضف هذا الكود قبل <span dir="ltr">&lt;/body&gt;</span> في صفحتك (مع ربط GA4 مسبقًا):</p>
+    <pre dir="ltr" style="background:#0b1f3a;color:#d4af37;padding:12px;border-radius:12px;font-size:12px;overflow:auto;text-align:left">document.querySelectorAll('a[href*="wa.me"]')
+  .forEach(a =&gt; a.addEventListener('click', () =&gt;
+    gtag('event', 'whatsapp_click', { page: location.pathname })));</pre>
+    <p style="margin-top:8px;color:var(--muted);font-size:14px">جرّبه بنفسك: اضغط زر واتساب ثم افتح GA4 ← Reports ← Realtime وشاهد حدث whatsapp_click يظهر خلال ثوانٍ.</p>
+  </div>
+
   <div class="done">
     <h2>خلاص، أنت جاهز 🎉</h2>
     <p>اكتب وش تحتاج لنشاطك — منشور، إعلان، تصميم، صفحة — وبيجيك جاهز بعربية واضحة وقريبة. المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر.</p>

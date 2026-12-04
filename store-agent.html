@@ -14,7 +14,7 @@ header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-si
 main{max-width:720px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}
-input,textarea{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
+input,textarea,select{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
 textarea{min-height:80px;resize:vertical}
 button{font:inherit;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;width:100%;margin-top:14px}
 button[disabled]{opacity:.6;cursor:default}
@@ -36,6 +36,12 @@ button[disabled]{opacity:.6;cursor:default}
   <textarea id="desc" placeholder="مثال: نقدم خدمات تأسيس الشركات والمنصات الحكومية في السعودية، والبيع عن طريق واتساب، وعملاؤنا رواد أعمال ومستثمرون"></textarea>
   <label for="url">رابط متجرك أو موقعك (اختياري، يحسّن النتيجة)</label>
   <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://yourstore.salla.sa" autocomplete="url">
+  <label for="aud">لمن تبيع؟ (الجمهور — اختياري)</label>
+  <input id="aud" placeholder="مثال: رواد أعمال في السعودية يؤسسون شركات جديدة">
+  <label for="why">لماذا يختارك العميل؟ (ميزة أو دليل حقيقي — اختياري)</label>
+  <input id="why" placeholder="مثال: خبرة 10 سنوات، إنجاز خلال 48 ساعة، ضمان استرجاع">
+  <label for="goal">الإجراء المطلوب من العميل</label>
+  <select id="goal"><option>تواصل واتساب</option><option>زيارة المتجر والشراء</option><option>حجز موعد</option><option>تعبئة نموذج</option></select>
   <button id="go">اطلع لي المحتوى</button>
   <p class="muted" style="margin-bottom:0">المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر.</p>
 </div>
@@ -47,7 +53,7 @@ const MODELS = ['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lit
 const $ = id => document.getElementById(id);
 let uid = localStorage.getItem('mt_uid');
 if(!uid){ uid = (crypto.randomUUID ? crypto.randomUUID() : 'u'+Date.now()+Math.random().toString(36).slice(2,12)); localStorage.setItem('mt_uid', uid); }
-const SYSTEM = 'أنت وكيل تسويق عربي محترف لأصحاب الأنشطة التجارية والخدمية والمتاجر. تكتب بلهجة بيضاء قريبة من العميل الخليجي. لا تذكر أي أسعار أو خصومات أرقام. لا تخترع خدمات أو منتجات غير مذكورة في بيانات النشاط، ولا تعد بنتائج مضمونة أو بموافقات حكومية. اختم المنشورات بدعوة للتواصل عبر واتساب.';
+const SYSTEM = 'أنت وكيل تسويق عربي محترف لأصحاب الأنشطة التجارية والخدمية والمتاجر. تكتب بلهجة بيضاء قريبة من العميل الخليجي. لا تذكر أي أسعار أو خصومات أرقام. لا تخترع خدمات أو منتجات غير مذكورة في بيانات النشاط، ولا تعد بنتائج مضمونة أو بموافقات حكومية. كل ادعاء أو ميزة في النص لازم يستند لدليل ورد في بيانات النشاط (ضمان، خبرة، رقم، وصف حقيقي)؛ إن لم يوجد دليل فصِغ العبارة كعرض أو سؤال لا كحقيقة مثبتة. كل منشور يبدأ بهوك جاذب في سطره الأول ويختم بالإجراء المطلوب من صاحب النشاط.';
 function normUrl(u){ u = u.trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; try{ const x = new URL(u); return x.protocol.startsWith('http') ? x.href : ''; }catch(e){ return ''; } }
 async function readStore(u){
   try{
@@ -79,8 +85,9 @@ $('go').onclick = async () => {
   const page = url ? await readStore(url) : '';
   $('out').textContent = page ? 'قرأت متجرك، جاري كتابة المحتوى…' : 'ما قدرت أقرأ صفحة المتجر، بكتب من الوصف اللي كتبته…';
   if(!page && !desc){ $('out').textContent = 'ما قدرت أقرأ الرابط. اكتب وصف نشاطك في الخانة اللي فوق وجرّب مرة ثانية.'; btn.disabled = false; btn.textContent = 'اطلع لي المحتوى'; return; }
-  const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'وصف صاحب المتجر: ' + desc + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
-    '\nاكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات إنستجرام جاهزة للنسخ، كل واحد بهاشتاقات مناسبة (5 هاشتاقات).\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
+  const aud = $('aud').value.trim(), why = $('why').value.trim(), goal = $('goal').value || 'تواصل واتساب';
+  const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'ما يبيعه: ' + desc + '\n' : '') + (aud ? 'الجمهور: ' + aud + '\n' : '') + (why ? 'الميزة/الدليل: ' + why + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
+    '\nالإجراء المطلوب من العميل: ' + goal + '.\nاكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات جاهزة للنسخ: اثنان بصيغة PAS (مشكلة ← تضخيمها ← الحل) وواحد بصيغة BAB (قبل ← بعد ← الجسر). كل منشور يبدأ بهوك في سطره الأول، وكل ادعاء يتبعه دليله بين قوسين مستندًا لبيانات النشاط فقط، ومعه 5 هاشتاقات مناسبة، ويختم بالإجراء المطلوب.\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
   const txt = await gen(prompt);
   if(txt){ $('out').textContent = txt; $('cp').style.display = ''; }
   else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
