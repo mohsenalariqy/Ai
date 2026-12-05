@@ -127,10 +127,30 @@ th{color:var(--muted);font-size:12px}
   <p style="margin:8px 0 0"><button class="ghost">عرض آخر تقرير</button></p>
 </div>
 
+<div class="card">
+  <h2>الخدمات <span class="note">— معاينة:</span> <button class="ghost" style="padding:3px 12px;font-size:12px" onclick="setPlan('free')" id="pfree">مجاني</button> <button class="ghost" style="padding:3px 12px;font-size:12px" onclick="setPlan('pro')" id="ppro">مشترك</button></h2>
+  <div id="svc"></div>
+</div>
+
 <div class="demo"><span>معاينة تفاعلية — البيانات والأرقام تجريبية لتوضيح الشكل النهائي</span></div>
 </main>
 <script>
 function ap(b){ b.className='okd'; b.textContent='✓ معتمد'; }
+const SVC=[
+  ['أفكار ومحتوى جاهز','free',''],['تصاميم المنشورات 1080×1080','free','3 تصاميم / أسبوع'],['نشر تلقائي بعد موافقتك','free','منصة واحدة'],['أتمتة وجدولة أسبوعية','free','أسبوع واحد مقدمًا'],
+  ['تقرير أسبوعي كامل بالأرقام','pro',''],['حملات مدفوعة بموافقتك','pro',''],['رصد المنافسين','pro',''],['تصميم هوية كاملة','pro','']
+];
+let plan='free';
+function setPlan(p){ plan=p; document.getElementById('pfree').style.borderColor = p=='free' ? 'var(--green)' : 'var(--blue)'; document.getElementById('ppro').style.borderColor = p=='pro' ? 'var(--green)' : 'var(--blue)'; renderSvc(); }
+function renderSvc(){
+  document.getElementById('svc').innerHTML = '<table><tr><th>الخدمة</th><th>الحالة</th><th></th></tr>' + SVC.map(s => {
+    const open = plan=='pro' || s[1]=='free';
+    const st = open ? (s[2] ? '<span class="badge wait">مجاني — ' + s[2] + '</span>' : '<span class="badge">شغّالة</span>') : '<span style="color:var(--muted)">🔒 للمشتركين</span>';
+    const btn = open ? '' : '<button style="padding:5px 14px;font-size:12px">رقّي للاشتراك</button>';
+    return '<tr style="' + (open?'':'opacity:.75') + '"><td>' + s[0] + '</td><td>' + st + '</td><td>' + btn + '</td></tr>';
+  }).join('') + '</table>';
+}
+renderSvc(); setPlan('free');
 </script>
 </body>
 </html>
