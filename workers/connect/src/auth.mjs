@@ -1,3 +1,4 @@
+import { handlePosts } from './posts.mjs';
 // Email signup/login. Passwords: PBKDF2-SHA256 + per-user salt. Sessions: random bearer tokens, stored hashed.
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -8,15 +9,15 @@ async function pbkdf2(pw, saltHex) {
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(saltHex), iterations: 100000 }, k, 256));
 }
 function eq(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-function cors(env, req) {
+export function cors(env, req) {
   const o = req.headers.get('Origin');
   const h = { 'Vary': 'Origin' };
   if (o === env.PAGES_ORIGIN) { h['Access-Control-Allow-Origin'] = o; h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'; h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'; }
   return h;
 }
-const J = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(env, req) } });
+export const J = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(env, req) } });
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
-async function limited(env, req, bucket, max) {
+export async function limited(env, req, bucket, max) {
   const ip = req.headers.get('CF-Connecting-IP') || 'x';
   const key = 'rl:' + bucket + ':' + (await sha(ip)).slice(0, 16) + ':' + Math.floor(Date.now() / 600000);
   const n = Number(await env.CONNECT_KV.get(key) || 0);
@@ -24,7 +25,7 @@ async function limited(env, req, bucket, max) {
   await env.CONNECT_KV.put(key, String(n + 1), { expirationTtl: 700 });
   return false;
 }
-async function session(env, req) {
+export async function session(env, req) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) return null;
   const sh = await sha(t);
@@ -42,6 +43,7 @@ export async function handleAuth(request, env, url) {
   const p = url.pathname;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, request) });
   if (request.headers.get('Origin') !== env.PAGES_ORIGIN && request.method === 'POST') return J(env, request, { error: 'origin' }, 403);
+  if (p.startsWith('/api/posts')) return handlePosts(request, env, url);
   if (p === '/api/event' && request.method === 'POST') {
     const s = await session(env, request);
     if (!s) return J(env, request, { error: 'auth' }, 401);
@@ -132,7 +134,7 @@ export async function handleAuth(request, env, url) {
     else if (b.confirm !== 'DELETE') return J(env, request, { error: 'credentials' }, 401);
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
-    let cur; do { const l = await env.CONNECT_KV.list({ prefix: 'a:' + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur);
+    for (const pre of ['p:', 'a:']) { let cur; do { const l = await env.CONNECT_KV.list({ prefix: pre + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur); }
     return J(env, request, { ok: true });
   }
   return J(env, request, { error: 'not_found' }, 404);
