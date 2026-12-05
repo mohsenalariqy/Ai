@@ -5,56 +5,117 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اربط | المسوق الذكي</title>
 <style>
-:root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--ok:#2e7d4f;--radius:16px}
+:root{--bg:#070b12;--panel:#0e1521;--panel2:#131d2e;--line:#1e2c44;--ink:#e8eef8;--muted:#8fa0ba;--blue:#2f7bff;--blue2:#1b5ed6;--ok:#2fd27a;--gold:#2fd27a;--radius:16px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}
+header{background:var(--panel);padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
 header h1{font-size:18px;margin:0}
-header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:16px}
-.lead{font-size:15px;margin-top:0}
-.lead b{color:var(--navy)}
-.sub{color:var(--muted);font-size:13px;margin-top:-6px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.card .ic{font-size:22px;width:44px;height:44px;border-radius:12px;background:#fbf7ea;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;color:var(--navy)}
-.card .tx{flex:1;min-width:180px}
-.card h3{margin:0 0 4px;font-size:16px}
-.card p{margin:0;color:var(--muted);font-size:13px}
-.chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
-.chip.live{background:#e7f3ec;color:var(--ok)}
-.chip.soon{background:#fbf7ea;color:var(--gold-2)}
-.chip.later{background:#eef1f5;color:var(--muted)}
-button{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:700}
-button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
+header .v{font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:8px;padding:1px 8px}
+header a{color:#7fb0ff;text-decoration:none;margin-inline-start:auto;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.lead{font-size:16px;margin:4px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.8}
+a{color:#7fb0ff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.cat{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer}
+.cat.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.conn{border-color:var(--ok)}
+.top{display:flex;gap:10px;align-items:center}
+.ic{font-size:20px;width:44px;height:44px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;color:#7fb0ff}
+.top h3{margin:0;font-size:16px}
+.chip{display:inline-block;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
+.chip.live{background:#0f2a1c;color:var(--ok)}
+.chip.soon{background:#152543;color:#7fb0ff}
+.chip.later{background:#1a2230;color:var(--muted)}
+.desc{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.meth{font-size:12px;color:var(--muted)}
+.meth b{color:var(--ink)}
+.btns{display:flex;gap:8px;margin-top:auto}
+button{font:inherit;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:var(--blue);color:#fff;font-weight:700}
+button.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
+.det{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9}
+.det.open{display:block}
+.det b{color:var(--ink)}
+.det ul{margin:2px 0 6px;padding-inline-start:18px;color:var(--muted)}
 .ok{color:var(--ok);font-weight:700;font-size:13px}
-.res{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;font-size:14px;flex-basis:100%}
+.res{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px;font-size:14px}
 .res li{margin:4px 0}
+.res table{width:100%}
 .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
-.pending{font-size:13px;color:var(--gold-2);font-weight:700;margin-top:6px;display:none}
+.pending{font-size:13px;color:#7fb0ff;font-weight:700;display:none}
+.empty{display:none;color:var(--muted);text-align:center;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>اربط</h1><a href="./">← الرجوع للمسوق الذكي</a></header>
+<header><h1>اربط</h1><span class="v">رؤية 2030</span><a href="./">← الرجوع للمسوق الذكي</a></header>
 <main>
-<p class="lead"><b>اربط قنواتك مرة واحدة</b> — المسوق الذكي يقرأ أداءك الحقيقي، يحلل، ويقترح خطواتك التسويقية.</p>
-<p class="sub">القراءة تكفي للبدء. الكتابة والنشر اختيارية لكل قناة، ولا تُفعَّل إلا بموافقتك أولًا. لا ننشر ولا نغيّر أي شيء دون إذنك.</p>
+<p class="lead"><b>اربط قنواتك مرة واحدة</b> والمسوق الذكي يشتغل داخلها.</p>
+<p class="sub">القراءة والتحرير على القنوات التي تربطها فقط. كل ما هو علني (نشر، إعلان، إنفاق) يظهر لك نصه ولا يُنفَّذ إلا بموافقتك الصريحة. تقدر تقطع أي ربط من نفس الصفحة.</p>
 
-<div class="card" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label></div>
-<div class="card"><div class="ic">🛍️</div><div class="tx"><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3><p id="sstat">قراءة وتحرير: الأقسام والمنتجات والأوصاف وتنظيم المتجر، والتغييرات بموافقتك. وللمتاجر القائمة وضع «حماية فقط» بلا أي تعديل</p><div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات — جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div></div><button id="sbtn">اربط متجرك</button></div>
+<div class="panel" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label></div>
 
-<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل<span class="chip live">متاح الآن</span></h3><p id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics — قراءة كاملة، والتنفيذ والإعلان بموافقتك أولًا</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button>
-<div id="gres" style="flex-basis:100%"></div></div>
+<div class="tools">
+<input type="search" id="q" placeholder="ابحث عن قناة…">
+<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="store">المتجر</button><button class="cat" data-c="google">جوجل</button><button class="cat" data-c="social">التواصل</button></div>
+</div>
 
-<div class="card"><div class="ic">📸</div><div class="tx"><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3><p>قراءة وتحرير الحساب والمحتوى، وجدولة ونشر المنشورات اليومية — يتطلب تطبيق ميتا (جاهز خلال أيام)</p></div><button disabled>قريبًا</button></div>
+<div class="grid" id="grid">
 
-<div class="card"><div class="ic">f</div><div class="tx"><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3><p>إدارة الصفحة والمنشورات — مع تطبيق ميتا نفسه</p></div><button disabled>قريبًا</button></div>
+<div class="card" data-name="سلة متجر" data-cat="store" data-order="1" id="c-salla">
+<div class="top"><div class="ic">🛍️</div><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3></div>
+<p class="desc" id="sstat">منتجاتك وأقسامك وطلباتك: الوكيل يقرأها ويحلل أداءها.</p>
+<div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات. جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div>
+<div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من سلة (OAuth)</div>
+<div class="det" id="d-salla"><b>يقرأ:</b><ul><li>المنتجات والأقسام والطلبات</li></ul><b>يعدّل (بموافقتك):</b><ul><li>الأوصاف وتنظيم المتجر</li></ul><b>للمتاجر القائمة:</b> وضع «حماية فقط» بلا أي تعديل.<br><b>قطع الربط:</b> من تطبيقات متجرك في سلة أو من صفحة <a href="delete.html">الحذف</a>.</div>
+<div class="btns"><button id="sbtn">اربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
 
-<div class="card"><div class="ic">👻</div><div class="tx"><h3>سناب شات<span class="chip later">إرشاد يدوي حاليًا</span></h3><p>النشر الرسمي يتطلب اعتماد شراكة من Snap — حاليًا الوكيل يجهّز المحتوى ويرشدك للنشر خطوة بخطوة</p></div><button disabled>يدوي</button></div>
+<div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="google" data-order="2" id="c-google">
+<div class="top"><div class="ic">G</div><h3>جوجل<span class="chip live">متاح الآن</span></h3></div>
+<p class="desc" id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics بحساب جوجل واحد.</p>
+<div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من جوجل (OAuth)</div>
+<div id="gres"></div>
+<div class="det" id="d-google"><b>يقرأ:</b><ul><li>مواقعك وكلمات البحث في Search Console</li><li>مواقعك في Analytics وحسابات أدسنس</li></ul><b>يعدّل / ينفّذ (بموافقتك أولًا):</b><ul><li>الإعلانات وMerchant Center وأي إجراء علني</li></ul><b>قطع الربط:</b> زر «قطع الربط» يلغي التوكن فورًا.</div>
+<div class="btns"><button id="gbtn">اربط</button><button id="gout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-google">تفاصيل</button></div></div>
 
-<div class="card"><div class="ic">♪</div><div class="tx"><h3>تيكتوك<span class="chip later">قريبًا</span></h3><p>قراءة الحساب والمحتوى — تُفعَّل بعد سلة وإنستقرام</p></div><button disabled>قريبًا</button></div>
+<div class="card" data-name="انستقرام إنستقرام instagram ميتا" data-cat="social" data-order="3">
+<div class="top"><div class="ic">📸</div><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3></div>
+<p class="desc">الحساب والمحتوى، وجدولة المنشورات اليومية. يحتاج تطبيق ميتا (جاهز خلال أيام).</p>
+<div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
+<div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>المنشورات المجدولة</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
-<p class="note">ابدأ بقناة واحدة على الأقل — حسابات التواصل وحدها تكفي إن لم يكن لديك متجر (مطعم، مكتبة، نشاط خدمي…). عميل جديد بلا هوية؟ الوكيل يصممها لك (نبرة، ألوان، بايو، ركائز محتوى) ويبدأ المحتوى من اليوم. بياناتك تبقى لك، ويمكنك قطع الربط في أي وقت من نفس الصفحة.</p>
-<p class="note"><a href="signup.html" style="color:var(--blue)">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html" style="color:var(--blue)">معاينة اللوحة</a></p>
+<div class="card" data-name="فيسبوك facebook ميتا" data-cat="social" data-order="4">
+<div class="top"><div class="ic">f</div><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3></div>
+<p class="desc">إدارة الصفحة والمنشورات، مع تطبيق ميتا نفسه.</p>
+<div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
+<div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
+
+<div class="card" data-name="تيكتوك tiktok" data-cat="social" data-order="5">
+<div class="top"><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
+<p class="desc">قراءة الحساب والمحتوى. تُفعَّل بعد سلة وإنستقرام.</p>
+<div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من تيكتوك (OAuth)</div>
+<div class="det" id="d-tt"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-tt">تفاصيل</button></div></div>
+
+<div class="card" data-name="سناب شات snapchat" data-cat="social" data-order="6">
+<div class="top"><div class="ic">👻</div><h3>سناب شات<span class="chip later">إرشاد يدوي حاليًا</span></h3></div>
+<p class="desc">النشر الرسمي يتطلب اعتماد شراكة من Snap. حاليًا الوكيل يجهّز المحتوى ويرشدك للنشر خطوة بخطوة.</p>
+<div class="meth"><b>الطريقة:</b> يدوي مع إرشاد</div>
+<div class="det" id="d-sc"><b>الآن:</b><ul><li>تجهيز المحتوى والنصوص وإرشاد النشر</li></ul><b>لاحقًا:</b> ربط رسمي بعد اعتماد Snap.</div>
+<div class="btns"><button disabled>يدوي</button><button class="ghost" data-det="d-sc">تفاصيل</button></div></div>
+
+</div>
+<div class="empty" id="empty">لا توجد قناة بهذا الاسم.</div>
+
+<p class="note">ابدأ بقناة واحدة على الأقل. حسابات التواصل وحدها تكفي إن لم يكن لديك متجر (مطعم، مكتبة، نشاط خدمي…). عميل جديد بلا هوية؟ الوكيل يصممها لك ويبدأ المحتوى من اليوم.</p>
+<p class="note"><a href="signup.html">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html">معاينة اللوحة</a></p>
 </main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -138,6 +199,20 @@ async function report(tok, site){
     $('ai').innerHTML = t ? '<b>توصيات المساعد:</b><div style="white-space:pre-wrap;margin-top:6px">'+esc(t)+'</div>' : 'تعذر توليد التوصيات الآن.';
   }catch(e){ box.innerHTML = '<div class="res">تعذر قراءة تقرير الأداء.</div>'; }
 }
+
+/* ترتيب وبحث وتصنيف: المرتبط أولًا */
+let curCat='all';
+function layout(){
+  const g=$('grid'), cards=[...g.children], q=$('q').value.trim();
+  cards.sort((a,b)=>(b.classList.contains('conn')-a.classList.contains('conn'))||(a.dataset.order-b.dataset.order)).forEach(c=>g.appendChild(c));
+  let n=0; cards.forEach(c=>{const ok=(curCat==='all'||c.dataset.cat===curCat)&&(!q||c.dataset.name.includes(q)||c.textContent.includes(q)); c.style.display=ok?'':'none'; if(ok)n++;});
+  $('empty').style.display=n?'none':'block';
+}
+$('q').oninput=layout;
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('on',x===b));layout();});
+document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>$(b.dataset.det).classList.toggle('open'));
+new MutationObserver(()=>{ $('c-salla').classList.toggle('conn',/مرتبط/.test($('sstat').textContent)); $('c-google').classList.toggle('conn',/تم الربط/.test($('gstat').textContent)); layout(); }).observe(document.body,{subtree:true,childList:true,characterData:true});
+layout();
 </script>
 </body>
 </html>
