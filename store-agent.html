@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>وكيل التسويق لنشاطك | مساعد التسويق الذكي</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--radius:16px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
 header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}
 header h1{font-size:18px;margin:0}
 header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
@@ -21,6 +23,8 @@ button[disabled]{opacity:.6;cursor:default}
 .beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
 .muted{color:var(--muted);font-size:13px}
 #out{white-space:pre-wrap;word-break:break-word}
+a.dl{display:block;text-align:center;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;border-radius:12px;padding:10px;margin:8px 0 16px;text-decoration:none}
+#dwrap canvas{width:100%;border-radius:14px;display:block;margin-top:12px}
 .copy{width:auto;padding:6px 12px;font-size:13px;margin-top:10px;background:#fbf7ea;border:1px solid var(--border)}
 .wa{display:block;text-align:center;text-decoration:none;margin-top:12px;background:#1fa855;color:#fff;border-radius:12px;padding:12px;font-weight:700}
 </style>
@@ -43,10 +47,15 @@ button[disabled]{opacity:.6;cursor:default}
   <input id="why" placeholder="مثال: خبرة 10 سنوات، إنجاز خلال 48 ساعة، ضمان استرجاع">
   <label for="goal">الإجراء المطلوب من العميل</label>
   <select id="goal"><option>تواصل واتساب</option><option>زيارة المتجر والشراء</option><option>حجز موعد</option><option>تعبئة نموذج</option></select>
+  <label for="brand">اسم البراند (اختياري — يظهر على التصميم)</label>
+  <input id="brand" placeholder="مثال: تيسير الرؤية">
+  <label for="wa">رقم واتساب للتصميم (اختياري)</label>
+  <input id="wa" inputmode="tel" dir="ltr" placeholder="9665XXXXXXXX">
   <button id="go">اطلع لي المحتوى</button>
   <p class="muted" style="margin-bottom:0">المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر.</p>
 </div>
 <div class="card" id="res" style="display:none"><div id="out"></div><button class="copy" id="cp" style="display:none">📋 نسخ الكل</button></div>
+<div class="card" id="designs" style="display:none"><b>تصاميم جاهزة للنشر (1080×1080)</b><div id="dwrap"></div></div>
 </main>
 <script>
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
@@ -78,6 +87,48 @@ async function gen(prompt){
   }
   return '';
 }
+function wrapLines(ctx, text, maxW){
+  const words = text.split(/\s+/).filter(Boolean); const lines = []; let cur = '';
+  for(const w of words){ const t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+  if(cur) lines.push(cur); return lines;
+}
+function makeDesign(text, brand, goal, wa){
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,1080,1080); g.addColorStop(0,'#0b1f3a'); g.addColorStop(1,'#12294b');
+  x.fillStyle = g; x.fillRect(0,0,1080,1080);
+  x.globalAlpha = .08; x.fillStyle = '#d4af37';
+  x.beginPath(); x.arc(980,60,360,0,7); x.fill();
+  x.beginPath(); x.arc(60,1060,240,0,7); x.fill();
+  x.globalAlpha = 1;
+  x.textAlign = 'center'; try{ x.direction = 'rtl'; }catch(e){}
+  if(brand){ x.fillStyle = '#d4af37'; x.font = '700 46px Cairo, Tahoma, sans-serif'; x.fillText(brand, 540, 130); x.fillRect(400, 158, 280, 6); }
+  let size = 100, lines;
+  do { x.font = '800 ' + size + 'px Cairo, Tahoma, sans-serif'; lines = wrapLines(x, text, 860); if(lines.length * (size + 30) <= 580) break; size -= 8; } while(size > 40);
+  const lh = size + 34; let y = 500 - ((lines.length - 1) * lh) / 2;
+  x.fillStyle = '#ffffff';
+  for(const l of lines){ x.fillText(l, 540, y); y += lh; }
+  const cta = goal + (wa ? '  ' + wa : '');
+  x.font = '800 46px Cairo, Tahoma, sans-serif';
+  const cw = Math.min(920, x.measureText(cta).width + 140);
+  x.fillStyle = '#d4af37';
+  if(x.roundRect){ x.beginPath(); x.roundRect(540 - cw/2, 860, cw, 110, 55); x.fill(); }
+  else x.fillRect(540 - cw/2, 860, cw, 110);
+  x.fillStyle = '#0b1f3a'; x.fillText(cta, 540, 932);
+  x.strokeStyle = 'rgba(212,175,55,.35)'; x.lineWidth = 3; x.strokeRect(28, 28, 1024, 1024);
+  return c;
+}
+function drawDesigns(txt){
+  const brand = $('brand').value.trim(), wa = $('wa').value.trim(), goal = $('goal').value;
+  const texts = txt.split('\n').map(s => s.replace(/^[*#>\s\-\d.)+]+/, '')).filter(s => /^تصميم[:：]/.test(s)).map(s => s.replace(/^تصميم[:：]\s*/, '').replace(/\*+/g, '').trim()).filter(Boolean).slice(0, 3);
+  const card = $('designs'), wrap = $('dwrap'); wrap.innerHTML = '';
+  if(!texts.length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  texts.forEach((t, i) => {
+    const cv = makeDesign(t, brand, goal, wa); wrap.appendChild(cv);
+    const a = document.createElement('a'); a.className = 'dl'; a.textContent = '⬇️ حمّل التصميم ' + (i + 1) + ' — PNG 1080×1080'; a.download = 'design-' + (i + 1) + '.png'; a.href = cv.toDataURL('image/png'); wrap.appendChild(a);
+  });
+}
 $('go').onclick = async () => {
   const url = normUrl($('url').value), desc = $('desc').value.trim();
   if(!url && !desc){ alert('اكتب رابط متجرك أو وصف نشاطك'); return; }
@@ -88,9 +139,9 @@ $('go').onclick = async () => {
   if(!page && !desc){ $('out').textContent = 'ما قدرت أقرأ الرابط. اكتب وصف نشاطك في الخانة اللي فوق وجرّب مرة ثانية.'; btn.disabled = false; btn.textContent = 'اطلع لي المحتوى'; return; }
   const aud = $('aud').value.trim(), why = $('why').value.trim(), goal = $('goal').value || 'تواصل واتساب';
   const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'ما يبيعه: ' + desc + '\n' : '') + (aud ? 'الجمهور: ' + aud + '\n' : '') + (why ? 'الميزة/الدليل: ' + why + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
-    '\nالإجراء المطلوب من العميل: ' + goal + '.\n' + ($('idmode').checked ? 'العميل جديد بدون هوية: قبل كل شيء اكتب قسم «الهوية المقترحة»: النبرة المناسبة للجمهور، 3 ألوان مقترحة بأسمائها، بايو إنستقرام جاهز، و3 ركائز محتوى — واذكر أنها مقترحة قابلة للتعديل.\n' : '') + 'اكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات جاهزة للنسخ: اثنان بصيغة PAS (مشكلة ← تضخيمها ← الحل) وواحد بصيغة BAB (قبل ← بعد ← الجسر). كل منشور يبدأ بهوك في سطره الأول، وكل ادعاء يتبعه دليله بين قوسين مستندًا لبيانات النشاط فقط، ومعه 5 هاشتاقات مناسبة، ويختم بالإجراء المطلوب.\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
+    '\nالإجراء المطلوب من العميل: ' + goal + '.\n' + ($('idmode').checked ? 'العميل جديد بدون هوية: قبل كل شيء اكتب قسم «الهوية المقترحة»: النبرة المناسبة للجمهور، 3 ألوان مقترحة بأسمائها، بايو إنستقرام جاهز، و3 ركائز محتوى — واذكر أنها مقترحة قابلة للتعديل.\n' : '') + 'اكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات جاهزة للنسخ: اثنان بصيغة PAS (مشكلة ← تضخيمها ← الحل) وواحد بصيغة BAB (قبل ← بعد ← الجسر). كل منشور يبدأ بهوك في سطره الأول، وكل ادعاء يتبعه دليله بين قوسين مستندًا لبيانات النشاط فقط، ومعه 5 هاشتاقات مناسبة، ويختم بالإجراء المطلوب. بعد كل منشور أضف سطرًا واحدًا يبدأ بـ «تصميم:» يتضمن عنوان الصورة المناسب للمنشور (بحد أقصى 10 كلمات، جذاب وواضح).\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
   const txt = await gen(prompt);
-  if(txt){ $('out').textContent = txt; $('cp').style.display = ''; }
+  if(txt){ $('out').textContent = txt; $('cp').style.display = ''; const run = () => { try{ drawDesigns(txt); }catch(e){} }; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run); }
   else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
   btn.disabled = false; btn.textContent = 'اطلع لي المحتوى';
 };
