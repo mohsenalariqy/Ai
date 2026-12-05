@@ -1,0 +1,88 @@
+// Email signup/login. Passwords: PBKDF2-SHA256 + per-user salt. Sessions: random bearer tokens, stored hashed.
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const unhex = h => new Uint8Array(h.match(/.{2}/g).map(b => parseInt(b, 16)));
+async function sha(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
+async function pbkdf2(pw, saltHex) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(saltHex), iterations: 100000 }, k, 256));
+}
+function eq(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+function cors(env, req) {
+  const o = req.headers.get('Origin');
+  const h = { 'Vary': 'Origin' };
+  if (o === env.PAGES_ORIGIN) { h['Access-Control-Allow-Origin'] = o; h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'; h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'; }
+  return h;
+}
+const J = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(env, req) } });
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+async function limited(env, req, bucket, max) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'x';
+  const key = 'rl:' + bucket + ':' + (await sha(ip)).slice(0, 16) + ':' + Math.floor(Date.now() / 600000);
+  const n = Number(await env.CONNECT_KV.get(key) || 0);
+  if (n >= max) return true;
+  await env.CONNECT_KV.put(key, String(n + 1), { expirationTtl: 700 });
+  return false;
+}
+async function session(env, req) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!t) return null;
+  const sh = await sha(t);
+  const s = await env.CONNECT_KV.get('s:' + sh, 'json');
+  if (!s) return null;
+  const u = await env.CONNECT_KV.get('u:' + s.uh, 'json');
+  return u ? { u, uh: s.uh, sh } : null;
+}
+async function newSession(env, uh) {
+  const tok = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await env.CONNECT_KV.put('s:' + await sha(tok), JSON.stringify({ uh }), { expirationTtl: 60 * 60 * 24 * 30 });
+  return tok;
+}
+export async function handleAuth(request, env, url) {
+  const p = url.pathname;
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, request) });
+  if (request.headers.get('Origin') !== env.PAGES_ORIGIN && request.method === 'POST') return J(env, request, { error: 'origin' }, 403);
+  if (p === '/auth/signup' && request.method === 'POST') {
+    if (await limited(env, request, 'su', 8)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
+    if (!EMAIL.test(email)) return J(env, request, { error: 'email' }, 400);
+    if (pw.length < 8 || pw.length > 200) return J(env, request, { error: 'password' }, 400);
+    if (b.consent !== true) return J(env, request, { error: 'consent' }, 400);
+    const uh = await sha(email);
+    if (await env.CONNECT_KV.get('u:' + uh)) return J(env, request, { error: 'exists' }, 409);
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    await env.CONNECT_KV.put('u:' + uh, JSON.stringify({ email, salt, hash: await pbkdf2(pw, salt), created: new Date().toISOString(), consent_at: new Date().toISOString(), plan: 'free' }));
+    return J(env, request, { token: await newSession(env, uh), email });
+  }
+  if (p === '/auth/login' && request.method === 'POST') {
+    if (await limited(env, request, 'li', 15)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
+    const uh = await sha(email);
+    const u = await env.CONNECT_KV.get('u:' + uh, 'json');
+    const h = await pbkdf2(pw.slice(0, 200), u ? u.salt : '00'.repeat(16));
+    if (!u || !eq(h, u.hash)) return J(env, request, { error: 'credentials' }, 401);
+    return J(env, request, { token: await newSession(env, uh), email: u.email });
+  }
+  if (p === '/auth/me') {
+    const s = await session(env, request);
+    if (!s) return J(env, request, { error: 'auth' }, 401);
+    return J(env, request, { email: s.u.email, created: s.u.created, plan: s.u.plan });
+  }
+  if (p === '/auth/logout' && request.method === 'POST') {
+    const s = await session(env, request);
+    if (s) await env.CONNECT_KV.delete('s:' + s.sh);
+    return J(env, request, { ok: true });
+  }
+  if (p === '/auth/delete' && request.method === 'POST') {
+    const s = await session(env, request);
+    if (!s) return J(env, request, { error: 'auth' }, 401);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    if (!eq(await pbkdf2(String(b.password || '').slice(0, 200), s.u.salt), s.u.hash)) return J(env, request, { error: 'credentials' }, 401);
+    await env.CONNECT_KV.delete('u:' + s.uh);
+    await env.CONNECT_KV.delete('s:' + s.sh);
+    return J(env, request, { ok: true });
+  }
+  return J(env, request, { error: 'not_found' }, 404);
+}

@@ -24,10 +24,12 @@ async function encToken(plain, keyHex) {
   return { iv: b64(iv), ct: b64(ct) };
 }
 
+import { handleAuth } from './auth.mjs';
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith('/auth/')) return handleAuth(request, env, url);
     if (url.pathname === '/health') {
       return Response.json({ ok: true, salla_configured: Boolean(env.SALLA_CLIENT_ID && env.SALLA_CLIENT_SECRET) });
     }
