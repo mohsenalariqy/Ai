@@ -41,7 +41,7 @@ button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
 
 <div class="card"><div class="ic">🛍️</div><div class="tx"><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3><p id="sstat">قراءة المنتجات والطلبات والإعدادات — أساس تحليل متجرك واكتشاف منافسيك</p><div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات — جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div></div><button id="sbtn">اربط متجرك</button></div>
 
-<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل<span class="chip live">متاح الآن</span></h3><p id="gstat">Search Console وGoogle Analytics وأدسنس (قراءة فقط) + تقرير فوري بأفضل كلمات البحث</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button>
+<div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل<span class="chip live">متاح الآن</span></h3><p id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics — قراءة كاملة، والتنفيذ والإعلان بموافقتك أولًا</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button>
 <div id="gres" style="flex-basis:100%"></div></div>
 
 <div class="card"><div class="ic">📸</div><div class="tx"><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3><p>قراءة الحساب والمحتوى، ونشر المنشورات بموافقتك — يتطلب تطبيق ميتا (جاهز خلال أيام)</p></div><button disabled>قريبًا</button></div>
@@ -86,7 +86,7 @@ $('sbtn').onclick = () => { location.href = SALLA_START; };
 const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
 const MODEL = 'gemini-3.5-flash-lite';
-const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/adsense.readonly';
+const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/content https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/adsense.readonly';
 let tokenClient;
 if(!GOOGLE_CLIENT_ID){ $('gbtn').disabled = true; $('gbtn').textContent = 'قريبًا'; }
 $('gbtn').onclick = () => {
