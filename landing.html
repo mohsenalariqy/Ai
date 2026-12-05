@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مولّد صفحة الهبوط | المسوق الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
+.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
+.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0}
+.topbar .brand{color:var(--blue);font-weight:800}
+.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
+.chip.on{border-color:var(--green);color:var(--green)}
+.chip.soon{opacity:.6}
+main{max-width:960px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
+.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
+.stat b{display:block;font-size:26px;color:var(--blue)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hot b{color:var(--green)}
+.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
+.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
+.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
+.day .meta{padding:8px 10px}
+.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
+.day .meta span{font-size:11.5px;color:var(--muted)}
+.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
+button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+button.okd{background:var(--green);color:#04140a}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+.reco{display:flex;gap:12px;align-items:flex-start}
+.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.reco p{margin:0;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.demo{position:sticky;bottom:10px;text-align:center}
+.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+
+label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}input,textarea,select{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--panel-2);color:var(--ink)}textarea{min-height:70px}button.big{width:100%;margin-top:14px;padding:12px}iframe{width:100%;height:720px;border:1px solid var(--border);border-radius:14px;background:#fff;margin-top:10px}</style></head><body>
+<div class="topbar"><div class="row"><h1>المسوق الذكي — <span class="brand">مولّد صفحة الهبوط</span></h1><span class="vision">رؤية 2030</span></div></div>
+<main>
+<div class="card"><p style="margin-top:0">اكتب بيانات نشاطك، وتطلع لك صفحة هبوط عربية جاهزة بزر واتساب. حمّلها كملف واحد وارفعها على أي استضافة. ما ننشر شيئًا نيابة عنك.</p>
+<label for="brand">اسم البراند</label><input id="brand" placeholder="مثال: تيسير الرؤية">
+<label for="desc">وش تقدم؟</label><textarea id="desc" placeholder="مثال: خدمات تأسيس الشركات وإنهاء المعاملات على المنصات الحكومية في السعودية"></textarea>
+<label for="aud">لمن؟</label><input id="aud" placeholder="مثال: رواد أعمال ومستثمرون في السعودية">
+<label for="why">لماذا تختارك؟ (دليل حقيقي فقط)</label><input id="why" placeholder="مثال: تعامل مباشر مع مختص عبر واتساب">
+<label for="wa">رقم واتساب (بصيغة 9665XXXXXXXX)</label><input id="wa" dir="ltr" inputmode="tel" placeholder="9665XXXXXXXX">
+<label for="theme">الألوان</label><select id="theme"><option value="blue">أسود وأزرق مع لمسة خضراء</option><option value="gold">كحلي وذهبي</option></select>
+<button class="big" id="go">أنشئ صفحة الهبوط</button></div>
+<div class="card" id="res" style="display:none"><b id="st"></b><iframe id="fr" title="معاينة"></iframe><button class="big" id="dl" style="display:none">⬇️ حمّل الصفحة (HTML)</button><p class="note">المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر. لا أسعار ولا وعود نتائج.</p></div>
+</main>
+<script>
+const PROXY='https://gemini-proxy.itmamsa3.workers.dev';
+const MODELS=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite'];
+let uid=localStorage.getItem('mt_uid'); if(!uid){uid=(crypto.randomUUID?crypto.randomUUID():'u'+Date.now()); localStorage.setItem('mt_uid',uid);}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYSTEM='أنت كاتب صفحات هبوط عربي محترف لأنشطة سعودية. بلهجة بيضاء واضحة. لا تذكر أسعارًا أو خصومات. لا تخترع خدمات أو أرقامًا أو شهادات أو عملاء غير مذكورين. لا تعد بنتائج مضمونة. كل ميزة لازم تستند لبيانات النشاط. أعد JSON صالحًا فقط بلا شرح.';
+async function gen(p){
+  for(const m of MODELS){ try{
+    const c=new AbortController(); const t=setTimeout(()=>c.abort(),45000);
+    const r=await fetch(PROXY+'/v1beta/models/'+m+':generateContent',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-mt-uid':uid},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:[{role:'user',parts:[{text:p}]}],generationConfig:{temperature:0.7,maxOutputTokens:2500,responseMimeType:'application/json'}})});
+    clearTimeout(t); if(!r.ok) continue; const j=await r.json(); const tx=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text; if(tx) return JSON.parse(tx.replace(/^```json|```$/g,'').trim());
+  }catch(e){} } return null;
+}
+function build(c,b,wa,theme){
+  const T=theme==='gold'?{bg:'#0b1f3a',bg2:'#12294b',acc:'#d4af37',acc2:'#b9952e',on:'#0b1f3a',sec:'#d4af37'}:{bg:'#0a0e14',bg2:'#111826',acc:'#2e7cf6',acc2:'#1d5fd0',on:'#fff',sec:'#22c55e'};
+  const link='https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('السلام عليكم، أبغى أستفسر عن خدمات '+b);
+  const li=a=>(a||[]).map(x=>'<div class="b"><h3>'+esc(x.t||x.title||'')+'</h3><p>'+esc(x.d||x.text||'')+'</p></div>').join('');
+  const st=(c.steps||[]).map((x,i)=>'<div class="s"><span>'+(i+1)+'</span><p>'+esc(x)+'</p></div>').join('');
+  const fq=(c.faq||[]).map(x=>'<details><summary>'+esc(x.q)+'</summary><p>'+esc(x.a)+'</p></details>').join('');
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(b)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:'+T.bg+';color:#e8edf5;line-height:1.8}.w{max-width:860px;margin:0 auto;padding:0 18px}header{padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1)}header b{color:'+T.acc+';font-size:20px}.hero{padding:56px 0 40px;text-align:center}.hero h1{font-size:34px;line-height:1.4;margin:0 0 14px}.hero p{font-size:17px;color:#b8c3d4;margin:0 auto 24px;max-width:620px}.btn{display:inline-block;background:linear-gradient(135deg,'+T.acc+','+T.acc2+');color:'+T.on+';font-weight:800;border-radius:14px;padding:14px 30px;text-decoration:none;font-size:17px}section{padding:30px 0}h2{font-size:24px;color:'+T.sec+';margin:0 0 16px;text-align:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.b{background:'+T.bg2+';border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}.b h3{margin:0 0 6px;font-size:16px}.b p{margin:0;font-size:14px;color:#b8c3d4}.s{display:flex;gap:12px;align-items:center;background:'+T.bg2+';border-radius:14px;padding:12px 16px;margin-bottom:10px}.s span{min-width:34px;height:34px;border-radius:50%;background:'+T.acc+';color:'+T.on+';font-weight:800;display:flex;align-items:center;justify-content:center}.s p{margin:0}details{background:'+T.bg2+';border-radius:12px;padding:10px 16px;margin-bottom:8px}summary{cursor:pointer;font-weight:700}details p{color:#b8c3d4;margin:8px 0 0}.cta{text-align:center;background:'+T.bg2+';border-radius:20px;padding:34px 18px;margin:20px 0}footer{padding:24px 0;text-align:center;color:#7f8ba0;font-size:13px}.fl{position:fixed;bottom:16px;left:16px;background:#22c55e;color:#04140a;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}</style></head><body><header><div class="w"><b>'+esc(b)+'</b></div></header><div class="w"><div class="hero"><h1>'+esc(c.headline)+'</h1><p>'+esc(c.sub)+'</p><a class="btn" href="'+link+'">'+esc(c.cta||'تواصل معنا واتساب')+'</a></div><section><h2>ليش '+esc(b)+'؟</h2><div class="g">'+li(c.benefits)+'</div></section><section><h2>كيف نشتغل؟</h2>'+st+'</section><section><h2>أسئلة شائعة</h2>'+fq+'</section><div class="cta"><h2>'+esc(c.closing||'جاهز نبدأ؟')+'</h2><a class="btn" href="'+link+'">'+esc(c.cta||'تواصل معنا واتساب')+'</a></div></div><footer>© '+esc(b)+'</footer><a class="fl" href="'+link+'">واتساب</a></body></html>';
+}
+$('go').onclick=async()=>{
+  const b=$('brand').value.trim(),desc=$('desc').value.trim(),aud=$('aud').value.trim(),why=$('why').value.trim(),wa=$('wa').value.trim();
+  if(!b||!desc||!/^\d{9,15}$/.test(wa.replace(/\D/g,''))){ alert('اكتب اسم البراند ووصف النشاط ورقم واتساب صحيح'); return; }
+  $('go').disabled=true; $('res').style.display=''; $('st').textContent='جاري كتابة الصفحة…'; $('dl').style.display='none';
+  const p='بيانات النشاط:\nالبراند: '+b+'\nما يقدمه: '+desc+'\nالجمهور: '+(aud||'غير محدد')+'\nالميزة/الدليل: '+(why||'غير مذكور')+'\nأعد JSON بهذا الشكل بالضبط: {"headline":"عنوان رئيسي قوي","sub":"سطران","cta":"نص الزر","benefits":[{"t":"عنوان","d":"سطر"}] (3 إلى 4),"steps":["خطوة","خطوة","خطوة"],"faq":[{"q":"","a":""}] (3),"closing":"جملة ختام"}. الإجابات مستندة للبيانات فقط.';
+  const c=await gen(p);
+  if(!c||!c.headline){ $('st').textContent='الوكيل مشغول الحين. جرّب بعد دقيقة.'; $('go').disabled=false; return; }
+  const out=build(c,b,wa,$('theme').value); $('fr').srcdoc=out; $('st').textContent='جاهزة. هذي المعاينة:';
+  $('dl').style.display=''; $('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/html'})); a.download='landing-page.html'; a.click(); };
+  $('go').disabled=false;
+};
+</script></body></html>
