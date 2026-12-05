@@ -1,4 +1,5 @@
 import { handlePosts } from './posts.mjs';
+import { handleMeta } from './meta.mjs';
 // Email signup/login. Passwords: PBKDF2-SHA256 + per-user salt. Sessions: random bearer tokens, stored hashed.
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -44,6 +45,7 @@ export async function handleAuth(request, env, url) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, request) });
   if (request.headers.get('Origin') !== env.PAGES_ORIGIN && request.method === 'POST') return J(env, request, { error: 'origin' }, 403);
   if (p.startsWith('/api/posts')) return handlePosts(request, env, url);
+  if (p.startsWith('/api/meta')) return handleMeta(request, env, url);
   if (p === '/api/event' && request.method === 'POST') {
     const s = await session(env, request);
     if (!s) return J(env, request, { error: 'auth' }, 401);
@@ -134,6 +136,8 @@ export async function handleAuth(request, env, url) {
     else if (b.confirm !== 'DELETE') return J(env, request, { error: 'credentials' }, 401);
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
+    await env.CONNECT_KV.delete('meta:' + s.uh);
+    await env.CONNECT_KV.delete('metameta:' + s.uh);
     for (const pre of ['p:', 'a:']) { let cur; do { const l = await env.CONNECT_KV.list({ prefix: pre + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur); }
     return J(env, request, { ok: true });
   }
