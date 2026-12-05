@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حذف البيانات | المسوق الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
+.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
+.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0}
+.topbar .brand{color:var(--blue);font-weight:800}
+.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
+.chip.on{border-color:var(--green);color:var(--green)}
+.chip.soon{opacity:.6}
+main{max-width:960px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
+.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
+.stat b{display:block;font-size:26px;color:var(--blue)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hot b{color:var(--green)}
+.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
+.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
+.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
+.day .meta{padding:8px 10px}
+.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
+.day .meta span{font-size:11.5px;color:var(--muted)}
+.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
+button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+button.okd{background:var(--green);color:#04140a}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+.reco{display:flex;gap:12px;align-items:flex-start}
+.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.reco p{margin:0;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.demo{position:sticky;bottom:10px;text-align:center}
+.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+
+main.doc h2{margin-top:18px}.doc p,.doc li{font-size:14.5px}.doc a{color:var(--blue)}</style></head><body>
+<div class="topbar"><div class="row"><h1>المسوق الذكي — <span class="brand">حذف البيانات</span></h1><span class="vision">رؤية 2030</span><span class="chips"><a class="chip" href="connect.html">اربط</a><a class="chip" href="privacy.html">الخصوصية</a><a class="chip" href="terms.html">الشروط</a><a class="chip" href="delete.html">حذف البيانات</a></span></div></div>
+<main class="doc"><div class="card"><p class="note">طرق حذف بياناتك وقطع الربط.</p>
+<h2>١) قطع الربط بنفسك</h2><ul>
+<li><b>جوجل:</b> من صفحة <a href="connect.html">اربط</a> اضغط «قطع الربط»، أو من حسابك: myaccount.google.com/permissions.</li>
+<li><b>سلة:</b> ألغِ تثبيت تطبيق «وكيل التسويق الذكي» من متجرك. عند الإلغاء نحذف توكن الربط المخزن لدينا تلقائيًا.</li>
+<li><b>ميتا (عند تفعيلها):</b> من إعدادات التطبيقات والمواقع في حسابك.</li></ul>
+<h2>٢) طلب حذف كل بياناتك</h2><p>أرسل لنا على واتساب 0564520434 كلمة «حذف بياناتي» مع اسم نشاطك. نتحقق من أنك صاحب الحساب، ونحذف بياناتك المخزنة لدينا ونؤكد لك الحذف.</p>
+<h2>ما الذي يُحذف</h2><p>توكنات الربط، وما حفظناه من بيانات نشاطك. ما نشرته سابقًا على منصاتك يبقى عندك أنت.</p></div></main></body></html>

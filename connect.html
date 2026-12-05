@@ -39,6 +39,7 @@ button[disabled]{background:#e8e5da;color:var(--muted);cursor:default}
 <p class="lead"><b>اربط قنواتك مرة واحدة</b> — المسوق الذكي يقرأ أداءك الحقيقي، يحلل، ويقترح خطواتك التسويقية.</p>
 <p class="sub">القراءة تكفي للبدء. الكتابة والنشر اختيارية لكل قناة، ولا تُفعَّل إلا بموافقتك أولًا. لا ننشر ولا نغيّر أي شيء دون إذنك.</p>
 
+<div class="card" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label></div>
 <div class="card"><div class="ic">🛍️</div><div class="tx"><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3><p id="sstat">قراءة وتحرير: الأقسام والمنتجات والأوصاف وتنظيم المتجر، والتغييرات بموافقتك. وللمتاجر القائمة وضع «حماية فقط» بلا أي تعديل</p><div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات — جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div></div><button id="sbtn">اربط متجرك</button></div>
 
 <div class="card"><div class="ic">G</div><div class="tx"><h3>جوجل<span class="chip live">متاح الآن</span></h3><p id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics — قراءة كاملة، والتنفيذ والإعلان بموافقتك أولًا</p></div><button id="gbtn">اربط</button><button id="gout" style="display:none;background:#e8e5da">قطع الربط</button>
@@ -62,7 +63,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 /* ربط سلة يمر عبر خدمة الربط (الخادم يحفظ التوكن مشفرًا) — تُفعَّل فور إنشاء التطبيق دون نشر جديد */
 const SALLA_START = 'https://connect.itmamsa3.workers.dev/salla/start';
 
-$('sbtn').onclick = () => { location.href = SALLA_START; };
+function needOk(){ if(!$('ok').checked){ alert('وافق على الشروط وسياسة الخصوصية أولًا'); $('consent').scrollIntoView(); return false; } return true; }
+$('sbtn').onclick = () => { if(needOk()) location.href = SALLA_START; };
 
 /* عرض نتيجة العودة من سلة أو آخر ربط محفوظ */
 (function(){
@@ -89,7 +91,7 @@ const MODEL = 'gemini-3.5-flash-lite';
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/content https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/adsense.readonly';
 let tokenClient;
 if(!GOOGLE_CLIENT_ID){ $('gbtn').disabled = true; $('gbtn').textContent = 'قريبًا'; }
-$('gbtn').onclick = () => {
+$('gbtn').onclick = () => { if(!needOk()) return;
   if(!window.google || !google.accounts){ $('gstat').textContent = 'تعذر تحميل جوجل، حدّث الصفحة'; return; }
   tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({client_id: GOOGLE_CLIENT_ID, scope: SCOPES, callback: onToken});
   tokenClient.requestAccessToken({prompt: 'consent'});
