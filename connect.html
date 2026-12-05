@@ -340,7 +340,6 @@ document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>$(b.dataset.det
 const mo=new MutationObserver(()=>{ mo.disconnect(); $('c-salla').classList.toggle('conn',/مرتبط/.test($('sstat').textContent)); $('c-google').classList.toggle('conn',/تم الربط/.test($('gstat').textContent)); layout(); watch(); });
 function watch(){ mo.observe($('sstat'),{subtree:true,childList:true,characterData:true}); mo.observe($('gstat'),{subtree:true,childList:true,characterData:true}); }
 watch();
-layout(); }).observe(document.body,{subtree:true,childList:true,characterData:true});
 layout();
 </script>
 </body>
