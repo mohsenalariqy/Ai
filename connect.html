@@ -63,7 +63,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 
 <div class="tools">
 <input type="search" id="q" placeholder="ابحث عن قناة…">
-<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button></div>
+<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button><button class="cat" data-c="prod">الإنتاجية</button><button class="cat" data-c="pay">المدفوعات</button><button class="cat" data-c="dev">التطوير</button></div>
 </div>
 
 <div class="grid" id="grid">
@@ -76,7 +76,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="det" id="d-salla"><b>يقرأ:</b><ul><li>المنتجات والأقسام والطلبات</li></ul><b>يعدّل (بموافقتك):</b><ul><li>الأوصاف وتنظيم المتجر</li></ul><b>للمتاجر القائمة:</b> وضع «حماية فقط» بلا أي تعديل.<br><b>قطع الربط:</b> من تطبيقات متجرك في سلة أو من صفحة <a href="delete.html">الحذف</a>.</div>
 <div class="btns"><button id="sbtn">اربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
 
-<div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="seo ads an mkt" data-order="2" id="c-google">
+<div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="seo ads an mkt prod" data-order="2" id="c-google">
 <div class="top"><span class="bd">API</span><div class="ic">G</div><h3>جوجل<span class="chip live">متاح الآن</span></h3></div>
 <p class="desc" id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics بحساب جوجل واحد.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من جوجل (OAuth)</div>
@@ -111,36 +111,123 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="meth"><b>الطريقة:</b> يدوي مع إرشاد</div>
 <div class="det" id="d-sc"><b>الآن:</b><ul><li>تجهيز المحتوى والنصوص وإرشاد النشر</li></ul><b>لاحقًا:</b> ربط رسمي بعد اعتماد Snap.</div>
 <div class="btns"><button disabled>يدوي</button><button class="ghost" data-det="d-sc">تفاصيل</button></div></div>
+
 <div class="card" data-name="Meta Ads" data-cat="ads" data-order="7">
 <div class="top"><span class="bd">MCP</span><div class="ic">📣</div><h3>Meta Ads<span class="chip later">مخطط</span></h3></div>
 <p class="desc">إنشاء حملاتك على Meta ومتابعتها بتسجيل دخولك على فيسبوك.</p>
-<div class="det" id="d-x7"><b>ينفّذ (بموافقتك على كل حملة وميزانية):</b><ul><li>إنشاء الحملات وتعديلها ومتابعتها</li></ul>لا إنفاق دون موافقتك الصريحة.</div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x7">تفاصيل</button></div></div>
+<div class="btns"><button disabled>قريبًا</button></div></div>
 <div class="card" data-name="TikTok Ads" data-cat="ads" data-order="8">
 <div class="top"><span class="bd">MCP</span><div class="ic">🎯</div><h3>TikTok Ads<span class="chip later">مخطط</span></h3></div>
 <p class="desc">إنشاء حملاتك على TikTok ومتابعتها بتسجيل دخولك على TikTok for Business.</p>
-<div class="det" id="d-x8"><b>ينفّذ (بموافقتك على كل حملة وميزانية):</b><ul><li>إنشاء الحملات وتعديلها ومتابعتها</li></ul>لا إنفاق دون موافقتك الصريحة.</div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x8">تفاصيل</button></div></div>
-<div class="card" data-name="Google Business Profile" data-cat="seo mkt" data-order="9">
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Snapchat Ads" data-cat="ads" data-order="9">
+<div class="top"><span class="bd">API</span><div class="ic">👻</div><h3>Snapchat Ads<span class="chip later">مخطط</span></h3></div>
+<p class="desc">حملات سناب شات وتقارير الأداء.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Google Business Profile" data-cat="seo mkt" data-order="10">
 <div class="top"><span class="bd">API</span><div class="ic">📍</div><h3>Google Business Profile<span class="chip later">مخطط</span></h3></div>
-<p class="desc">قراءة تقييمات نشاطك وأرقامه (ظهور، اتصالات، اتجاهات) ونشر التحديثات.</p>
-<div class="det" id="d-x9"><b>ينشر (بعد عرض النص وموافقتك):</b><ul><li>تحديثات الملف العلنية على جوجل</li></ul></div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x9">تفاصيل</button></div></div>
-<div class="card" data-name="YouTube" data-cat="social an" data-order="10">
+<p class="desc">تقييمات نشاطك وأرقامه (ظهور، اتصالات، اتجاهات) ونشر التحديثات.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Semrush" data-cat="seo" data-order="11">
+<div class="top"><span class="bd">MCP</span><div class="ic">🔎</div><h3>Semrush<span class="chip later">مخطط</span></h3></div>
+<p class="desc">أبحاث الكلمات والمنافسين وصحة الموقع.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Trustpilot Business" data-cat="seo mkt" data-order="12">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">⭐</div><h3>Trustpilot Business<span class="chip later">مخطط</span></h3></div>
+<p class="desc">تقييمات نشاطك ودعوة عملائك الحقيقيين للتقييم، بلا كتابة تقييمات.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="YouTube" data-cat="social an" data-order="13">
 <div class="top"><span class="bd">API</span><div class="ic">▶️</div><h3>YouTube<span class="chip later">مخطط</span></h3></div>
 <p class="desc">أرقام قناتك وفيديوهاتها.</p>
-<div class="det" id="d-x10"><b>يقرأ:</b><ul><li>القناة والفيديوهات والأداء</li></ul></div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x10">تفاصيل</button></div></div>
-<div class="card" data-name="Shopify / WordPress" data-cat="sales seo" data-order="11">
-<div class="top"><span class="bd">API</span><div class="ic">🌐</div><h3>Shopify / WordPress<span class="chip later">مخطط</span></h3></div>
-<p class="desc">تحسين عناوين المنتجات والصفحات لمحركات البحث بعد موافقتك.</p>
-<div class="det" id="d-x11"><b>يعدّل (بموافقتك):</b><ul><li>العناوين والأوصاف والصفحات</li></ul></div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x11">تفاصيل</button></div></div>
-
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="LinkedIn" data-cat="social" data-order="14">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">in</div><h3>LinkedIn<span class="chip later">مخطط</span></h3></div>
+<p class="desc">النشر من حسابك أو صفحتك بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="X" data-cat="social" data-order="15">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">𝕏</div><h3>X<span class="chip later">مخطط</span></h3></div>
+<p class="desc">نشر منشورات من حسابك بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Reddit" data-cat="social mkt" data-order="16">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">👽</div><h3>Reddit<span class="chip later">مخطط</span></h3></div>
+<p class="desc">الإجابة على أسئلة العملاء من حسابك بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Quora" data-cat="social mkt" data-order="17">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">Q</div><h3>Quora<span class="chip later">مخطط</span></h3></div>
+<p class="desc">الإجابة عن أسئلة عملائك من حسابك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Product Hunt" data-cat="mkt" data-order="18">
+<div class="top"><span class="bd">جلسة محفوظة</span><div class="ic">🚀</div><h3>Product Hunt<span class="chip later">مخطط</span></h3></div>
+<p class="desc">نشر إطلاقك على Product Hunt من حسابك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Shopify" data-cat="sales seo" data-order="19">
+<div class="top"><span class="bd">API</span><div class="ic">🛒</div><h3>Shopify<span class="chip later">مخطط</span></h3></div>
+<p class="desc">تحسين عناوين المنتجات وأوصافها لمحركات البحث بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="WordPress" data-cat="sales seo" data-order="20">
+<div class="top"><span class="bd">API</span><div class="ic">📝</div><h3>WordPress<span class="chip later">مخطط</span></h3></div>
+<p class="desc">تعديل صفحات وأوصاف ومقالات موقعك بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Webflow" data-cat="sales seo" data-order="21">
+<div class="top"><span class="bd">API</span><div class="ic">▦</div><h3>Webflow<span class="chip later">مخطط</span></h3></div>
+<p class="desc">عناوين الصفحات وعناصر CMS والنشر بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="زد وWix" data-cat="sales" data-order="22">
+<div class="top"><span class="bd">API</span><div class="ic">🌐</div><h3>زد وWix<span class="chip later">مخطط</span></h3></div>
+<p class="desc">لوحة تحكم موقعك أو متجرك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="HubSpot" data-cat="sales mkt" data-order="23">
+<div class="top"><span class="bd">MCP</span><div class="ic">🧲</div><h3>HubSpot<span class="chip later">مخطط</span></h3></div>
+<p class="desc">جهات الاتصال والشركات والصفقات.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="ActiveCampaign" data-cat="mkt" data-order="24">
+<div class="top"><span class="bd">API</span><div class="ic">✉️</div><h3>ActiveCampaign<span class="chip later">مخطط</span></h3></div>
+<p class="desc">القوائم والوسوم والحملات ومسودات الرسائل، ولا يُرسل شيء قبل موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Kit" data-cat="mkt" data-order="25">
+<div class="top"><span class="bd">API</span><div class="ic">✉️</div><h3>Kit<span class="chip later">مخطط</span></h3></div>
+<p class="desc">المشتركون في حساب Kit.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Mailchimp" data-cat="mkt" data-order="26">
+<div class="top"><span class="bd">API</span><div class="ic">🐵</div><h3>Mailchimp<span class="chip later">مخطط</span></h3></div>
+<p class="desc">قوائم البريد والحملات ومسودات الرسائل بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Gmail وOutlook" data-cat="mkt prod" data-order="27">
+<div class="top"><span class="bd">API</span><div class="ic">📧</div><h3>Gmail وOutlook<span class="chip later">مخطط</span></h3></div>
+<p class="desc">قراءة البريد وإرسال رسالة لشخص واحد بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="واتساب للأعمال" data-cat="mkt social" data-order="28">
+<div class="top"><span class="bd">API</span><div class="ic">💬</div><h3>واتساب للأعمال<span class="chip later">مخطط</span></h3></div>
+<p class="desc">الردود على العملاء وقوالب الرسائل بعد موافقتك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="PostHog" data-cat="an" data-order="29">
+<div class="top"><span class="bd">MCP</span><div class="ic">📈</div><h3>PostHog<span class="chip later">مخطط</span></h3></div>
+<p class="desc">تحليلات المنتج: الأحداث والرؤى واللوحات.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Google Workspace" data-cat="prod" data-order="30">
+<div class="top"><span class="bd">API</span><div class="ic">🗂️</div><h3>Google Workspace<span class="chip later">مخطط</span></h3></div>
+<p class="desc">Calendar وSheets وDocs وDrive بتسجيل دخول واحد.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Notion" data-cat="prod" data-order="31">
+<div class="top"><span class="bd">MCP</span><div class="ic">🗒️</div><h3>Notion<span class="chip later">مخطط</span></h3></div>
+<p class="desc">قراءة وكتابة الصفحات وقواعد البيانات.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Slack" data-cat="prod" data-order="32">
+<div class="top"><span class="bd">MCP</span><div class="ic">#</div><h3>Slack<span class="chip later">مخطط</span></h3></div>
+<p class="desc">البحث في القنوات وإرسال رسائل لفريقك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Stripe" data-cat="pay" data-order="33">
+<div class="top"><span class="bd">MCP</span><div class="ic">💳</div><h3>Stripe<span class="chip later">مخطط</span></h3></div>
+<p class="desc">المدفوعات والاشتراكات (قراءة، بلا تحصيل دون موافقتك).</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
+<div class="card" data-name="Sentry" data-cat="dev" data-order="34">
+<div class="top"><span class="bd">MCP</span><div class="ic">🛠️</div><h3>Sentry<span class="chip later">مخطط</span></h3></div>
+<p class="desc">الأخطاء والمشكلات في مشاريعك.</p>
+<div class="btns"><button disabled>قريبًا</button></div></div>
 </div>
 <div class="empty" id="empty">لا توجد قناة بهذا الاسم.</div>
 
-<p class="note">شارات الطريقة: <b>API</b> تسجيل دخول رسمي من المنصة، <b>MCP</b> خادم المنصة الرسمي، <b>يدوي</b> إرشاد بلا ربط. البطاقات الموسومة «مخطط» غير مفعّلة بعد، ولا نعد بتاريخ.</p>
+<p class="note">شارات الطريقة: <b>API</b> تسجيل دخول رسمي من المنصة، <b>MCP</b> خادم المنصة الرسمي، <b>جلسة محفوظة</b> تسجيل دخول يتم مرة واحدة ثم يعمل الوكيل من حسابك بإذنك، <b>يدوي</b> إرشاد بلا ربط. البطاقات الموسومة «مخطط» غير مفعّلة بعد، ولا نعد بتاريخ.</p>
 <p class="note">ابدأ بقناة واحدة على الأقل. حسابات التواصل وحدها تكفي إن لم يكن لديك متجر (مطعم، مكتبة، نشاط خدمي…). عميل جديد بلا هوية؟ الوكيل يصممها لك ويبدأ المحتوى من اليوم.</p>
 <p class="note"><a href="signup.html">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html">معاينة اللوحة</a></p>
 </main>
