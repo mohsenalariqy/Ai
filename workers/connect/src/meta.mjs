@@ -2,6 +2,7 @@
 // META_APP_ID and META_APP_SECRET Worker secrets (and TOKEN_ENC_KEY) are set.
 // Tokens are stored AES-GCM encrypted under meta:<userhash>; the secret never leaves the server.
 import { J, session, limited } from './auth.mjs';
+import { canPublish, logEvent } from './posts.mjs';
 
 const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
 const hexBytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
@@ -10,6 +11,11 @@ async function enc(plain, keyHex) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
   return { iv: b64(iv), ct: b64(ct) };
+}
+async function dec(rec, keyHex) {
+  const un = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(rec.iv) }, key, un(rec.ct)));
 }
 const ready = env => Boolean(env.META_APP_ID && env.META_APP_SECRET && env.TOKEN_ENC_KEY && env.CONNECT_KV);
 const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against the app's dashboard version
@@ -36,6 +42,37 @@ export async function handleMeta(request, env, url) {
     await env.CONNECT_KV.delete('meta:' + s.uh);
     await env.CONNECT_KV.delete('metameta:' + s.uh);
     return J(env, request, { ok: true });
+  }
+  if (p === '/api/meta/pages' || p === '/api/meta/publish') {
+    if (!ready(env)) return J(env, request, { error: 'not_configured' }, 503);
+    const rec = await env.CONNECT_KV.get('meta:' + s.uh, 'json');
+    if (!rec) return J(env, request, { error: 'not_linked' }, 409);
+    let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
+    const g = 'https://graph.facebook.com/' + ver(env);
+    const r = await fetch(g + '/me/accounts?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
+    if (!r.ok) return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403);
+    const pages = ((await r.json()).data || []);
+    if (p === '/api/meta/pages') return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) });
+    // Publish ONE already-approved post. Never publishes anything else.
+    if (await limited(env, request, 'mp', 20)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const key = 'p:' + s.uh + ':' + String(b.id || '');
+    const post = await env.CONNECT_KV.get(key, 'json');
+    if (!post) return J(env, request, { error: 'not_found' }, 404);
+    if (!canPublish(post)) return J(env, request, { error: 'not_publishable', status: post.status, platform: post.platform }, 409);
+    const page = pages.find(x => x.id === String(b.page_id || (pages.length === 1 ? pages[0].id : '')));
+    if (!page) return J(env, request, { error: 'choose_page', pages: pages.map(x => ({ id: x.id, name: x.name })) }, 409);
+    const pt = await fetch(g + '/' + page.id + '?fields=access_token', { headers: { Authorization: 'Bearer ' + user } });
+    const ptok = pt.ok ? (await pt.json()).access_token : null;
+    if (!ptok) return J(env, request, { error: 'page_token' }, 403);
+    if (b.dry_run) return J(env, request, { ok: true, dry_run: true, page: page.name });
+    const pub = await fetch(g + '/' + page.id + '/feed', { method: 'POST', headers: { Authorization: 'Bearer ' + ptok, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ message: post.text }) });
+    const out = await pub.json().catch(() => ({}));
+    if (!pub.ok || !out.id) return J(env, request, { error: 'publish_failed', code: out.error && out.error.code }, 502);
+    const done = { ...post, status: 'published', remote_id: out.id, page: page.name, published_at: Date.now(), updated: Date.now() };
+    await env.CONNECT_KV.put(key, JSON.stringify(done));
+    await logEvent(env, s.uh, 'post_published', 'facebook');
+    return J(env, request, { post: done });
   }
   return J(env, request, { error: 'not_found' }, 404);
 }

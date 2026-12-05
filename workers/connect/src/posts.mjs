@@ -1,5 +1,5 @@
 // Content calendar with approval workflow: draft -> pending -> approved | rejected.
-// "approved" means ready; nothing here publishes anywhere.
+// "approved" = the user explicitly approved it. Only /api/meta/publish may move approved -> published.
 import { J, session, limited } from './auth.mjs';
 
 const PLATFORMS = ['facebook', 'instagram', 'tiktok', 'snapchat', 'threads', 'x', 'linkedin'];
@@ -18,6 +18,7 @@ export function applyAction(post, action) {
   if (!to) return null;
   return { ...post, status: to };
 }
+export function canPublish(post) { return Boolean(post) && post.status === 'approved' && post.platform === 'facebook' && Boolean(post.text); }
 export function applyEdit(post, patch) {
   const next = { ...post };
   if (typeof patch.text === 'string') next.text = patch.text.trim().slice(0, 2000);
@@ -29,7 +30,7 @@ export function applyEdit(post, patch) {
 
 const EVENT = { submit: 'post_submitted', approve: 'post_approved', reject: 'post_rejected' };
 
-async function logEvent(env, uh, type, detail) {
+export async function logEvent(env, uh, type, detail) {
   const ts = Date.now();
   const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => b.toString(16).padStart(2, '0')).join('');
   await env.CONNECT_KV.put('a:' + uh + ':' + String(ts).padStart(14, '0') + ':' + r, JSON.stringify({ ts, type, count: 1, actor: 'user', source: 'calendar', detail: String(detail || '').slice(0, 120) }));
@@ -68,12 +69,14 @@ export async function handlePosts(request, env, url) {
   if (!cur) return J(env, request, { error: 'not_found' }, 404);
 
   if (p === '/api/posts/update') {
+    if (cur.status === 'published') return J(env, request, { error: 'published' }, 409);
     const next = applyEdit(cur, b); if (!next.text) return J(env, request, { error: 'empty' }, 400);
     next.updated = Date.now();
     await env.CONNECT_KV.put(key(id), JSON.stringify(next));
     return J(env, request, { post: next });
   }
   if (p === '/api/posts/action') {
+    if (cur.status === 'published' && b.action !== 'delete') return J(env, request, { error: 'published' }, 409);
     if (b.action === 'delete') { await env.CONNECT_KV.delete(key(id)); return J(env, request, { ok: true }); }
     const next = applyAction(cur, b.action);
     if (!next) return J(env, request, { error: 'transition', from: cur.status }, 409);

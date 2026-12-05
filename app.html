@@ -193,7 +193,7 @@ fetch(API+'/auth/me',{headers:H}).then(r=>{ if(!r.ok) throw 0; return r.json(); 
 document.getElementById('dt').onclick=()=>{ document.getElementById('real').style.display='none'; document.getElementById('demo').style.display=''; window.scrollTo(0,0); };
 document.getElementById('dx').onclick=()=>{ document.getElementById('demo').style.display='none'; document.getElementById('real').style.display=''; window.scrollTo(0,0); };
 
-const TL={design_created:'صُمِّم تصميم',content_generated:'جُهِّز محتوى',landing_created:'أُنشئت صفحة هبوط'};
+const TL={design_created:'صُمِّم تصميم',content_generated:'جُهِّز محتوى',landing_created:'أُنشئت صفحة هبوط',post_drafted:'مسودة منشور',post_submitted:'أُرسل منشور للموافقة',post_approved:'وافقتَ على منشور',post_rejected:'رُفض منشور',post_published:'نُشر منشور بموافقتك'};
 fetch(API+'/api/stats',{headers:H}).then(r=>r.json()).then(s=>{ if(!s.today) return; k_pub.textContent=s.today.published; k_des.textContent=s.today.designs; k_con.textContent=s.today.content_runs; k_lp.textContent=s.today.landing_pages; asrc.textContent='(اليوم)';
   if(s.log.length) alog.innerHTML='<table>'+s.log.map(e=>'<tr><td>'+new Date(e.ts).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'})+'</td><td>'+(TL[e.type]||e.type)+(e.count>1?' × '+e.count:'')+'</td></tr>').join('')+'</table>'; }).catch(()=>{ asrc.textContent='تعذر التحميل'; });
 

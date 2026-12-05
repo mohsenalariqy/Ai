@@ -1,4 +1,4 @@
-import { applyAction, applyEdit } from './posts.mjs';
+import { applyAction, applyEdit, canPublish } from './posts.mjs';
 import assert from 'node:assert/strict';
 const d = { status: 'draft', text: 'x' };
 assert.equal(applyAction(d, 'approve'), null, 'draft cannot be approved directly');
@@ -9,4 +9,7 @@ assert.equal(applyAction(applyAction(p, 'approve'), 'submit'), null);
 assert.equal(applyEdit({ status: 'approved', text: 'a' }, { text: 'b' }).status, 'draft', 'edit after approval resets');
 assert.equal(applyEdit({ status: 'pending', text: 'a' }, { when: 5 }).status, 'draft');
 assert.equal(applyAction({ status: 'rejected' }, 'reopen').status, 'draft');
+assert.equal(canPublish({status:'pending',platform:'facebook',text:'x'}),false,'only approved');
+assert.equal(canPublish({status:'approved',platform:'instagram',text:'x'}),false,'ig needs media');
+assert.equal(canPublish({status:'approved',platform:'facebook',text:'x'}),true);
 console.log('posts workflow tests ok');
