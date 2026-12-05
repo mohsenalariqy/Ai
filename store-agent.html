@@ -87,6 +87,7 @@ async function gen(prompt){
   }
   return '';
 }
+function track(t,c,d){ try{ const k=localStorage.getItem('mt_session'); if(!k) return; fetch('https://connect.itmamsa3.workers.dev/api/event',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({type:t,count:c||1,detail:d||''})}); }catch(e){} }
 function wrapLines(ctx, text, maxW){
   const words = text.split(/\s+/).filter(Boolean); const lines = []; let cur = '';
   for(const w of words){ const t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
@@ -124,6 +125,7 @@ function drawDesigns(txt){
   const card = $('designs'), wrap = $('dwrap'); wrap.innerHTML = '';
   if(!texts.length){ card.style.display = 'none'; return; }
   card.style.display = '';
+  track('design_created', texts.length, 'post designs');
   texts.forEach((t, i) => {
     const cv = makeDesign(t, brand, goal, wa); wrap.appendChild(cv);
     const a = document.createElement('a'); a.className = 'dl'; a.textContent = '⬇️ حمّل التصميم ' + (i + 1) + ' — PNG 1080×1080'; a.download = 'design-' + (i + 1) + '.png'; a.href = cv.toDataURL('image/png'); wrap.appendChild(a);
@@ -141,7 +143,7 @@ $('go').onclick = async () => {
   const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'ما يبيعه: ' + desc + '\n' : '') + (aud ? 'الجمهور: ' + aud + '\n' : '') + (why ? 'الميزة/الدليل: ' + why + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
     '\nالإجراء المطلوب من العميل: ' + goal + '.\n' + ($('idmode').checked ? 'العميل جديد بدون هوية: قبل كل شيء اكتب قسم «الهوية المقترحة»: النبرة المناسبة للجمهور، 3 ألوان مقترحة بأسمائها، بايو إنستقرام جاهز، و3 ركائز محتوى — واذكر أنها مقترحة قابلة للتعديل.\n' : '') + 'اكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات جاهزة للنسخ: اثنان بصيغة PAS (مشكلة ← تضخيمها ← الحل) وواحد بصيغة BAB (قبل ← بعد ← الجسر). كل منشور يبدأ بهوك في سطره الأول، وكل ادعاء يتبعه دليله بين قوسين مستندًا لبيانات النشاط فقط، ومعه 5 هاشتاقات مناسبة، ويختم بالإجراء المطلوب. بعد كل منشور أضف سطرًا واحدًا يبدأ بـ «تصميم:» يتضمن عنوان الصورة المناسب للمنشور (بحد أقصى 10 كلمات، جذاب وواضح).\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
   const txt = await gen(prompt);
-  if(txt){ $('out').textContent = txt; $('cp').style.display = ''; const run = () => { try{ drawDesigns(txt); }catch(e){} }; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run); }
+  if(txt){ track('content_generated',1,(desc||'').slice(0,60)); $('out').textContent = txt; $('cp').style.display = ''; const run = () => { try{ drawDesigns(txt); }catch(e){} }; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run); }
   else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
   btn.disabled = false; btn.textContent = 'اطلع لي المحتوى';
 };

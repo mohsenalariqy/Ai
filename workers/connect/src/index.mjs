@@ -29,7 +29,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname.startsWith('/auth/')) return handleAuth(request, env, url);
+    if (url.pathname.startsWith('/auth/') || url.pathname.startsWith('/api/')) return handleAuth(request, env, url);
     if (url.pathname === '/health') {
       return Response.json({ ok: true, salla_configured: Boolean(env.SALLA_CLIENT_ID && env.SALLA_CLIENT_SECRET) });
     }

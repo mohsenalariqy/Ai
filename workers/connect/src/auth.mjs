@@ -42,6 +42,33 @@ export async function handleAuth(request, env, url) {
   const p = url.pathname;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, request) });
   if (request.headers.get('Origin') !== env.PAGES_ORIGIN && request.method === 'POST') return J(env, request, { error: 'origin' }, 403);
+  if (p === '/api/event' && request.method === 'POST') {
+    const s = await session(env, request);
+    if (!s) return J(env, request, { error: 'auth' }, 401);
+    if (await limited(env, request, 'ev', 120)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const TYPES = ['content_generated', 'design_created', 'landing_created'];
+    if (!TYPES.includes(b.type)) return J(env, request, { error: 'type' }, 400);
+    const n = Math.max(1, Math.min(10, Number(b.count) || 1));
+    const ts = Date.now();
+    await env.CONNECT_KV.put('a:' + s.uh + ':' + String(ts).padStart(14, '0') + ':' + hex(crypto.getRandomValues(new Uint8Array(3))), JSON.stringify({ ts, type: b.type, count: n, actor: 'user_tool', source: 'client_tool', detail: String(b.detail || '').slice(0, 120) }));
+    return J(env, request, { ok: true });
+  }
+  if (p === '/api/stats') {
+    const s = await session(env, request);
+    if (!s) return J(env, request, { error: 'auth' }, 401);
+    const l = await env.CONNECT_KV.list({ prefix: 'a:' + s.uh + ':', limit: 1000 });
+    const ev = (await Promise.all(l.keys.map(k => env.CONNECT_KV.get(k.name, 'json')))).filter(Boolean).sort((x, y) => y.ts - x.ts);
+    const day = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
+    const today = day(Date.now());
+    const sum = (type, onlyToday) => ev.filter(e => e.type === type && (!onlyToday || day(e.ts) === today)).reduce((a, e) => a + e.count, 0);
+    return J(env, request, {
+      today: { designs: sum('design_created', true), content_runs: sum('content_generated', true), landing_pages: sum('landing_created', true), published: 0 },
+      total: { designs: sum('design_created'), content_runs: sum('content_generated'), landing_pages: sum('landing_created'), published: 0 },
+      log: ev.slice(0, 20).map(e => ({ ts: e.ts, type: e.type, count: e.count, detail: e.detail })),
+      truncated: !l.list_complete,
+    });
+  }
   if (p === '/auth/signup' && request.method === 'POST') {
     if (await limited(env, request, 'su', 8)) return J(env, request, { error: 'rate' }, 429);
     let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
@@ -105,6 +132,7 @@ export async function handleAuth(request, env, url) {
     else if (b.confirm !== 'DELETE') return J(env, request, { error: 'credentials' }, 401);
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
+    let cur; do { const l = await env.CONNECT_KV.list({ prefix: 'a:' + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur);
     return J(env, request, { ok: true });
   }
   return J(env, request, { error: 'not_found' }, 404);

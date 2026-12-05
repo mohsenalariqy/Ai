@@ -49,17 +49,46 @@ th{color:var(--muted);font-size:12px}
 .note{font-size:12px;color:var(--muted)}
 .demo{position:sticky;bottom:10px;text-align:center}
 .demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+
+.mb{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;margin-inline-end:4px;line-height:0;cursor:pointer}
+.mb svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+#menu{display:none;position:fixed;top:56px;inset-inline:0;margin:0 auto;max-width:560px;max-height:calc(100vh - 70px);overflow:auto;background:var(--panel);border:1px solid var(--blue);border-radius:16px;padding:12px;z-index:50;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#menu.open{display:block}
+#menu details{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;overflow:hidden}
+#menu summary{cursor:pointer;padding:12px 14px;font-weight:800;display:flex;align-items:center;gap:10px;list-style:none}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary:after{content:"▾";margin-inline-start:auto;color:var(--muted)}
+#menu details[open] summary:after{content:"▴"}
+.sv{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--border);font-size:13.5px}
+.sv .n{flex:1}.sv .n small{display:block;color:var(--muted);font-size:11.5px}
+.tg{font-size:11.5px;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.tg.f{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.tg.s{background:rgba(46,124,246,.12);color:var(--blue);border:1px solid rgba(46,124,246,.45)}
+.pr{font-size:12px;color:var(--ink);white-space:nowrap}
+.lk{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:rgba(46,124,246,.07);font-size:13px}
+.lk a{margin-inline-start:auto}.lk button{padding:4px 14px;font-size:12px}
+#menu .pn{font-size:12px;color:var(--muted);padding:4px 6px 10px}
+.st{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="row">
+  <button class="mb" id="mb" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10.7h16M4 15.3h16M4 20h16"/></svg></button>
   <h1>المسوق الذكي — <span class="brand" id="who">لوحتي</span></h1>
   <span class="vision">رؤية 2030</span>
   <div class="chips"><a class="chip soon" href="connect.html" style="color:inherit;text-decoration:none">لا توجد حسابات مربوطة — اربط من هنا</a></div>
 </div></div>
 <main>
+<div id="menu" role="menu"><div class="pn">كل الخدمات من الأصغر إلى الأكبر. الأسعار وحدود المجاني <b>مقترحة وغير نهائية</b> وتعتمد قرار صاحب المنصة. «قريبًا» يعني غير متاح بعد.</div><details><summary><span>G</span> جوجل</summary><div class="sv"><span class="n">تقرير Search Console وكلمات البحث<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تحليلات Analytics<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">مولّد صفحات الهبوط<small>مجاني حتى صفحتين شهريًا</small><small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">توصيات SEO لمتجرك<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">إدارة Merchant Center<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">حملات Google Ads (بموافقتك قبل أي إنفاق)<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات جوجل</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>f</span> ميتا (إنستقرام وفيسبوك)</summary><div class="sv"><span class="n">أفكار ومنشورات جاهزة<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تصاميم المنشورات 1080×1080<small>مجاني حتى 3 تصاميم أسبوعيًا</small><small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">نشر يومي بعد موافقتك<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">تقرير أسبوعي بالأرقام<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">رصد المنافسين<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">حملات ميتا (بموافقتك قبل أي إنفاق)<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات ميتا</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>♪</span> تيكتوك</summary><div class="sv"><span class="n">أفكار وسيناريوهات فيديو<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تحليل الحساب<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">النشر عبر التطبيق<small>يحتاج اعتماد تيكتوك</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات تيكتوك</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>👻</span> سناب شات</summary><div class="sv"><span class="n">تجهيز المحتوى مع إرشاد النشر اليدوي<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">حملات سناب<small>لاحقًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات سناب</span><a href="connect.html"><button>اربط</button></a></div></details></div>
 <div class="card" style="border-color:var(--blue)"><b>أهلًا بك 👋</b> <span id="em"></span> <button class="ghost" id="lo" style="padding:3px 12px;font-size:12px">خروج</button> <button class="ghost" id="del" style="padding:3px 12px;font-size:12px;border-color:#ff7b7b;color:#ff7b7b">حذف حسابي</button></div>
 <div id="real">
+<div class="card"><h2>نشاط وكيلك اليوم <span class="note" id="asrc">جارٍ التحميل…</span></h2><div class="grid">
+<div class="card stat hot"><b id="k_pub">0</b><span>منشورات تم نشرها</span></div>
+<div class="card stat"><b id="k_des">0</b><span>تصاميم صُمِّمت</span></div>
+<div class="card stat"><b id="k_con">0</b><span>تشغيلات المحتوى</span></div>
+<div class="card stat"><b id="k_lp">0</b><span>صفحات هبوط</span></div></div>
+<p class="note">أرقام حقيقية مسجّلة من أدواتك داخل المنصة. «تم نشرها» صفر إلى أن تربط حساباتك وتوافق على النشر. الأرقام تتحدث خلال ثوانٍ.</p>
+<h2 style="margin-top:14px">سجل النشاط</h2><div id="alog"><p class="note" style="margin:0">لا يوجد نشاط بعد.</p></div></div>
 <div class="card"><h2>أرقامك</h2><div class="grid">
 <div class="card stat"><b>0</b><span>وصول</span></div><div class="card stat"><b>0</b><span>تفاعل</span></div><div class="card stat"><b>0</b><span>رسائل واتساب</span></div><div class="card stat"><b>0</b><span>عملاء محتملون</span></div></div>
 <p class="note" style="margin-bottom:0">اربط حساباتك لتظهر أرقامك الحقيقية هنا. لا نعرض لك أي رقم قبل الربط.</p></div>
@@ -163,6 +192,12 @@ const H={Authorization:'Bearer '+TK,'Content-Type':'application/json'};
 fetch(API+'/auth/me',{headers:H}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(u=>{ document.getElementById('em').textContent=u.email; }).catch(()=>{ localStorage.removeItem('mt_session'); location.replace('signup.html'); });
 document.getElementById('dt').onclick=()=>{ document.getElementById('real').style.display='none'; document.getElementById('demo').style.display=''; window.scrollTo(0,0); };
 document.getElementById('dx').onclick=()=>{ document.getElementById('demo').style.display='none'; document.getElementById('real').style.display=''; window.scrollTo(0,0); };
+
+const TL={design_created:'صُمِّم تصميم',content_generated:'جُهِّز محتوى',landing_created:'أُنشئت صفحة هبوط'};
+fetch(API+'/api/stats',{headers:H}).then(r=>r.json()).then(s=>{ if(!s.today) return; k_pub.textContent=s.today.published; k_des.textContent=s.today.designs; k_con.textContent=s.today.content_runs; k_lp.textContent=s.today.landing_pages; asrc.textContent='(اليوم)';
+  if(s.log.length) alog.innerHTML='<table>'+s.log.map(e=>'<tr><td>'+new Date(e.ts).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'})+'</td><td>'+(TL[e.type]||e.type)+(e.count>1?' × '+e.count:'')+'</td></tr>').join('')+'</table>'; }).catch(()=>{ asrc.textContent='تعذر التحميل'; });
+
+const mb=document.getElementById('mb'),mn=document.getElementById('menu');mb.onclick=e=>{e.stopPropagation();const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};document.addEventListener('click',e=>{if(!mn.contains(e.target)&&e.target!==mb){mn.classList.remove('open');mb.setAttribute('aria-expanded','false')}});
 document.getElementById('lo').onclick=async()=>{ try{ await fetch(API+'/auth/logout',{method:'POST',headers:H}); }catch(e){} localStorage.removeItem('mt_session'); location.href='signup.html'; };
 document.getElementById('del').onclick=async()=>{ const pw=prompt('لحذف حسابك نهائيًا اكتب كلمة المرور (أو اكتب DELETE إن دخلت بجوجل):'); if(!pw) return; const r=await fetch(API+'/auth/delete',{method:'POST',headers:H,body:JSON.stringify({password:pw,confirm:'DELETE'})}); if(r.ok){ localStorage.removeItem('mt_session'); alert('تم حذف حسابك وبياناتك.'); location.href='signup.html'; } else alert('كلمة المرور غير صحيحة'); };
 </script>

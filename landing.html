@@ -66,6 +66,7 @@ let uid=localStorage.getItem('mt_uid'); if(!uid){uid=(crypto.randomUUID?crypto.r
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SYSTEM='أنت كاتب صفحات هبوط عربي محترف لأنشطة سعودية. بلهجة بيضاء واضحة. لا تذكر أسعارًا أو خصومات. لا تخترع خدمات أو أرقامًا أو شهادات أو عملاء غير مذكورين. لا تعد بنتائج مضمونة. كل ميزة لازم تستند لبيانات النشاط. أعد JSON صالحًا فقط بلا شرح.';
+function track(t,c,d){ try{ const k=localStorage.getItem('mt_session'); if(!k) return; fetch('https://connect.itmamsa3.workers.dev/api/event',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({type:t,count:c||1,detail:d||''})}); }catch(e){} }
 async function gen(p){
   for(const m of MODELS){ try{
     const c=new AbortController(); const t=setTimeout(()=>c.abort(),45000);
@@ -88,7 +89,7 @@ $('go').onclick=async()=>{
   const p='بيانات النشاط:\nالبراند: '+b+'\nما يقدمه: '+desc+'\nالجمهور: '+(aud||'غير محدد')+'\nالميزة/الدليل: '+(why||'غير مذكور')+'\nأعد JSON بهذا الشكل بالضبط: {"headline":"عنوان رئيسي قوي","sub":"سطران","cta":"نص الزر","benefits":[{"t":"عنوان","d":"سطر"}] (3 إلى 4),"steps":["خطوة","خطوة","خطوة"],"faq":[{"q":"","a":""}] (3),"closing":"جملة ختام"}. الإجابات مستندة للبيانات فقط.';
   const c=await gen(p);
   if(!c||!c.headline){ $('st').textContent='الوكيل مشغول الحين. جرّب بعد دقيقة.'; $('go').disabled=false; return; }
-  const out=build(c,b,wa,$('theme').value); $('fr').srcdoc=out; $('st').textContent='جاهزة. هذي المعاينة:';
+  track('landing_created',1,b.slice(0,60)); const out=build(c,b,wa,$('theme').value); $('fr').srcdoc=out; $('st').textContent='جاهزة. هذي المعاينة:';
   $('dl').style.display=''; $('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/html'})); a.download='landing-page.html'; a.click(); };
   $('go').disabled=false;
 };
