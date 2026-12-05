@@ -26,6 +26,7 @@ a{color:#7fb0ff}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
 .card.conn{border-color:var(--ok)}
 .top{display:flex;gap:10px;align-items:center}
+.bd{border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:11px;color:var(--muted);margin-inline-start:auto;order:3}
 .ic{font-size:20px;width:44px;height:44px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;color:#7fb0ff}
 .top h3{margin:0;font-size:16px}
 .chip{display:inline-block;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
@@ -62,58 +63,84 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 
 <div class="tools">
 <input type="search" id="q" placeholder="ابحث عن قناة…">
-<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="store">المتجر</button><button class="cat" data-c="google">جوجل</button><button class="cat" data-c="social">التواصل</button></div>
+<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button></div>
 </div>
 
 <div class="grid" id="grid">
 
-<div class="card" data-name="سلة متجر" data-cat="store" data-order="1" id="c-salla">
-<div class="top"><div class="ic">🛍️</div><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3></div>
+<div class="card" data-name="سلة متجر" data-cat="sales" data-order="1" id="c-salla">
+<div class="top"><span class="bd">API</span><div class="ic">🛍️</div><h3>متجر سلة<span class="chip soon">قيد التفعيل</span></h3></div>
 <p class="desc" id="sstat">منتجاتك وأقسامك وطلباتك: الوكيل يقرأها ويحلل أداءها.</p>
 <div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات. جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من سلة (OAuth)</div>
 <div class="det" id="d-salla"><b>يقرأ:</b><ul><li>المنتجات والأقسام والطلبات</li></ul><b>يعدّل (بموافقتك):</b><ul><li>الأوصاف وتنظيم المتجر</li></ul><b>للمتاجر القائمة:</b> وضع «حماية فقط» بلا أي تعديل.<br><b>قطع الربط:</b> من تطبيقات متجرك في سلة أو من صفحة <a href="delete.html">الحذف</a>.</div>
 <div class="btns"><button id="sbtn">اربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
 
-<div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="google" data-order="2" id="c-google">
-<div class="top"><div class="ic">G</div><h3>جوجل<span class="chip live">متاح الآن</span></h3></div>
+<div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="seo ads an mkt" data-order="2" id="c-google">
+<div class="top"><span class="bd">API</span><div class="ic">G</div><h3>جوجل<span class="chip live">متاح الآن</span></h3></div>
 <p class="desc" id="gstat">Search Console وGoogle Ads وMerchant Center وAnalytics بحساب جوجل واحد.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من جوجل (OAuth)</div>
 <div id="gres"></div>
 <div class="det" id="d-google"><b>يقرأ:</b><ul><li>مواقعك وكلمات البحث في Search Console</li><li>مواقعك في Analytics وحسابات أدسنس</li></ul><b>يعدّل / ينفّذ (بموافقتك أولًا):</b><ul><li>الإعلانات وMerchant Center وأي إجراء علني</li></ul><b>قطع الربط:</b> زر «قطع الربط» يلغي التوكن فورًا.</div>
 <div class="btns"><button id="gbtn">اربط</button><button id="gout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-google">تفاصيل</button></div></div>
 
-<div class="card" data-name="انستقرام إنستقرام instagram ميتا" data-cat="social" data-order="3">
-<div class="top"><div class="ic">📸</div><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3></div>
+<div class="card" data-name="انستقرام إنستقرام instagram ميتا" data-cat="social mkt" data-order="3">
+<div class="top"><span class="bd">API</span><div class="ic">📸</div><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3></div>
 <p class="desc">الحساب والمحتوى، وجدولة المنشورات اليومية. يحتاج تطبيق ميتا (جاهز خلال أيام).</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>المنشورات المجدولة</li></ul></div>
 <div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
-<div class="card" data-name="فيسبوك facebook ميتا" data-cat="social" data-order="4">
-<div class="top"><div class="ic">f</div><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3></div>
+<div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4">
+<div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3></div>
 <p class="desc">إدارة الصفحة والمنشورات، مع تطبيق ميتا نفسه.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
 <div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
 
 <div class="card" data-name="تيكتوك tiktok" data-cat="social" data-order="5">
-<div class="top"><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
+<div class="top"><span class="bd">API</span><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
 <p class="desc">قراءة الحساب والمحتوى. تُفعَّل بعد سلة وإنستقرام.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من تيكتوك (OAuth)</div>
 <div class="det" id="d-tt"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul></div>
 <div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-tt">تفاصيل</button></div></div>
 
 <div class="card" data-name="سناب شات snapchat" data-cat="social" data-order="6">
-<div class="top"><div class="ic">👻</div><h3>سناب شات<span class="chip later">إرشاد يدوي حاليًا</span></h3></div>
+<div class="top"><span class="bd">يدوي</span><div class="ic">👻</div><h3>سناب شات<span class="chip later">إرشاد يدوي حاليًا</span></h3></div>
 <p class="desc">النشر الرسمي يتطلب اعتماد شراكة من Snap. حاليًا الوكيل يجهّز المحتوى ويرشدك للنشر خطوة بخطوة.</p>
 <div class="meth"><b>الطريقة:</b> يدوي مع إرشاد</div>
 <div class="det" id="d-sc"><b>الآن:</b><ul><li>تجهيز المحتوى والنصوص وإرشاد النشر</li></ul><b>لاحقًا:</b> ربط رسمي بعد اعتماد Snap.</div>
 <div class="btns"><button disabled>يدوي</button><button class="ghost" data-det="d-sc">تفاصيل</button></div></div>
+<div class="card" data-name="Meta Ads" data-cat="ads" data-order="7">
+<div class="top"><span class="bd">MCP</span><div class="ic">📣</div><h3>Meta Ads<span class="chip later">مخطط</span></h3></div>
+<p class="desc">إنشاء حملاتك على Meta ومتابعتها بتسجيل دخولك على فيسبوك.</p>
+<div class="det" id="d-x7"><b>ينفّذ (بموافقتك على كل حملة وميزانية):</b><ul><li>إنشاء الحملات وتعديلها ومتابعتها</li></ul>لا إنفاق دون موافقتك الصريحة.</div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x7">تفاصيل</button></div></div>
+<div class="card" data-name="TikTok Ads" data-cat="ads" data-order="8">
+<div class="top"><span class="bd">MCP</span><div class="ic">🎯</div><h3>TikTok Ads<span class="chip later">مخطط</span></h3></div>
+<p class="desc">إنشاء حملاتك على TikTok ومتابعتها بتسجيل دخولك على TikTok for Business.</p>
+<div class="det" id="d-x8"><b>ينفّذ (بموافقتك على كل حملة وميزانية):</b><ul><li>إنشاء الحملات وتعديلها ومتابعتها</li></ul>لا إنفاق دون موافقتك الصريحة.</div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x8">تفاصيل</button></div></div>
+<div class="card" data-name="Google Business Profile" data-cat="seo mkt" data-order="9">
+<div class="top"><span class="bd">API</span><div class="ic">📍</div><h3>Google Business Profile<span class="chip later">مخطط</span></h3></div>
+<p class="desc">قراءة تقييمات نشاطك وأرقامه (ظهور، اتصالات، اتجاهات) ونشر التحديثات.</p>
+<div class="det" id="d-x9"><b>ينشر (بعد عرض النص وموافقتك):</b><ul><li>تحديثات الملف العلنية على جوجل</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x9">تفاصيل</button></div></div>
+<div class="card" data-name="YouTube" data-cat="social an" data-order="10">
+<div class="top"><span class="bd">API</span><div class="ic">▶️</div><h3>YouTube<span class="chip later">مخطط</span></h3></div>
+<p class="desc">أرقام قناتك وفيديوهاتها.</p>
+<div class="det" id="d-x10"><b>يقرأ:</b><ul><li>القناة والفيديوهات والأداء</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x10">تفاصيل</button></div></div>
+<div class="card" data-name="Shopify / WordPress" data-cat="sales seo" data-order="11">
+<div class="top"><span class="bd">API</span><div class="ic">🌐</div><h3>Shopify / WordPress<span class="chip later">مخطط</span></h3></div>
+<p class="desc">تحسين عناوين المنتجات والصفحات لمحركات البحث بعد موافقتك.</p>
+<div class="det" id="d-x11"><b>يعدّل (بموافقتك):</b><ul><li>العناوين والأوصاف والصفحات</li></ul></div>
+<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-x11">تفاصيل</button></div></div>
 
 </div>
 <div class="empty" id="empty">لا توجد قناة بهذا الاسم.</div>
 
+<p class="note">شارات الطريقة: <b>API</b> تسجيل دخول رسمي من المنصة، <b>MCP</b> خادم المنصة الرسمي، <b>يدوي</b> إرشاد بلا ربط. البطاقات الموسومة «مخطط» غير مفعّلة بعد، ولا نعد بتاريخ.</p>
 <p class="note">ابدأ بقناة واحدة على الأقل. حسابات التواصل وحدها تكفي إن لم يكن لديك متجر (مطعم، مكتبة، نشاط خدمي…). عميل جديد بلا هوية؟ الوكيل يصممها لك ويبدأ المحتوى من اليوم.</p>
 <p class="note"><a href="signup.html">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html">معاينة اللوحة</a></p>
 </main>
@@ -205,7 +232,7 @@ let curCat='all';
 function layout(){
   const g=$('grid'), cards=[...g.children], q=$('q').value.trim();
   cards.sort((a,b)=>(b.classList.contains('conn')-a.classList.contains('conn'))||(a.dataset.order-b.dataset.order)).forEach(c=>g.appendChild(c));
-  let n=0; cards.forEach(c=>{const ok=(curCat==='all'||c.dataset.cat===curCat)&&(!q||c.dataset.name.includes(q)||c.textContent.includes(q)); c.style.display=ok?'':'none'; if(ok)n++;});
+  let n=0; cards.forEach(c=>{const ok=(curCat==='all'||c.dataset.cat.split(' ').includes(curCat))&&(!q||c.dataset.name.includes(q)||c.textContent.includes(q)); c.style.display=ok?'':'none'; if(ok)n++;});
   $('empty').style.display=n?'none':'block';
 }
 $('q').oninput=layout;
