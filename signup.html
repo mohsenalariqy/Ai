@@ -49,14 +49,18 @@ label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}input{width
 <main><div class="card auth">
 <div class="tabs"><button id="tl" class="ghost">دخول</button><button id="ts">حساب جديد</button></div>
 <form id="f" autocomplete="on">
+<div id="gbox" style="display:flex;justify-content:center;min-height:44px"></div>
+<p class="note" style="text-align:center;margin:6px 0">أو بالبريد وكلمة المرور</p>
 <label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required>
 <label for="pw">كلمة المرور (8 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" minlength="8" required>
 <label id="cl" style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"><span>أوافق على <a href="privacy.html" style="color:var(--blue)">سياسة الخصوصية</a> و<a href="terms.html" style="color:var(--blue)">الشروط</a>.</span></label>
 <button class="big" id="sub" style="width:100%;margin-top:14px;padding:12px">إنشاء الحساب</button>
 <div class="err" id="err"></div></form>
-<p class="note">لم نفعّل تأكيد البريد بعد. كلمة مرورك تُحفظ مشفّرة ولا يمكن لأحد رؤيتها. يمكنك حذف حسابك من لوحتك في أي وقت.</p>
+<p class="note">بحساب جوجل نأخذ بريدك واسمك فقط، لا شيء آخر. لم نفعّل تأكيد البريد بعد. كلمة مرورك تُحفظ مشفّرة ولا يمكن لأحد رؤيتها. يمكنك حذف حسابك من لوحتك في أي وقت.</p>
 </div></main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
+const GCID='1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const API='https://connect.itmamsa3.workers.dev';
 const $=id=>document.getElementById(id);
 let mode='signup';
@@ -69,5 +73,16 @@ $('f').onsubmit=async e=>{ e.preventDefault(); $('err').textContent=''; $('sub')
     else { localStorage.setItem('mt_session',j.token); location.href='app.html'; }
   }catch(x){ $('err').textContent='تعذر الاتصال. جرّب مرة ثانية'; }
   $('sub').disabled=false; };
+
+async function onGoogle(resp){ $('err').textContent=''; 
+  try{ const r=await fetch(API+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential,consent:$('ok').checked})});
+    const j=await r.json();
+    if(!r.ok){ if(j.error==='consent'){ setMode('signup'); $('err').textContent='حساب جديد: وافق على الخصوصية والشروط ثم اضغط زر جوجل مرة ثانية'; } else $('err').textContent=j.error==='google'?'تعذر التحقق من حساب جوجل':(MSG[j.error]||'حصل خطأ. جرّب مرة ثانية'); return; }
+    localStorage.setItem('mt_session',j.token); location.href='app.html';
+  }catch(x){ $('err').textContent='تعذر الاتصال. جرّب مرة ثانية'; } }
+function initG(){ if(!window.google||!google.accounts){ return setTimeout(initG,300); }
+  google.accounts.id.initialize({client_id:GCID,callback:onGoogle,ux_mode:'popup'});
+  google.accounts.id.renderButton($('gbox'),{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width:340,locale:'ar'}); }
+initG();
 if(localStorage.getItem('mt_session')) location.replace('app.html');
 </script></body></html>

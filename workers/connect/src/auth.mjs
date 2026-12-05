@@ -55,14 +55,36 @@ export async function handleAuth(request, env, url) {
     await env.CONNECT_KV.put('u:' + uh, JSON.stringify({ email, salt, hash: await pbkdf2(pw, salt), created: new Date().toISOString(), consent_at: new Date().toISOString(), plan: 'free' }));
     return J(env, request, { token: await newSession(env, uh), email });
   }
+  if (p === '/auth/google' && request.method === 'POST') {
+    if (await limited(env, request, 'go', 20)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const cred = String(b.credential || '');
+    if (!cred || cred.length > 4000) return J(env, request, { error: 'bad' }, 400);
+    let info;
+    try { const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(cred)); if (!r.ok) return J(env, request, { error: 'google' }, 401); info = await r.json(); } catch (e) { return J(env, request, { error: 'google' }, 502); }
+    const email = String(info.email || '').toLowerCase();
+    if (info.aud !== env.GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss) || String(info.email_verified) !== 'true' || !EMAIL.test(email) || Number(info.exp) * 1000 < Date.now()) return J(env, request, { error: 'google' }, 401);
+    const uh = await sha(email);
+    let u = await env.CONNECT_KV.get('u:' + uh, 'json');
+    if (!u) {
+      if (b.consent !== true) return J(env, request, { error: 'consent' }, 400);
+      u = { email, google: true, created: new Date().toISOString(), consent_at: new Date().toISOString(), plan: 'free' };
+      await env.CONNECT_KV.put('u:' + uh, JSON.stringify(u));
+    } else if (!u.google) {
+      // Google verified this email: drop any password set before the email was proven, so it cannot be used to take over this account.
+      delete u.salt; delete u.hash; u.google = true;
+      await env.CONNECT_KV.put('u:' + uh, JSON.stringify(u));
+    }
+    return J(env, request, { token: await newSession(env, uh), email });
+  }
   if (p === '/auth/login' && request.method === 'POST') {
     if (await limited(env, request, 'li', 15)) return J(env, request, { error: 'rate' }, 429);
     let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
     const email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
     const uh = await sha(email);
     const u = await env.CONNECT_KV.get('u:' + uh, 'json');
-    const h = await pbkdf2(pw.slice(0, 200), u ? u.salt : '00'.repeat(16));
-    if (!u || !eq(h, u.hash)) return J(env, request, { error: 'credentials' }, 401);
+    const h = await pbkdf2(pw.slice(0, 200), u && u.salt ? u.salt : '00'.repeat(16));
+    if (!u || !u.hash || !eq(h, u.hash)) return J(env, request, { error: 'credentials' }, 401);
     return J(env, request, { token: await newSession(env, uh), email: u.email });
   }
   if (p === '/auth/me') {
@@ -79,7 +101,8 @@ export async function handleAuth(request, env, url) {
     const s = await session(env, request);
     if (!s) return J(env, request, { error: 'auth' }, 401);
     let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
-    if (!eq(await pbkdf2(String(b.password || '').slice(0, 200), s.u.salt), s.u.hash)) return J(env, request, { error: 'credentials' }, 401);
+    if (s.u.hash) { if (!eq(await pbkdf2(String(b.password || '').slice(0, 200), s.u.salt), s.u.hash)) return J(env, request, { error: 'credentials' }, 401); }
+    else if (b.confirm !== 'DELETE') return J(env, request, { error: 'credentials' }, 401);
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
     return J(env, request, { ok: true });

@@ -147,7 +147,7 @@ if(!TK) location.replace('signup.html');
 const H={Authorization:'Bearer '+TK,'Content-Type':'application/json'};
 fetch(API+'/auth/me',{headers:H}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(u=>{ document.getElementById('em').textContent=u.email; }).catch(()=>{ localStorage.removeItem('mt_session'); location.replace('signup.html'); });
 document.getElementById('lo').onclick=async()=>{ try{ await fetch(API+'/auth/logout',{method:'POST',headers:H}); }catch(e){} localStorage.removeItem('mt_session'); location.href='signup.html'; };
-document.getElementById('del').onclick=async()=>{ const pw=prompt('لحذف حسابك نهائيًا، اكتب كلمة المرور:'); if(!pw) return; const r=await fetch(API+'/auth/delete',{method:'POST',headers:H,body:JSON.stringify({password:pw})}); if(r.ok){ localStorage.removeItem('mt_session'); alert('تم حذف حسابك وبياناتك.'); location.href='signup.html'; } else alert('كلمة المرور غير صحيحة'); };
+document.getElementById('del').onclick=async()=>{ const pw=prompt('لحذف حسابك نهائيًا اكتب كلمة المرور (أو اكتب DELETE إن دخلت بجوجل):'); if(!pw) return; const r=await fetch(API+'/auth/delete',{method:'POST',headers:H,body:JSON.stringify({password:pw,confirm:'DELETE'})}); if(r.ok){ localStorage.removeItem('mt_session'); alert('تم حذف حسابك وبياناتك.'); location.href='signup.html'; } else alert('كلمة المرور غير صحيحة'); };
 </script>
 <script>
 function ap(b){ b.className='okd'; b.textContent='✓ معتمد'; }

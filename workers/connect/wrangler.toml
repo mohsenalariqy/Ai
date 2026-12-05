@@ -4,6 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
+GOOGLE_CLIENT_ID = "1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com"
 PAGES_ORIGIN = "https://mohsenalariqy.github.io"
 PAGES_CONNECT = "https://mohsenalariqy.github.io/Ai/connect.html"
 SALLA_AUTH_URL = "https://accounts.salla.sa/oauth2/auth"
