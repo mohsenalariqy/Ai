@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نموذج البيانات الحقيقية | المسوق الذكي</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"><style>
+:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
+.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
+.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0}
+.topbar .brand{color:var(--blue);font-weight:800}
+.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
+.chip.on{border-color:var(--green);color:var(--green)}
+.chip.soon{opacity:.6}
+main{max-width:960px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
+.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
+.stat b{display:block;font-size:26px;color:var(--blue)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hot b{color:var(--green)}
+.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
+.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
+.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
+.day .meta{padding:8px 10px}
+.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
+.day .meta span{font-size:11.5px;color:var(--muted)}
+.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
+button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+button.okd{background:var(--green);color:#04140a}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+.reco{display:flex;gap:12px;align-items:flex-start}
+.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.reco p{margin:0;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.demo{position:sticky;bottom:10px;text-align:center}
+.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+
+main.doc h2{margin-top:18px}.doc li,.doc p{font-size:14.5px}td{vertical-align:top}
+code{direction:ltr;unicode-bidi:embed;background:var(--panel-2);padding:1px 6px;border-radius:6px;font-size:12.5px}pre{direction:ltr;text-align:left;background:var(--panel-2);padding:12px;border-radius:12px;overflow:auto;font-size:12.5px;line-height:1.6}</style></head><body><div class="topbar"><div class="row"><h1>المسوق الذكي — <span class="brand">نموذج البيانات الحقيقية</span></h1><span class="vision">رؤية 2030</span></div></div><main class="doc"><div class="card"><p class="note">مقترح، لم يُبنَ بعد. الهدف: كل رقم يراه العميل حقيقي ومثبت بمصدر، ويبدأ من صفر.</p>
+<h2>القاعدة الذهبية</h2>
+<p><b>لا رقم بلا إثبات.</b> «منشورات اليوم» = عدد أحداث النشر التي لها معرّف تأكيد من المنصة نفسها (مثل معرّف الوسائط من إنستقرام). إن فشل النشر أو لم يصل تأكيد، لا يُحسب. الأرقام تُحسب من سجل النشاط مباشرة، لا تُكتب يدويًا ولا تُقدَّر.</p>
+<h2>الجداول</h2>
+<pre>users          id, email, plan, consent_at, created_at
+channels       id, user_id, platform(salla|google|instagram|facebook|tiktok|snap),
+               external_id, scopes_granted[], mode(read_only|read_write),
+               status(linked|expired|revoked), linked_at, token_ref   -- التوكن مشفر على الخادم فقط
+weekly_plans   id, user_id, week_start, goal, status(draft|approved|active|done)
+tasks          id, plan_id, type(post|story|design|report|analysis), channel_id,
+               scheduled_at, status(proposed|approved|running|done|failed|skipped),
+               approval_id, result_ref
+approvals      id, user_id, kind(publish|spend|edit), scope, spend_limit, valid_until,
+               approved_at, standing(bool)                -- موافقة لمرة أو سياسة دائمة بحدود
+assets         id, task_id, kind(image|video|copy), created_at, ai_generated(bool), storage_ref
+activity_log   id, user_id, ts, actor(agent|user|system), event_type, channel_id,
+               task_id, external_ref, outcome(ok|failed), detail
+               -- يُضاف فقط، لا يُعدَّل ولا يُحذف إلا مع حذف الحساب
+metrics        id, channel_id, date, metric(reach|engagement|clicks|whatsapp_clicks),
+               value, source(api|manual), fetched_at</pre>
+<h2>كيف تُحسب أرقام اللوحة</h2>
+<table><tr><th>الرقم</th><th>المصدر</th></tr>
+<tr><td>منشورات منشورة اليوم</td><td>عدد <code>activity_log</code> بنوع <code>post_published</code> ونتيجة ok ومعها <code>external_ref</code></td></tr>
+<tr><td>صور مصممة</td><td>عدد <code>assets</code> بنوع image لهذا العميل</td></tr>
+<tr><td>مهام منجزة / متبقية</td><td>عدد <code>tasks</code> بحالة done مقابل الباقي في الخطة النشطة</td></tr>
+<tr><td>الوصول والتفاعل</td><td><code>metrics</code> من واجهة المنصة، وتُعرض «غير متاح» إن لم تتوفر</td></tr>
+<tr><td>رسائل واتساب</td><td>نقرات واتساب المُتتبَّعة (نية تواصل، وليست طلبات)</td></tr>
+<tr><td>قبل الربط</td><td>صفر، ورسالة «اربط حساباتك»</td></tr></table>
+<h2>سجل النشاط الذي يراه العميل</h2>
+<p>قائمة زمنية بكل ما فعله الوكيل: «صمم 3 صور»، «اقترح منشور الخميس»، «نُشر منشور على إنستقرام (معرّف التأكيد)»، «فشل النشر: السبب». كل سطر له وقت ومنصة ونتيجة. العميل يرى كل شيء ويحذفه بحذف حسابه.</p>
+<h2>قرار يخص محسن: «بدون تدخل بشري» والموافقة</h2>
+<p>قاعدة المنصة الحالية: لا نشر ولا إنفاق دون موافقة صريحة. ولتحقيق عمل الوكيل بنفسه طوال الساعة، الحل الآمن هو <b>موافقات دائمة بحدود</b> يحددها العميل مرة واحدة (جدول <code>approvals.standing</code>): مثلًا «انشر يوميًا على حساب البراند حتى 3 منشورات، دون إنفاق». كل ما خارج الحدود (إنفاق، حساب شخصي، تعديل متجر) يعود لموافقة صريحة. قرأت من توجيهه السابق أن حسابات البراند تُنشر بحرية والشخصية بموافقة أولًا، وهذا يتوافق مع النموذج. أنتظر تأكيده أن هذا هو المقصود.</p>
+<h2>كيف «يفتح الوكيل Google ساعة»</h2>
+<p>تنفيذ داخل الحسابات يحتاج عاملًا على الخادم (متصفح سحابي أو واجهات رسمية) يعمل بتوكنات العميل المخزنة مشفرة، ويسجل كل خطوة في <code>activity_log</code>. الواجهات الرسمية أفضل وأضمن من المتصفح، والمتصفح السحابي احتياط حيث لا واجهة. ويحتاج ذلك قاعدة بيانات خادم (D1)، وهي بند «ناقص» في قائمة الإطلاق.</p>
+<h2>ترتيب البناء</h2>
+<ol><li>قاعدة D1 والجداول أعلاه + نقل الحسابات من KV إليها</li><li>تسجيل أحداث حقيقية أولًا من أدواتنا الحالية: وكيل المحتوى، توليد الصور، مولّد الصفحات (هذه نستطيع عدّها بصدق اليوم)</li><li>ربط سلة/Google/ميتا ثم المقاييس من واجهاتها</li><li>النشر بالموافقات الدائمة وتسجيل معرّفات التأكيد</li></ol></div></main></body></html>
