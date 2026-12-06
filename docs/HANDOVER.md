@@ -18,13 +18,13 @@ Set with `wrangler secret put NAME`. Deploy with `wrangler deploy` from `workers
 2. Set the five secrets above. Generate `TOKEN_ENC_KEY` with 32 random bytes in hex. Losing it makes stored tokens unreadable (users re-link).
 3. Meta app: add the redirect URI `https://connect.itmamsa3.workers.dev/meta/callback`, the deauthorize callback `.../meta/deauthorize` and the data-deletion callback `.../meta/data-deletion`. Privacy URL `.../Ai/privacy.html`, data deletion instructions `.../Ai/delete.html`.
 4. For real publishing set `META_SCOPES=public_profile,pages_show_list,pages_manage_posts` after Meta grants those permissions (before that they work only for users with a role on the app).
-5. Run tests in `workers/connect/src`: `node posts.test.mjs`, `node secrets.test.mjs`, `node meta.test.mjs`.
+5. Run tests in `workers/connect/src`: `node posts.test.mjs`, `node secrets.test.mjs`, `node meta.test.mjs`. Live integration test: `node scripts/e2e.mjs` (throwaway account, deleted at the end).
 
 ## Routes
 Auth: `/auth/signup`, `/auth/login`, `/auth/me`, `/auth/logout`, `/auth/delete`. Stats: `/api/stats`, `/api/event`. Posts: `/api/posts`, `/api/posts/create|update|action`. Meta: `/api/meta/start|status|disconnect|pages|publish`, `/meta/callback|deauthorize|data-deletion`. Secrets: `/api/secrets/put|list|delete` (values are never returned).
 
 ## Security facts
-- OAuth `state` is random, single-use, bound to the user, expires in 10 minutes.
+- OAuth `state` is random, single-use, bound to the starting user, expires in 10 minutes. The callback (a top-level redirect, no session header) parks the encrypted token under a one-time code; the signed-in browser claims it via `/api/meta/finish`, which refuses unless the session is the user who started the flow (blocks login-CSRF/session fixation). A failed long-lived token exchange fails the link (the short token is never kept).
 - Tokens are AES-GCM encrypted at rest; no route returns them. Page tokens are fetched at publish time and not stored.
 - Deauthorize and data-deletion callbacks verify Meta's `signed_request` HMAC-SHA256 with the App Secret (unit tested); a bad signature gets 400.
 - Account delete wipes user, session, activity, posts, Meta token and mapping, and secret-box entries.

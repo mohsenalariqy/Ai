@@ -356,7 +356,11 @@ layout();
     const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=msg.unavailable; };
   o.onclick=async()=>{ await fetch(API+'/api/meta/disconnect',{method:'POST',headers:H}); location.reload(); };
-  status();
+  (async()=>{ const c=new URLSearchParams(location.search).get('c');
+    if(q==='pending'&&c){ history.replaceState(null,'',location.pathname);
+      if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط ميتا.'; return; }
+      try{ const r=await fetch(API+'/api/meta/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':msg.failed; return; } }catch(e){ st.textContent=msg.failed; return; } }
+    status(); })();
 })();
 </script>
 </body>

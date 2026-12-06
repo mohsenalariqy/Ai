@@ -71,6 +71,17 @@ export async function handleMeta(request, env, url) {
     const q = new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: cb(env), state, response_type: 'code', scope: env.META_SCOPES || 'public_profile' });
     return J(env, request, { url: 'https://www.facebook.com/' + ver(env) + '/dialog/oauth?' + q });
   }
+  if (p === '/api/meta/finish') {
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const k = 'mpend:' + String(b.c || '');
+    const pend = await env.CONNECT_KV.get(k, 'json');
+    await env.CONNECT_KV.delete(k); // single use, even on mismatch
+    if (!pend || pend.uh !== s.uh) return J(env, request, { error: 'session_mismatch' }, 403);
+    await env.CONNECT_KV.put('meta:' + s.uh, JSON.stringify(pend.tok));
+    await env.CONNECT_KV.put('metameta:' + s.uh, JSON.stringify({ name: pend.name, fbid: pend.fbid, linked_at: new Date().toISOString(), expires_at: pend.expires_at }));
+    if (pend.fbid) await env.CONNECT_KV.put('mu:' + pend.fbid, s.uh);
+    return J(env, request, { ok: true, name: pend.name });
+  }
   if (p === '/api/meta/disconnect') {
     await wipeMeta(env, s.uh);
     return J(env, request, { ok: true });
@@ -120,16 +131,19 @@ export async function metaCallback(request, env, url, page) {
   const t1 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, redirect_uri: cb(env), code }));
   if (!t1.ok) return back('failed');
   let tok = await t1.json(); if (!tok.access_token) return back('failed');
-  // Upgrade to a long-lived token (best effort).
-  try {
-    const t2 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, fb_exchange_token: tok.access_token }));
-    if (t2.ok) { const j = await t2.json(); if (j.access_token) tok = j; }
-  } catch (e) { /* keep short-lived token */ }
+  // Exchange for a long-lived token. If this fails we do NOT keep the short token (it dies in ~1-2h): fail clearly.
+  let t2; try { t2 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, fb_exchange_token: tok.access_token })); } catch (e) { return back('failed'); }
+  if (!t2.ok) return back('failed');
+  const lj = await t2.json().catch(() => ({})); if (!lj.access_token) return back('failed');
+  tok = lj;
   let name = '', fbid = '';
   try { const me = await fetch(g + '/me?fields=id,name', { headers: { Authorization: 'Bearer ' + tok.access_token } }); if (me.ok) { const j = await me.json(); name = j.name || ''; fbid = j.id || ''; } } catch (e) {}
   const payload = JSON.stringify({ access_token: tok.access_token, expires_at: tok.expires_in ? Date.now() + Number(tok.expires_in) * 1000 : null });
-  await env.CONNECT_KV.put('meta:' + uh, JSON.stringify(await enc(payload, env.TOKEN_ENC_KEY)));
-  await env.CONNECT_KV.put('metameta:' + uh, JSON.stringify({ name, fbid, linked_at: new Date().toISOString() }));
-  if (fbid) await env.CONNECT_KV.put('mu:' + fbid, uh);
-  return back('ok');
+  // The browser returning here has no session header (top-level redirect), so we cannot prove who it is.
+  // Park the encrypted token and let the signed-in browser claim it via /api/meta/finish (checks session == starter).
+  const c = crypto.randomUUID();
+  await env.CONNECT_KV.put('mpend:' + c, JSON.stringify({ uh, tok: await enc(payload, env.TOKEN_ENC_KEY), name, fbid, expires_at: tok.expires_in ? Date.now() + Number(tok.expires_in) * 1000 : null }), { expirationTtl: 600 });
+  const bk = new URL(env.PAGES_CONNECT); bk.searchParams.set('meta', 'pending'); bk.searchParams.set('c', c);
+  return Response.redirect(bk.toString(), 302);
+
 }
