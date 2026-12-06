@@ -23,8 +23,8 @@ export async function handleSecrets(request, env, url) {
   const k = pr => 'k:' + s.uh + ':' + pr;
   if (url.pathname === '/api/secrets/list' && request.method === 'GET') {
     const l = await env.CONNECT_KV.list({ prefix: 'k:' + s.uh + ':' });
-    const items = await Promise.all(l.keys.map(async x => { const m = await env.CONNECT_KV.get(x.name, 'json'); return { provider: x.name.split(':')[2], saved_at: m && m.saved_at }; }));
-    return J(env, request, { items }); // names and dates only, never values
+    const items = await Promise.all(l.keys.map(async x => { const m = await env.CONNECT_KV.get(x.name, 'json'); return m ? { provider: x.name.split(':')[2], saved_at: m.saved_at } : null; }));
+    return J(env, request, { items: items.filter(Boolean) }); // names and dates only, never values
   }
   if (request.method !== 'POST') return J(env, request, { error: 'method' }, 405);
   if (await limited(env, request, 'sk', 30)) return J(env, request, { error: 'rate' }, 429);
