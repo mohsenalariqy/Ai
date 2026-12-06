@@ -91,12 +91,12 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>المنشورات المجدولة</li></ul></div>
 <div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
-<div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4">
-<div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">قيد التفعيل</span></h3></div>
-<p class="desc">إدارة الصفحة والمنشورات، مع تطبيق ميتا نفسه.</p>
+<div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4" id="c-fb">
+<div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">تجريبي</span></h3></div>
+<p class="desc" id="fbstat">ربط حسابك عبر تسجيل دخول ميتا الرسمي. حاليًا للحسابات المضافة كمطوّرين في التطبيق، والنشر على الصفحات ينتظر موافقة ميتا على الصلاحيات.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
-<div class="btns"><button disabled>قريبًا</button><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
+<div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
 
 <div class="card" data-name="تيكتوك tiktok" data-cat="social" data-order="5">
 <div class="top"><span class="bd">API</span><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
@@ -341,6 +341,23 @@ const mo=new MutationObserver(()=>{ mo.disconnect(); $('c-salla').classList.togg
 function watch(){ mo.observe($('sstat'),{subtree:true,childList:true,characterData:true}); mo.observe($('gstat'),{subtree:true,childList:true,characterData:true}); }
 watch();
 layout();
+
+/* ربط ميتا: يحتاج حسابًا في المنصة؛ التوكن يُحفظ مشفرًا على الخادم */
+(function(){
+  const API='https://connect.itmamsa3.workers.dev', TK=localStorage.getItem('mt_session');
+  const H={Authorization:'Bearer '+TK,'Content-Type':'application/json'};
+  const st=$('fbstat'), b=$('fbbtn'), o=$('fbout');
+  const q=new URLSearchParams(location.search).get('meta');
+  const msg={ok:'تم ربط حسابك في ميتا.',failed:'تعذر الربط، حاول مرة أخرى.',unavailable:'ربط ميتا غير متاح الآن.'};
+  async function status(){ if(!TK) return; try{ const r=await fetch(API+'/api/meta/status',{headers:H}); if(!r.ok) return; const j=await r.json();
+    if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; b.style.display='none'; o.style.display=''; $('c-fb').classList.add('conn'); layout&&layout(); }
+    else if(q&&msg[q]) st.textContent=msg[q]; }catch(e){} }
+  b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
+    const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
+    const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=msg.unavailable; };
+  o.onclick=async()=>{ await fetch(API+'/api/meta/disconnect',{method:'POST',headers:H}); location.reload(); };
+  status();
+})();
 </script>
 </body>
 </html>
