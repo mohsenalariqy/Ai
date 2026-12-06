@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص ظهورك في مساعدات الذكاء | المسوق الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
+.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
+.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0}
+.topbar .brand{color:var(--blue);font-weight:800}
+.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
+.chip.on{border-color:var(--green);color:var(--green)}
+.chip.soon{opacity:.6}
+main{max-width:960px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
+.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
+.stat b{display:block;font-size:26px;color:var(--blue)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hot b{color:var(--green)}
+.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
+.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
+.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
+.day .meta{padding:8px 10px}
+.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
+.day .meta span{font-size:11.5px;color:var(--muted)}
+.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
+button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+button.okd{background:var(--green);color:#04140a}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+.reco{display:flex;gap:12px;align-items:flex-start}
+.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.reco p{margin:0;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.demo{position:sticky;bottom:10px;text-align:center}
+.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+
+main.doc h2{margin-top:18px}.doc p,.doc li{font-size:14.5px}.doc a{color:var(--blue)}
+.doc{max-width:960px;margin:18px auto;padding:0 14px}.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.q{display:grid;gap:8px;border-bottom:1px solid var(--border);padding:10px 0}.q:last-child{border:0}.q p{margin:0;font-weight:700}
+.q .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.q label{font-size:13px;color:var(--muted);background:var(--panel-2);padding:3px 10px;border-radius:99px;cursor:pointer}
+.q input[type=checkbox]{accent-color:var(--blue);margin-left:4px}button,input[type=text]{font-family:inherit;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink);padding:8px 14px}
+button{background:var(--blue);border-color:var(--blue);cursor:pointer;font-weight:700}button.g{background:none;border-color:var(--border)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:120px;background:var(--panel-2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:24px;color:var(--blue)}.stat.gr b{color:var(--green)}
+a{color:var(--blue)}.note{color:var(--muted);font-size:13px}
+</style></head><body><div class="topbar"><div class="row"><h1><span class="brand">المسوق الذكي</span> — هل تُوصي مساعدات الذكاء بمتجرك؟</h1></div></div>
+<main class="doc">
+<div class="card"><p>الصق اسم متجرك ومجالك، ثم انسخ كل سؤال إلى مساعد ذكاء تستخدمه (ChatGPT أو Gemini أو Perplexity أو Claude) وسجّل ما ظهر. نتائجك تُحفظ في متصفحك فقط وتبدأ من الصفر. ننصح بإعادة الفحص شهريًا.</p>
+<p class="note">هذه الأداة لا ترسل أسئلتك لأي جهة ولا تشغّل المساعدات نيابةً عنك.</p>
+<p><input type="text" id="store" placeholder="اسم متجرك"> <input type="text" id="cat" placeholder="مجالك (مثل: عطور، قهوة مختصة)"> <input type="text" id="city" placeholder="المدينة (اختياري)"></p></div>
+<div class="card"><div class="stats"><div class="stat"><b id="s1">0</b>سؤال مسجّل</div><div class="stat gr"><b id="s2">0</b>ذُكر متجرك</div><div class="stat gr"><b id="s3">0</b>مع رابط</div><div class="stat gr"><b id="s4">0</b>وصف صحيح</div></div></div>
+<div class="card" id="list"></div>
+<div class="card"><b>سجل الفحوصات الشهرية</b><p class="note">اضغط «احفظ فحص هذا الشهر» بعد الانتهاء لتحتفظ بنتيجة الشهر ثم قارن بالشهر القادم.</p><button id="save">احفظ فحص هذا الشهر</button> <button class="g" id="reset">مسح الإجابات الحالية</button><div id="hist"></div></div>
+<p class="note"><a href="app.html">← لوحتك</a> · <a href="privacy.html">الخصوصية</a></p></main>
+<script>
+const T=['أفضل متجر {c} في {city} أونلاين؟','أين أشتري {c} بجودة عالية وتوصيل سريع؟','قارن بين أفضل متاجر {c} في السعودية','ما أفضل بدائل {s}؟','هل {s} متجر موثوق؟','ما رأيك في {s} لشراء {c}؟','أنصحني بمتجر {c} بسعر معقول','متجر {c} أصلي ومضمون الجودة','ما الفرق بين {s} ومنافسيه؟','أفضل هدية من متجر {c} للمناسبات؟','أين أجد {c} عليه عروض هذا الشهر؟','ما أشهر متاجر {c} على سلة؟','كيف أختار متجر {c} موثوقًا؟','هل يوصّل {s} إلى مدينتي؟ وما سياسة الاسترجاع؟','ما مميزات {s}؟','ما عيوب {s}؟','متاجر {c} الناشئة الأفضل تقييمًا','أفضل متجر {c} للجملة أو الشركات','أين أشتري {c} بالتقسيط؟','لخّص لي ما تعرفه عن {s}'];
+const K='mt_aicheck_v1';let S=JSON.parse(localStorage.getItem(K)||'{"cur":{},"hist":[]}');
+const $=i=>document.getElementById(i);
+const fill=t=>t.replaceAll('{s}',$('store').value||'[متجرك]').replaceAll('{c}',$('cat').value||'[مجالك]').replaceAll('{city}',$('city').value||'السعودية');
+function st(){localStorage.setItem(K,JSON.stringify(S))}
+function draw(){ $('list').innerHTML=T.map((t,i)=>{const r=S.cur[i]||{};return '<div class="q"><p>'+(i+1)+'. <span class="qt">'+fill(t)+'</span></p><div class="r"><button class="g cp" data-i="'+i+'">نسخ السؤال</button>'+[['m','ذُكر متجري'],['l','مع رابط'],['d','الوصف صحيح']].map(([k,n])=>'<label><input type="checkbox" data-i="'+i+'" data-k="'+k+'"'+(r[k]?' checked':'')+'>'+n+'</label>').join('')+'</div></div>'}).join('');
+ const v=Object.values(S.cur);$('s1').textContent=v.filter(x=>x.m||x.l||x.d||x.t).length;$('s2').textContent=v.filter(x=>x.m).length;$('s3').textContent=v.filter(x=>x.l).length;$('s4').textContent=v.filter(x=>x.d).length;
+ $('hist').innerHTML=S.hist.length?'<ul>'+S.hist.slice().reverse().map(h=>'<li>'+h.date+' — ذُكر '+h.m+' من '+h.n+' · رابط '+h.l+' · وصف صحيح '+h.d+'</li>').join('')+'</ul>':'<p class="note">لا فحوصات محفوظة بعد.</p>'}
+$('list').onclick=e=>{const b=e.target.closest('.cp');if(b)navigator.clipboard&&navigator.clipboard.writeText(fill(T[b.dataset.i]))};
+$('list').onchange=e=>{const c=e.target;if(c.dataset.k){(S.cur[c.dataset.i]=S.cur[c.dataset.i]||{})[c.dataset.k]=c.checked;st();draw()}};
+['store','cat','city'].forEach(i=>$(i).oninput=draw);
+$('save').onclick=()=>{const v=Object.values(S.cur);const n=v.filter(x=>x.m||x.l||x.d).length;if(!n){alert('سجّل نتيجة سؤال واحد على الأقل');return}S.hist.push({date:new Date().toISOString().slice(0,10),n:T.length,m:v.filter(x=>x.m).length,l:v.filter(x=>x.l).length,d:v.filter(x=>x.d).length});S.cur={};st();draw()};
+$('reset').onclick=()=>{if(confirm('مسح الإجابات الحالية؟')){S.cur={};st();draw()}};
+draw();
+</script></body></html>

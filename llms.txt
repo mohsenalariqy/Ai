@@ -6,6 +6,7 @@
 - [الرئيسية](https://mohsenalariqy.github.io/Ai/index.html): ما تقدمه المنصة
 - [اربط حساباتك](https://mohsenalariqy.github.io/Ai/connect.html): الربط بجوجل وسلة وميتا وغيرها وحالة كل منصة
 - [محلل المتجر](https://mohsenalariqy.github.io/Ai/store-analyzer.html): تحليل متجرك
+- [فحص ظهورك في مساعدات الذكاء](https://mohsenalariqy.github.io/Ai/ai-check.html): قائمة 20 سؤالًا وسجل شهري
 - [الخصوصية](https://mohsenalariqy.github.io/Ai/privacy.html)
 - [الشروط](https://mohsenalariqy.github.io/Ai/terms.html)
 - [حذف البيانات](https://mohsenalariqy.github.io/Ai/delete.html)
