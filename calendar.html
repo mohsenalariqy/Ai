@@ -36,6 +36,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 .st.pending{background:#2b2410;color:var(--warn)}
 .st.approved{background:#0f2a1c;color:var(--ok)}
 .st.rejected{background:#2e1517;color:var(--bad)}
+.st.published{background:#0d2238;color:var(--blue)}
 .txt{white-space:pre-wrap;font-size:14px;line-height:1.8;margin:4px 0 10px}
 .act{display:flex;gap:8px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:24px;font-size:14px}
@@ -61,7 +62,7 @@ const API='https://connect.itmamsa3.workers.dev';
 const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem('mt_session')||'';
 const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
-const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',rejected:'مرفوض'};
+const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',rejected:'مرفوض',published:'منشور'};
 let posts=[],tab='all';
 async function call(path,body){
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -75,7 +76,7 @@ async function load(){ if(!tok()){location.href='signup.html';return;} posts=(aw
 function fmt(t){return t?new Date(t).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'بلا موعد';}
 function render(){
   const cnt=s=>posts.filter(p=>p.status===s).length;
-  const T=[['all','الكل ('+posts.length+')'],['draft','مسودات ('+cnt('draft')+')'],['pending','بانتظار الموافقة ('+cnt('pending')+')'],['approved','معتمدة ('+cnt('approved')+')'],['rejected','مرفوضة ('+cnt('rejected')+')']];
+  const T=[['all','الكل ('+posts.length+')'],['draft','مسودات ('+cnt('draft')+')'],['pending','بانتظار الموافقة ('+cnt('pending')+')'],['approved','معتمدة ('+cnt('approved')+')'],['rejected','مرفوضة ('+cnt('rejected')+')'],['published','منشورة ('+cnt('published')+')']];
   $('tabs').replaceChildren(...T.map(([k,t])=>{const b=document.createElement('button');b.className='tab'+(tab===k?' on':'');b.textContent=t;b.onclick=()=>{tab=k;render();};return b;}));
   const vis=posts.filter(p=>tab==='all'||p.status===tab);
   const L=$('list'); L.replaceChildren();
@@ -93,10 +94,28 @@ function render(){
     const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post)upsert(r.post);else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
     if(p.status==='draft'){B('عدّل','g',()=>edit(p));B('قدّم للموافقة','',act('submit'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     if(p.status==='pending'){B('اعتمد','ok',act('approve'));B('ارفض','bad',act('reject'));B('أعده مسودة','g',act('reopen'));}
-    if(p.status==='approved'){B('أعده مسودة للتعديل','g',act('reopen'));}
+    if(p.status==='approved'){
+      if(p.platform==='facebook')B('انشر الآن على فيسبوك','ok',()=>publish(p));
+      B('أعده مسودة للتعديل','g',act('reopen'));}
+    if(p.status==='published'){const n=document.createElement('span');n.textContent='نُشر على صفحة: '+(p.page||'');a.append(n);}
     if(p.status==='rejected'){B('أعده مسودة','g',act('reopen'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     c.append(m,tx,a);L.append(c);
   });
+}
+const PUBERR={not_linked:'اربط حساب فيسبوك أولًا من صفحة اربط.',relink:'انتهت صلاحية الربط، أعد ربط فيسبوك من صفحة اربط.',pages_permission:'ميتا لم تمنح صلاحية قراءة الصفحات بعد لهذا الحساب.',page_token:'تعذر الحصول على إذن الصفحة.',publish_failed:'رفضت ميتا النشر.',not_configured:'ربط ميتا غير مفعّل.',not_publishable:'هذا المنشور غير معتمد للنشر.'};
+async function publish(p){
+  try{
+    let page_id;
+    try{ await call('/api/meta/publish',{id:p.id,dry_run:true}); }
+    catch(e){ if(e.message!=='choose_page') throw e; }
+    const pg=(await call('/api/meta/pages')).pages||[];
+    if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}
+    if(pg.length===1) page_id=pg[0].id; else { const k=parseInt(prompt('اختر رقم الصفحة:\n'+pg.map((x,i)=>(i+1)+') '+x.name).join('\n')),10); if(!pg[k-1]) return; page_id=pg[k-1].id; }
+    const name=pg.find(x=>x.id===page_id).name;
+    if(!confirm('سيُنشر هذا النص الآن على صفحة «'+name+'»:\n\n'+p.text+'\n\nمتأكد؟')) return;
+    const r=await call('/api/meta/publish',{id:p.id,page_id});
+    upsert(r.post); say('نُشر على صفحة '+name);
+  }catch(e){ say(PUBERR[e.message]||('تعذر النشر: '+e.message),1); }
 }
 async function edit(p){
   const t=prompt('عدّل النص',p.text); if(t===null||!t.trim()) return;
