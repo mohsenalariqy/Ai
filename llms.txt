@@ -1,0 +1,16 @@
+# المسوق الذكي (Smart Marketer)
+
+> منصة عربية بالذكاء الاصطناعي تساعد التجار وأصحاب الأنشطة (ومنهم متاجر سلة) على إنشاء محتوى وتصاميم وخطط تسويق، وتنفّذ ما يوافق عليه المستخدم فقط بعد ربط حساباته. لا نشر ولا إنفاق دون موافقة صريحة. تشغّلها «تيسير الرؤية».
+
+## الصفحات
+- [الرئيسية](https://mohsenalariqy.github.io/Ai/index.html): ما تقدمه المنصة
+- [اربط حساباتك](https://mohsenalariqy.github.io/Ai/connect.html): الربط بجوجل وسلة وميتا وغيرها وحالة كل منصة
+- [محلل المتجر](https://mohsenalariqy.github.io/Ai/store-analyzer.html): تحليل متجرك
+- [الخصوصية](https://mohsenalariqy.github.io/Ai/privacy.html)
+- [الشروط](https://mohsenalariqy.github.io/Ai/terms.html)
+- [حذف البيانات](https://mohsenalariqy.github.io/Ai/delete.html)
+
+## حقائق
+- اللغة: العربية، واجهة من اليمين لليسار.
+- التواصل: واتساب 0564520434
+- لا ضمان لنتائج مبيعات؛ المحتوى المولّد يراجعه صاحب الحساب قبل النشر.
