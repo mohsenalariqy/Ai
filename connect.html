@@ -276,7 +276,7 @@ $('sbtn').onclick = () => { if(needOk()) location.href = SALLA_START; };
 const GOOGLE_CLIENT_ID = '1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
 const MODEL = 'gemini-3.5-flash-lite';
-const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/content https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/adsense.readonly';
+const SCOPES = 'openid email profile https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/adsense.readonly';
 let tokenClient;
 if(!GOOGLE_CLIENT_ID){ $('gbtn').disabled = true; $('gbtn').textContent = 'قريبًا'; }
 $('gbtn').onclick = () => { if(!needOk()) return;
