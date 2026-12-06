@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقويم المحتوى | المسوق الذكي</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--panel2:#131d2e;--line:#1e2c44;--ink:#e8eef8;--muted:#8fa0ba;--blue:#2f7bff;--ok:#2fd27a;--warn:#f0b429;--bad:#ff6b6b;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:var(--panel);padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+header h1{font-size:18px;margin:0}
+header .v{font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:8px;padding:1px 8px}
+header a{color:#7fb0ff;text-decoration:none;margin-inline-start:auto;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px}
+.note b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+select,input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:inherit;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--blue);color:#fff;font-weight:700}
+button.g{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button.ok{background:var(--ok);color:#04210f}
+button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.st{border-radius:8px;padding:1px 8px;font-weight:700}
+.st.draft{background:#1a2230;color:var(--muted)}
+.st.pending{background:#2b2410;color:var(--warn)}
+.st.approved{background:#0f2a1c;color:var(--ok)}
+.st.rejected{background:#2e1517;color:var(--bad)}
+.txt{white-space:pre-wrap;font-size:14px;line-height:1.8;margin:4px 0 10px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:24px;font-size:14px}
+#msg{font-size:13px;margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<header><h1>تقويم المحتوى</h1><span class="v">رؤية 2030</span><a href="app.html">← لوحتي</a></header>
+<main>
+<div class="note"><b>الدورة:</b> مسودة ← بانتظار الموافقة ← معتمد أو مرفوض. <b>الاعتماد لا ينشر شيئًا</b>: المنشور المعتمد يبقى جاهزًا فقط، ولا يخرج لأي منصة إلا بإجراء منفصل وموافقتك الصريحة. أي تعديل بعد التقديم أو الاعتماد يعيده إلى مسودة.</div>
+
+<div class="panel"><h2>منشور جديد</h2>
+<div class="row"><div><label for="pf">المنصة</label><select id="pf"><option value="instagram">إنستقرام</option><option value="facebook">فيسبوك</option><option value="tiktok">تيكتوك</option><option value="snapchat">سناب شات</option><option value="threads">Threads</option><option value="x">X</option><option value="linkedin">LinkedIn</option></select></div>
+<div><label for="pw">الموعد المقترح (اختياري)</label><input type="datetime-local" id="pw"></div></div>
+<label for="pt">النص</label><textarea id="pt" maxlength="2000" placeholder="اكتب نص المنشور"></textarea>
+<div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div id="msg"></div></div>
+
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+</main>
+<script>
+const API='https://connect.itmamsa3.workers.dev';
+const $=id=>document.getElementById(id);
+const tok=()=>localStorage.getItem('mt_session')||'';
+const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
+const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',rejected:'مرفوض'};
+let posts=[],tab='all';
+async function call(path,body){
+  const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){location.href='signup.html';throw new Error('auth');}
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+function say(t,bad){const m=$('msg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)';}
+function upsert(p){const i=posts.findIndex(x=>x.id===p.id);if(i<0)posts.push(p);else posts[i]=p;posts.sort((a,b)=>(a.when||a.created)-(b.when||b.created));render();}
+async function load(){ if(!tok()){location.href='signup.html';return;} posts=(await call('/api/posts')).posts; render(); }
+/* القائمة من الخادم قد تتأخر ثوانٍ بعد الحفظ، لذا نحدّث الواجهة من رد كل عملية بدل إعادة الجلب */
+function fmt(t){return t?new Date(t).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'بلا موعد';}
+function render(){
+  const cnt=s=>posts.filter(p=>p.status===s).length;
+  const T=[['all','الكل ('+posts.length+')'],['draft','مسودات ('+cnt('draft')+')'],['pending','بانتظار الموافقة ('+cnt('pending')+')'],['approved','معتمدة ('+cnt('approved')+')'],['rejected','مرفوضة ('+cnt('rejected')+')']];
+  $('tabs').replaceChildren(...T.map(([k,t])=>{const b=document.createElement('button');b.className='tab'+(tab===k?' on':'');b.textContent=t;b.onclick=()=>{tab=k;render();};return b;}));
+  const vis=posts.filter(p=>tab==='all'||p.status===tab);
+  const L=$('list'); L.replaceChildren();
+  if(!vis.length){const d=document.createElement('div');d.className='empty';d.textContent=posts.length?'لا منشورات في هذا التبويب.':'لا منشورات بعد. أضف أول مسودة من الأعلى.';L.append(d);return;}
+  vis.forEach(p=>{
+    const c=document.createElement('div');c.className='post';
+    const m=document.createElement('div');m.className='meta';
+    const st=document.createElement('span');st.className='st '+p.status;st.textContent=SN[p.status];
+    const pl=document.createElement('span');pl.textContent=PN[p.platform]||p.platform;
+    const wh=document.createElement('span');wh.textContent=fmt(p.when);
+    m.append(st,pl,wh);
+    const tx=document.createElement('div');tx.className='txt';tx.textContent=p.text;
+    const a=document.createElement('div');a.className='act';
+    const B=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;a.append(b);};
+    const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post)upsert(r.post);else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
+    if(p.status==='draft'){B('عدّل','g',()=>edit(p));B('قدّم للموافقة','',act('submit'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
+    if(p.status==='pending'){B('اعتمد','ok',act('approve'));B('ارفض','bad',act('reject'));B('أعده مسودة','g',act('reopen'));}
+    if(p.status==='approved'){B('أعده مسودة للتعديل','g',act('reopen'));}
+    if(p.status==='rejected'){B('أعده مسودة','g',act('reopen'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
+    c.append(m,tx,a);L.append(c);
+  });
+}
+async function edit(p){
+  const t=prompt('عدّل النص',p.text); if(t===null||!t.trim()) return;
+  try{const r=await call('/api/posts/update',{id:p.id,text:t});upsert(r.post);}catch(e){say('تعذر الحفظ: '+e.message,1);}
+}
+$('add').onclick=async()=>{
+  const text=$('pt').value.trim(); if(!text){say('اكتب نص المنشور أولًا',1);return;}
+  const w=$('pw').value?new Date($('pw').value).getTime():null;
+  try{const r=await call('/api/posts/create',{platform:$('pf').value,text,when:w});$('pt').value='';$('pw').value='';say('حُفظ كمسودة');tab='draft';upsert(r.post);}
+  catch(e){say(e.message==='limit'?'وصلت للحد الأقصى (200 منشور)':'تعذر الحفظ: '+e.message,1);}
+};
+load();
+</script>
+</body>
+</html>

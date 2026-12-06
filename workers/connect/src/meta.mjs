@@ -1,0 +1,102 @@
+// Meta (Facebook/Instagram) linking, per signed-in user. Inactive until the
+// META_APP_ID and META_APP_SECRET Worker secrets (and TOKEN_ENC_KEY) are set.
+// Tokens are stored AES-GCM encrypted under meta:<userhash>; the secret never leaves the server.
+import { J, session, limited } from './auth.mjs';
+import { canPublish, logEvent } from './posts.mjs';
+
+const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const hexBytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function enc(plain, keyHex) {
+  const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function dec(rec, keyHex) {
+  const un = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(rec.iv) }, key, un(rec.ct)));
+}
+const ready = env => Boolean(env.META_APP_ID && env.META_APP_SECRET && env.TOKEN_ENC_KEY && env.CONNECT_KV);
+const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against the app's dashboard version
+const cb = env => env.META_CALLBACK_URL || 'https://connect.itmamsa3.workers.dev/meta/callback';
+
+export async function handleMeta(request, env, url) {
+  const s = await session(env, request);
+  if (!s) return J(env, request, { error: 'auth' }, 401);
+  const p = url.pathname;
+  if (p === '/api/meta/status') {
+    const rec = await env.CONNECT_KV.get('metameta:' + s.uh, 'json');
+    return J(env, request, { configured: ready(env), linked: Boolean(rec), name: rec ? rec.name : null, linked_at: rec ? rec.linked_at : null });
+  }
+  if (request.method !== 'POST') return J(env, request, { error: 'method' }, 405);
+  if (p === '/api/meta/start') {
+    if (!ready(env)) return J(env, request, { error: 'not_configured' }, 503);
+    if (await limited(env, request, 'ms', 20)) return J(env, request, { error: 'rate' }, 429);
+    const state = crypto.randomUUID();
+    await env.CONNECT_KV.put('mstate:' + state, s.uh, { expirationTtl: 600 });
+    const q = new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: cb(env), state, response_type: 'code', scope: env.META_SCOPES || 'public_profile' });
+    return J(env, request, { url: 'https://www.facebook.com/' + ver(env) + '/dialog/oauth?' + q });
+  }
+  if (p === '/api/meta/disconnect') {
+    await env.CONNECT_KV.delete('meta:' + s.uh);
+    await env.CONNECT_KV.delete('metameta:' + s.uh);
+    return J(env, request, { ok: true });
+  }
+  if (p === '/api/meta/pages' || p === '/api/meta/publish') {
+    if (!ready(env)) return J(env, request, { error: 'not_configured' }, 503);
+    const rec = await env.CONNECT_KV.get('meta:' + s.uh, 'json');
+    if (!rec) return J(env, request, { error: 'not_linked' }, 409);
+    let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
+    const g = 'https://graph.facebook.com/' + ver(env);
+    const r = await fetch(g + '/me/accounts?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
+    if (!r.ok) return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403);
+    const pages = ((await r.json()).data || []);
+    if (p === '/api/meta/pages') return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) });
+    // Publish ONE already-approved post. Never publishes anything else.
+    if (await limited(env, request, 'mp', 20)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const key = 'p:' + s.uh + ':' + String(b.id || '');
+    const post = await env.CONNECT_KV.get(key, 'json');
+    if (!post) return J(env, request, { error: 'not_found' }, 404);
+    if (!canPublish(post)) return J(env, request, { error: 'not_publishable', status: post.status, platform: post.platform }, 409);
+    const page = pages.find(x => x.id === String(b.page_id || (pages.length === 1 ? pages[0].id : '')));
+    if (!page) return J(env, request, { error: 'choose_page', pages: pages.map(x => ({ id: x.id, name: x.name })) }, 409);
+    const pt = await fetch(g + '/' + page.id + '?fields=access_token', { headers: { Authorization: 'Bearer ' + user } });
+    const ptok = pt.ok ? (await pt.json()).access_token : null;
+    if (!ptok) return J(env, request, { error: 'page_token' }, 403);
+    if (b.dry_run) return J(env, request, { ok: true, dry_run: true, page: page.name });
+    const pub = await fetch(g + '/' + page.id + '/feed', { method: 'POST', headers: { Authorization: 'Bearer ' + ptok, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ message: post.text }) });
+    const out = await pub.json().catch(() => ({}));
+    if (!pub.ok || !out.id) return J(env, request, { error: 'publish_failed', code: out.error && out.error.code }, 502);
+    const done = { ...post, status: 'published', remote_id: out.id, page: page.name, published_at: Date.now(), updated: Date.now() };
+    await env.CONNECT_KV.put(key, JSON.stringify(done));
+    await logEvent(env, s.uh, 'post_published', 'facebook');
+    return J(env, request, { post: done });
+  }
+  return J(env, request, { error: 'not_found' }, 404);
+}
+
+export async function metaCallback(request, env, url, page) {
+  const back = (q) => { const b = new URL(env.PAGES_CONNECT); b.searchParams.set('meta', q); return Response.redirect(b.toString(), 302); };
+  if (!ready(env)) return back('unavailable');
+  const code = url.searchParams.get('code'), state = url.searchParams.get('state') || '';
+  const uh = state && await env.CONNECT_KV.get('mstate:' + state);
+  if (state) await env.CONNECT_KV.delete('mstate:' + state);
+  if (!code || !uh) return back('failed');
+  const g = 'https://graph.facebook.com/' + ver(env);
+  const t1 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, redirect_uri: cb(env), code }));
+  if (!t1.ok) return back('failed');
+  let tok = await t1.json(); if (!tok.access_token) return back('failed');
+  // Upgrade to a long-lived token (best effort).
+  try {
+    const t2 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, fb_exchange_token: tok.access_token }));
+    if (t2.ok) { const j = await t2.json(); if (j.access_token) tok = j; }
+  } catch (e) { /* keep short-lived token */ }
+  let name = '';
+  try { const me = await fetch(g + '/me?fields=id,name', { headers: { Authorization: 'Bearer ' + tok.access_token } }); if (me.ok) name = (await me.json()).name || ''; } catch (e) {}
+  const payload = JSON.stringify({ access_token: tok.access_token, expires_at: tok.expires_in ? Date.now() + Number(tok.expires_in) * 1000 : null });
+  await env.CONNECT_KV.put('meta:' + uh, JSON.stringify(await enc(payload, env.TOKEN_ENC_KEY)));
+  await env.CONNECT_KV.put('metameta:' + uh, JSON.stringify({ name, linked_at: new Date().toISOString() }));
+  return back('ok');
+}
