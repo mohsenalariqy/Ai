@@ -17,6 +17,38 @@ async function dec(rec, keyHex) {
   const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), 'AES-GCM', false, ['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(rec.iv) }, key, un(rec.ct)));
 }
+export async function wipeMeta(env, uh) {
+  const mm = await env.CONNECT_KV.get('metameta:' + uh, 'json');
+  if (mm && mm.fbid) await env.CONNECT_KV.delete('mu:' + mm.fbid);
+  await env.CONNECT_KV.delete('meta:' + uh);
+  await env.CONNECT_KV.delete('metameta:' + uh);
+}
+const b64urlBytes = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)), c => c.charCodeAt(0));
+// Verify a Meta signed_request (HMAC-SHA256 of the payload with the App Secret). Returns the payload or null.
+export async function verifySigned(signed, secret) {
+  try {
+    const [sig, payload] = String(signed || '').split('.');
+    if (!sig || !payload) return null;
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('HMAC', key, b64urlBytes(sig), new TextEncoder().encode(payload));
+    if (!ok) return null;
+    const data = JSON.parse(new TextDecoder().decode(b64urlBytes(payload)));
+    return data.algorithm && String(data.algorithm).toUpperCase() !== 'HMAC-SHA256' ? null : data;
+  } catch (e) { return null; }
+}
+export async function metaHooks(request, env, url) {
+  if (request.method !== 'POST' || !env.META_APP_SECRET || !env.CONNECT_KV) return new Response('no', { status: 400 });
+  const form = await request.formData().catch(() => null);
+  const data = form && await verifySigned(form.get('signed_request'), env.META_APP_SECRET);
+  if (!data || !data.user_id) return new Response('bad signature', { status: 400 });
+  const uh = await env.CONNECT_KV.get('mu:' + data.user_id);
+  if (uh) await wipeMeta(env, uh);
+  if (url.pathname === '/meta/data-deletion') {
+    const code = crypto.randomUUID();
+    return Response.json({ url: (env.PAGES_CONNECT || '').replace('connect.html', 'delete.html') + '?code=' + code, confirmation_code: code });
+  }
+  return new Response('ok', { status: 200 });
+}
 const ready = env => Boolean(env.META_APP_ID && env.META_APP_SECRET && env.TOKEN_ENC_KEY && env.CONNECT_KV);
 const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against the app's dashboard version
 const cb = env => env.META_CALLBACK_URL || 'https://connect.itmamsa3.workers.dev/meta/callback';
@@ -27,7 +59,8 @@ export async function handleMeta(request, env, url) {
   const p = url.pathname;
   if (p === '/api/meta/status') {
     const rec = await env.CONNECT_KV.get('metameta:' + s.uh, 'json');
-    return J(env, request, { configured: ready(env), linked: Boolean(rec), name: rec ? rec.name : null, linked_at: rec ? rec.linked_at : null });
+    const left = rec && rec.expires_at ? rec.expires_at - Date.now() : null;
+    return J(env, request, { configured: ready(env), linked: Boolean(rec), name: rec ? rec.name : null, linked_at: rec ? rec.linked_at : null, expires_at: rec ? rec.expires_at || null : null, needs_relink: left !== null && left < 7 * 864e5 });
   }
   if (request.method !== 'POST') return J(env, request, { error: 'method' }, 405);
   if (p === '/api/meta/start') {
@@ -39,8 +72,7 @@ export async function handleMeta(request, env, url) {
     return J(env, request, { url: 'https://www.facebook.com/' + ver(env) + '/dialog/oauth?' + q });
   }
   if (p === '/api/meta/disconnect') {
-    await env.CONNECT_KV.delete('meta:' + s.uh);
-    await env.CONNECT_KV.delete('metameta:' + s.uh);
+    await wipeMeta(env, s.uh);
     return J(env, request, { ok: true });
   }
   if (p === '/api/meta/pages' || p === '/api/meta/publish') {
@@ -50,7 +82,7 @@ export async function handleMeta(request, env, url) {
     let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
     const g = 'https://graph.facebook.com/' + ver(env);
     const r = await fetch(g + '/me/accounts?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
-    if (!r.ok) return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403);
+    if (!r.ok) { const er = await r.json().catch(() => ({})); if (er.error && er.error.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
     const pages = ((await r.json()).data || []);
     if (p === '/api/meta/pages') return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) });
     // Publish ONE already-approved post. Never publishes anything else.
@@ -93,10 +125,11 @@ export async function metaCallback(request, env, url, page) {
     const t2 = await fetch(g + '/oauth/access_token?' + new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, fb_exchange_token: tok.access_token }));
     if (t2.ok) { const j = await t2.json(); if (j.access_token) tok = j; }
   } catch (e) { /* keep short-lived token */ }
-  let name = '';
-  try { const me = await fetch(g + '/me?fields=id,name', { headers: { Authorization: 'Bearer ' + tok.access_token } }); if (me.ok) name = (await me.json()).name || ''; } catch (e) {}
+  let name = '', fbid = '';
+  try { const me = await fetch(g + '/me?fields=id,name', { headers: { Authorization: 'Bearer ' + tok.access_token } }); if (me.ok) { const j = await me.json(); name = j.name || ''; fbid = j.id || ''; } } catch (e) {}
   const payload = JSON.stringify({ access_token: tok.access_token, expires_at: tok.expires_in ? Date.now() + Number(tok.expires_in) * 1000 : null });
   await env.CONNECT_KV.put('meta:' + uh, JSON.stringify(await enc(payload, env.TOKEN_ENC_KEY)));
-  await env.CONNECT_KV.put('metameta:' + uh, JSON.stringify({ name, linked_at: new Date().toISOString() }));
+  await env.CONNECT_KV.put('metameta:' + uh, JSON.stringify({ name, fbid, linked_at: new Date().toISOString() }));
+  if (fbid) await env.CONNECT_KV.put('mu:' + fbid, uh);
   return back('ok');
 }

@@ -350,7 +350,7 @@ layout();
   const q=new URLSearchParams(location.search).get('meta');
   const msg={ok:'تم ربط حسابك في ميتا.',failed:'تعذر الربط، حاول مرة أخرى.',unavailable:'ربط ميتا غير متاح الآن.'};
   async function status(){ if(!TK) return; try{ const r=await fetch(API+'/api/meta/status',{headers:H}); if(!r.ok) return; const j=await r.json();
-    if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; b.style.display='none'; o.style.display=''; $('c-fb').classList.add('conn'); layout&&layout(); }
+    if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; if(j.needs_relink){ st.textContent+=' (ينتهي ربطك قريبًا، أعد الربط)'; b.textContent='أعد الربط'; } else b.style.display='none'; $('c-fb').classList.add('conn'); layout&&layout(); }
     else if(q&&msg[q]) st.textContent=msg[q]; }catch(e){} }
   b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
     const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }

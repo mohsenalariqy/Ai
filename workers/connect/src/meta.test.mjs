@@ -1,0 +1,12 @@
+import { verifySigned } from './meta.mjs';
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+const secret = 'a'.repeat(32), b = x => Buffer.from(x).toString('base64url');
+const payload = b(JSON.stringify({ algorithm: 'HMAC-SHA256', user_id: '123' }));
+const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+assert.equal((await verifySigned(sig + '.' + payload, secret)).user_id, '123');
+assert.equal(await verifySigned(sig + '.' + payload, 'b'.repeat(32)), null, 'wrong secret');
+assert.equal(await verifySigned('x' + sig.slice(1) + '.' + payload, secret), null, 'tampered sig');
+assert.equal(await verifySigned(sig + '.' + b(JSON.stringify({ algorithm: 'HMAC-SHA256', user_id: '999' })), secret), null, 'tampered payload');
+assert.equal(await verifySigned('garbage', secret), null);
+console.log('meta signed_request tests ok');
