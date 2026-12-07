@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الوكيل: من جملة واحدة | المسوق الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--panel2:#131d2e;--line:#1e2c44;--ink:#e8eef8;--muted:#8fa0ba;--blue:#2f7bff;--ok:#2fd27a;--warn:#f0b429;--bad:#ff6b6b;--r:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
+.top{background:linear-gradient(135deg,#05070b,#0d1524);padding:14px 18px;border-bottom:2px solid var(--blue)}.top .in{max-width:1000px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0}.top a{color:var(--muted);font-size:13px;margin-right:auto}.v{color:var(--ok);font-size:12px}
+main{max-width:1000px;margin:16px auto;padding:0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:90px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:15px}
+button{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 18px;cursor:pointer}button.g{background:none;border-color:var(--line);color:var(--ink)}button:disabled{opacity:.5}
+.steps{display:grid;gap:6px;margin:10px 0}.s{font-size:14px;color:var(--muted)}.s.done{color:var(--ok)}.s.run{color:var(--warn)}.s.err{color:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw div{width:64px;text-align:center;font-size:11px;color:var(--muted)}.sw i{display:block;height:44px;border-radius:10px;border:1px solid var(--line);margin-bottom:3px}
+h2{font-size:16px;margin:0 0 8px}.note{color:var(--muted);font-size:13px}.post{background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px;white-space:pre-wrap;font-size:14px}
+iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}img.card-img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.logo-box{background:#fff;border-radius:12px;padding:10px;text-align:center}.logo-box svg{max-width:100%;height:auto}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style></head><body>
+<div class="top"><div class="in"><h1>المسوق الذكي — الوكيل <span class="v">من جملة واحدة</span></h1><a href="app.html">لوحتي</a><a href="calendar.html">التقويم</a></div></div>
+<main>
+<div class="card"><h2>صف مشروعك بجملة أو جملتين</h2>
+<textarea id="q" placeholder="مثال: متجر قهوة مختصة في الرياض اسمه حبّة، جمهوره شباب، أجواء دافئة وبسيطة"></textarea>
+<div class="act"><button id="go">ابدأ: هوية، شعار، تصاميم، صفحة، منشورات</button><span id="who" class="note"></span></div>
+<div class="steps" id="steps"></div>
+<p class="note">لا ينشر الوكيل شيئًا ولا ينفق شيئًا: المنشورات تُحفظ مسودات في التقويم وتنتظر موافقتك. المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل أي استخدام.</p></div>
+<div id="out" style="display:none">
+<div class="grid"><div class="card"><h2>الهوية</h2><div id="idtxt"></div><div class="sw" id="sw" style="margin-top:10px"></div></div>
+<div class="card"><h2>الشعار</h2><div class="logo-box" id="logo"></div><div class="act"><button class="g" id="dl-logo">حمّل الشعار SVG</button></div></div></div>
+<div class="grid"><div class="card"><h2>تصميم منشور (1080×1080)</h2><img class="card-img" id="cardimg" alt=""><div class="act"><button class="g" id="dl-card">حمّل التصميم PNG</button></div></div>
+<div class="card"><h2>منشورات مقترحة</h2><div id="posts"></div><p class="note" id="postnote"></p></div></div>
+<div class="card"><h2>صفحة الهبوط</h2><iframe id="lp" title="landing"></iframe><div class="act"><button class="g" id="dl-lp">حمّل الصفحة HTML</button></div></div>
+</div></main>
+<script>
+const API='https://connect.itmamsa3.workers.dev', PROXY='https://gemini-proxy.itmamsa3.workers.dev';
+const $=i=>document.getElementById(i), TK=()=>localStorage.getItem('mt_session')||'';
+let uid=localStorage.getItem('mt_uid'); if(!uid){uid=crypto.randomUUID?crypto.randomUUID():'u'+Date.now()+Math.random().toString(36).slice(2,10);localStorage.setItem('mt_uid',uid);}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEX=/^#[0-9a-fA-F]{6}$/;
+const SYSTEM='أنت وكيل تسويق عربي. من وصف المشروع أخرج JSON فقط (بدون شرح) بهذا الشكل: {"name":"","tagline":"","sector":"","audience":"","tone":"","palette":{"primary":"#hex","secondary":"#hex","accent":"#hex","bg":"#hex","ink":"#hex"},"logo":{"shape":"circle|rounded|hex","mark":"حرف أو حرفان من الاسم"},"landing":{"headline":"","sub":"","bullets":["","",""],"cta":""},"posts":["نص منشور 1","نص منشور 2","نص منشور 3"]}. القواعد: عربي سعودي بسيط. لا تخترع أسعارًا ولا أرقامًا ولا تقييمات ولا عروضًا ولا ادعاءات لم يذكرها المستخدم. اختر ألوانًا تناسب المجال وتكون النصوص مقروءة (ink على bg بتباين عالٍ). الاسم كما كتبه المستخدم إن ذكره، وإلا اقترح اسمًا قصيرًا. المنشورات من 2 إلى 4 أسطر وبها دعوة لطيفة للتواصل دون رقم هاتف.';
+let ID=null, POSTS=[];
+function step(id,txt,cls){let e=$('st-'+id);if(!e){e=document.createElement('div');e.id='st-'+id;$('steps').append(e);}e.className='s '+(cls||'');e.textContent=(cls==='done'?'✓ ':cls==='run'?'… ':cls==='err'?'✗ ':'')+txt;}
+async function gen(prompt){
+  for(const m of ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash']){
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+      const r=await fetch(PROXY+'/v1beta/models/'+m+':generateContent',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-mt-uid':uid},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:3000,responseMimeType:'application/json'}})});
+      clearTimeout(t); if(!r.ok) continue; const j=await r.json();
+      const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join('')||''; if(txt) return txt;
+    }catch(e){}
+  }return '';
+}
+function parse(t){try{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
+function clean(o){
+  const p=o.palette||{},c=(k,d)=>HEX.test(p[k])?p[k]:d,L=o.landing||{};
+  return {name:String(o.name||'').slice(0,60),tagline:String(o.tagline||'').slice(0,120),sector:String(o.sector||'').slice(0,80),audience:String(o.audience||'').slice(0,160),tone:String(o.tone||'').slice(0,200),
+    palette:{primary:c('primary','#2e7cf6'),secondary:c('secondary','#0a0e14'),accent:c('accent','#22c55e'),bg:c('bg','#0a0e14'),ink:c('ink','#e8edf5')},
+    logo:{shape:['circle','rounded','hex'].includes(o.logo&&o.logo.shape)?o.logo.shape:'rounded',mark:String((o.logo&&o.logo.mark)||o.name||'').slice(0,3)},
+    landing:{headline:String(L.headline||o.name||'').slice(0,120),sub:String(L.sub||'').slice(0,240),bullets:(Array.isArray(L.bullets)?L.bullets:[]).slice(0,4).map(x=>String(x).slice(0,120)),cta:String(L.cta||'تواصل معنا').slice(0,40)}};
+}
+function logoSvg(id){
+  const p=id.palette,m=esc(id.logo.mark||id.name.slice(0,1)),n=esc(id.name);
+  const shape=id.logo.shape==='circle'?'<circle cx="100" cy="100" r="86" fill="url(#g)"/>':id.logo.shape==='hex'?'<polygon points="100,12 176,56 176,144 100,188 24,144 24,56" fill="url(#g)"/>':'<rect x="14" y="14" width="172" height="172" rx="44" fill="url(#g)"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" direction="rtl"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p.primary+'"/><stop offset="1" stop-color="'+p.accent+'"/></linearGradient></defs><rect width="560" height="200" fill="#ffffff"/><g transform="translate(360,0)">'+shape+'<text x="100" y="128" font-family="Cairo,Tahoma,sans-serif" font-weight="800" font-size="'+(m.length>1?72:96)+'" text-anchor="middle" fill="#ffffff">'+m+'</text></g><text x="340" y="118" font-family="Cairo,Tahoma,sans-serif" font-weight="800" font-size="'+(n.length>10?44:60)+'" text-anchor="end" fill="'+p.secondary+'">'+n+'</text></svg>';
+}
+async function cardPng(id){
+  try{await document.fonts.load('800 80px Cairo');}catch(e){}
+  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),p=id.palette;
+  const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,p.bg);g.addColorStop(1,p.secondary===p.bg?p.primary:p.secondary);x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.fillStyle=p.primary;x.globalAlpha=.18;x.beginPath();x.arc(900,180,320,0,7);x.fill();x.globalAlpha=.12;x.fillStyle=p.accent;x.beginPath();x.arc(120,980,300,0,7);x.fill();x.globalAlpha=1;
+  const mk=x.createLinearGradient(440,160,640,360);mk.addColorStop(0,p.primary);mk.addColorStop(1,p.accent);x.fillStyle=mk;
+  if(id.logo.shape==='circle'){x.beginPath();x.arc(540,300,130,0,7);x.fill();}else if(id.logo.shape==='hex'){x.beginPath();[[540,170],[652,235],[652,365],[540,430],[428,365],[428,235]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();}else{x.beginPath();x.roundRect(410,170,260,260,64);x.fill();}
+  x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';x.font='800 '+((id.logo.mark||'').length>1?110:150)+'px Cairo, Tahoma, sans-serif';x.fillText(id.logo.mark||id.name.slice(0,1),540,350);
+  x.fillStyle=p.ink;x.font='800 110px Cairo, Tahoma, sans-serif';x.fillText(id.name,540,640);
+  x.fillStyle=p.accent;x.fillRect(440,690,200,6);
+  x.fillStyle=p.ink;x.globalAlpha=.9;x.font='700 46px Cairo, Tahoma, sans-serif';
+  const words=id.tagline.split(/\s+/),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width>880&&cur){lines.push(cur);cur=w;}else cur=t;});if(cur)lines.push(cur);
+  lines.slice(0,3).forEach((l,i)=>x.fillText(l,540,790+i*66));
+  return c.toDataURL('image/png');
+}
+function landingHtml(id){
+  const p=id.palette,l=id.landing;
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(id.name)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:'+p.bg+';color:'+p.ink+';line-height:1.8}.w{max-width:760px;margin:0 auto;padding:28px 20px}.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}.mk{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,'+p.primary+','+p.accent+');display:grid;place-items:center;color:#fff;font-size:20px}h1{font-size:34px;line-height:1.35;margin:44px 0 12px}p.s{font-size:18px;opacity:.85}ul{list-style:none;padding:0;margin:28px 0;display:grid;gap:12px}li{background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;border-right:4px solid '+p.accent+'}.b{display:inline-block;background:linear-gradient(135deg,'+p.primary+','+p.accent+');color:#fff;padding:14px 30px;border-radius:14px;font-weight:800;text-decoration:none;font-size:18px}footer{margin-top:40px;font-size:12px;opacity:.6}</style></head><body><div class="w"><div class="logo"><span class="mk">'+esc(id.logo.mark||id.name.slice(0,1))+'</span>'+esc(id.name)+'</div><h1>'+esc(l.headline)+'</h1><p class="s">'+esc(l.sub||id.tagline)+'</p><ul>'+l.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><a class="b" href="#contact">'+esc(l.cta)+'</a><footer id="contact">'+esc(id.name)+' · صفحة مولّدة بالذكاء الاصطناعي، أضف وسيلة تواصلك قبل النشر.</footer></div></body></html>';
+}
+function dl(name,mime,data,isUrl){const a=document.createElement('a');a.download=name;a.href=isUrl?data:URL.createObjectURL(new Blob([data],{type:mime}));a.click();}
+async function call(path,body){const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+TK(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;}
+function track(t,d){if(!TK())return;fetch(API+'/api/event',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TK()},body:JSON.stringify({type:t,count:1,detail:d||''})}).catch(()=>{});}
+$('who').textContent=TK()?'':'سجّل الدخول ليحفظ الوكيل الهوية والمنشورات في حسابك.';
+$('go').onclick=async()=>{
+  const q=$('q').value.trim(); if(q.length<8){alert('اكتب وصفًا أطول قليلًا');return;}
+  $('go').disabled=true;$('steps').replaceChildren();$('out').style.display='none';
+  step('id','أحلّل مشروعك وأبني الهوية','run');
+  const o=parse(await gen(q));
+  if(!o||!o.name){step('id','تعذر توليد الهوية، أعد المحاولة','err');$('go').disabled=false;return;}
+  ID=clean(o);POSTS=(Array.isArray(o.posts)?o.posts:[]).map(x=>String(x).trim().slice(0,1000)).filter(Boolean).slice(0,4);
+  step('id','الهوية: '+ID.name,'done');
+  step('logo','أرسم الشعار','run');$('logo').innerHTML=logoSvg(ID);step('logo','الشعار جاهز','done');
+  $('idtxt').innerHTML='<b>'+esc(ID.name)+'</b><div class="note">'+esc(ID.tagline)+'</div><div class="note">المجال: '+esc(ID.sector)+' · الجمهور: '+esc(ID.audience)+'</div><div class="note">النبرة: '+esc(ID.tone)+'</div>';
+  $('sw').innerHTML=Object.entries({primary:'أساسي',secondary:'ثانوي',accent:'مميز',bg:'خلفية',ink:'نص'}).map(([k,n])=>'<div><i style="background:'+ID.palette[k]+'"></i>'+n+'<br>'+ID.palette[k]+'</div>').join('');
+  step('card','أصمم بطاقة منشور','run');$('cardimg').src=await cardPng(ID);step('card','التصميم جاهز','done');
+  step('lp','أبني صفحة الهبوط','run');$('lp').srcdoc=landingHtml(ID);step('lp','الصفحة جاهزة','done');
+  $('posts').innerHTML=POSTS.map(t=>'<div class="post">'+esc(t)+'</div>').join('');
+  $('out').style.display='block';
+  track('design_created','agent:logo+card');track('landing_created','agent');track('content_generated','agent:'+POSTS.length);
+  if(!TK()){step('save','لم يُحفظ شيء: سجّل الدخول ليحفظ الوكيل الهوية ويضيف المنشورات','err');$('postnote').textContent='';$('go').disabled=false;return;}
+  try{step('save','أحفظ الهوية في حسابك','run');await call('/api/identity/put',ID);step('save','الهوية محفوظة في حسابك','done');
+    step('cal','أضيف المنشورات للتقويم كمسودات','run');let n=0;for(const t of POSTS){await call('/api/posts/create',{platform:'facebook',text:t});n++;}
+    step('cal',n+' مسودات في التقويم بانتظار موافقتك (لم يُنشر شيء)','done');$('postnote').innerHTML='أُضيفت كمسودات في <a href="calendar.html" style="color:var(--blue)">التقويم</a>: راجعها واعتمدها بنفسك قبل أي نشر.';
+  }catch(e){step('save','تعذر الحفظ: '+e.message,'err');}
+  $('go').disabled=false;
+};
+$('dl-logo').onclick=()=>ID&&dl('logo.svg','image/svg+xml',logoSvg(ID));
+$('dl-card').onclick=()=>$('cardimg').src&&dl('post.png','',$('cardimg').src,true);
+$('dl-lp').onclick=()=>ID&&dl('landing.html','text/html',landingHtml(ID));
+</script></body></html>
