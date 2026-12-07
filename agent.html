@@ -43,7 +43,7 @@ const SYSTEM='أنت وكيل تسويق عربي. من وصف المشروع أ
 let ID=null, POSTS=[];
 function step(id,txt,cls){let e=$('st-'+id);if(!e){e=document.createElement('div');e.id='st-'+id;$('steps').append(e);}e.className='s '+(cls||'');e.textContent=(cls==='done'?'✓ ':cls==='run'?'… ':cls==='err'?'✗ ':'')+txt;}
 async function gen(prompt){
-  for(const m of ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash']){
+  for(const m of ['gemini-3.5-flash-lite','gemini-3.8-flash']){
     try{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
       const r=await fetch(PROXY+'/v1beta/models/'+m+':generateContent',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-mt-uid':uid},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:3000,responseMimeType:'application/json'}})});
       clearTimeout(t); if(!r.ok) continue; const j=await r.json();
