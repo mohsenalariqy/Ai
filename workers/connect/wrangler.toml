@@ -28,6 +28,10 @@ SALLA_INSTALL_URL = "https://s.salla.sa/apps/install/1722318964"
 binding = "CONNECT_KV"
 id = "9614ede9e44740a886706062c71f1083"
 
+[[services]]
+binding = "GEMINI_PROXY"
+service = "gemini-proxy"
+
 # Secrets set with `wrangler secret put` (never committed):
 #   SALLA_CLIENT_ID      (after Salla Partners app is created)
 #   SALLA_CLIENT_SECRET
