@@ -263,6 +263,17 @@ export async function handleBrain(request, env, url) {
     const existing = posts.find(x => x.source === 'onboarding' && x.platform === ctx.channel && x.status !== 'rejected') || null;
     return J(env, request, { ...ctx, existing_post: existing });
   }
+  if (p === '/api/brain/intake') {
+    if (request.method === 'GET') return J(env, request, { intake: await env.CONNECT_KV.get('in:' + s.uh, 'json') });
+    if (request.method !== 'POST') return J(env, request, { error: 'method' }, 405);
+    const b = await request.json().catch(() => ({}));
+    const clean = v => String(v || '').trim().slice(0, 120);
+    const allowed = new Set(['facebook', 'instagram', 'google', 'salla', 'whatsapp', 'tiktok', 'snapchat']);
+    const intake = { client_name: clean(b.client_name), country: clean(b.country), business_name: clean(b.business_name), business_type: clean(b.business_type), channels: (Array.isArray(b.channels) ? b.channels : []).map(clean).filter(x => allowed.has(x)).slice(0, 7), updated: Date.now() };
+    if (!intake.client_name || !intake.country || !intake.business_name || !intake.business_type || !intake.channels.length) return J(env, request, { error: 'intake' }, 400);
+    await env.CONNECT_KV.put('in:' + s.uh, JSON.stringify(intake));
+    return J(env, request, { intake });
+  }
   if (p === '/api/brain/ask' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
     const prompt = String(b.prompt || '').slice(0, 12000);

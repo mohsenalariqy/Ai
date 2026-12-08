@@ -1,158 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>وكيل التسويق لنشاطك | مساعد التسويق الذكي</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>البدء | المسوق الذكي</title><link rel="icon" href="brand.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--radius:16px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
-header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}
-header h1{font-size:18px;margin:0}
-header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
-label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}
-input,textarea,select{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
-textarea{min-height:80px;resize:vertical}
-button{font:inherit;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;width:100%;margin-top:14px}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions a{flex:1;min-width:170px;text-align:center;text-decoration:none;border-radius:12px;padding:12px 18px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;margin-top:14px}.actions a.alt{background:var(--navy);color:#fff;border:1px solid var(--navy)}details{margin-top:14px}summary{cursor:pointer;font-weight:800;color:var(--navy)}
-button[disabled]{opacity:.6;cursor:default}
-.beta{display:inline-block;background:#fbf7ea;color:var(--gold-2);border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:10px}
-.muted{color:var(--muted);font-size:13px}
-#out{white-space:pre-wrap;word-break:break-word}
-a.dl{display:block;text-align:center;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;border-radius:12px;padding:10px;margin:8px 0 16px;text-decoration:none}
-#dwrap canvas{width:100%;border-radius:14px;display:block;margin-top:12px}
-.copy{width:auto;padding:6px 12px;font-size:13px;margin-top:10px;background:#fbf7ea;border:1px solid var(--border)}
-.wa{display:block;text-align:center;text-decoration:none;margin-top:12px;background:#1fa855;color:#fff;border-radius:12px;padding:12px;font-weight:700}
-</style>
+:root{--navy:#0b1f3a;--navy-2:#12294b;--gold:#d4af37;--gold-2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--radius:16px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 18px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:12px}header h1{font-size:18px;margin:0}header a{color:var(--gold);text-decoration:none;margin-inline-start:auto;font-size:14px}main{max-width:680px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px}label{display:block;font-weight:800;margin:12px 0 6px;font-size:14px}input,select{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}button,.btn{font:inherit;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);font-weight:800;width:100%;margin-top:16px;text-align:center;text-decoration:none;display:block}button[disabled]{opacity:.6;cursor:default}.muted{color:var(--muted);font-size:13px}.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.channels label{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin:0;font-weight:700;background:#fff}.channels input{width:auto;margin:0}.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.steps span{font-size:12px;background:#fbf7ea;border:1px solid var(--border);border-radius:999px;padding:4px 9px}.err{color:#a22;font-size:13px;min-height:20px;margin:8px 0 0}</style>
 </head>
 <body>
-<header><h1>وكيل التسويق لنشاطك</h1><a href="./">← الرجوع للمساعد</a></header>
-<main>
-<p><a href="store-analyzer.html">🔎 حلّل متجرك والمنافسين واحصل على خطة تسويق</a></p>
-<span class="beta">تجربة مجانية — الإصدار التجريبي قيد التطوير</span>
-<div class="card">
-  <h2 style="margin:0 0 8px">أهلًا بك في المسوق الذكي</h2>
-  <p style="margin-top:0">لا تحتاج كتابة وصف طويل. اربط فيسبوك أو إنستقرام، ثم اضغط <b>ابدأ</b>. يعمل التحليل في الخلفية من حساباتك المربوطة، ثم يصلك أول منشور بصورة لمراجعته والموافقة عليه.</p>
-  <div class="actions"><a class="alt" href="connect.html">١. اربط حساباتك</a><a href="onboard.html">٢. ابدأ التحليل والاقتراح</a></div>
-  <p class="muted">لن يُنشر أي شيء قبل موافقتك. إن احتجت شرحًا، <a href="connect.html#assistant">اسأل المساعد داخل المنصة</a>.</p>
-  <details><summary>أضف تفاصيل عن نشاطك لتحسين المحتوى (اختياري)</summary>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:10px 0 6px"><input type="checkbox" id="idmode" style="width:auto"> عميل جديد بدون هوية — صمّم لي هوية أولًا ثم المحتوى</label>
-  <label for="desc">وصف نشاطك</label>
-  <textarea id="desc" placeholder="مثال: نقدم خدمات تأسيس الشركات والمنصات الحكومية في السعودية، والبيع عن طريق واتساب، وعملاؤنا رواد أعمال ومستثمرون"></textarea>
-  <label for="url">رابط متجرك أو موقعك (اختياري، يحسّن النتيجة)</label>
-  <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://yourstore.salla.sa" autocomplete="url">
-  <label for="aud">لمن تبيع؟ (الجمهور — اختياري)</label>
-  <input id="aud" placeholder="مثال: رواد أعمال في السعودية يؤسسون شركات جديدة">
-  <label for="why">لماذا يختارك العميل؟ (ميزة أو دليل حقيقي — اختياري)</label>
-  <input id="why" placeholder="مثال: خبرة 10 سنوات، إنجاز خلال 48 ساعة، ضمان استرجاع">
-  <label for="goal">الإجراء المطلوب من العميل</label>
-  <select id="goal"><option>تواصل واتساب</option><option>زيارة المتجر والشراء</option><option>حجز موعد</option><option>تعبئة نموذج</option></select>
-  <label for="brand">اسم البراند (اختياري — يظهر على التصميم)</label>
-  <input id="brand" placeholder="مثال: تيسير الرؤية">
-  <label for="wa">رقم واتساب للتصميم (اختياري)</label>
-  <input id="wa" inputmode="tel" dir="ltr" placeholder="9665XXXXXXXX">
-  <button id="go">اطلع لي المحتوى</button>
-  <p class="muted" style="margin-bottom:0">المحتوى مولّد بالذكاء الاصطناعي، راجعه قبل النشر.</p>
-  </details>
+<header><h1>البدء في المسوق الذكي</h1><a href="app.html">لوحتي</a></header>
+<main><div class="card">
+<h2 style="margin:0 0 6px">أهلًا بك</h2>
+<p class="muted" style="margin-top:0">خمس بيانات قصيرة فقط، ثم اضغط ابدأ. بعد الربط يعمل التحليل في الخلفية من حساباتك، ويصلك أول منشور بصورة للموافقة. لن يُنشر شيء قبل موافقتك.</p>
+<div class="steps"><span>١. البيانات</span><span>٢. اربط الحسابات</span><span>٣. ابدأ</span><span>٤. وافق على الاقتراح</span></div>
+<form id="f">
+<label for="client">اسم العميل</label><input id="client" autocomplete="name" required>
+<label for="country">الدولة</label><input id="country" autocomplete="country-name" placeholder="السعودية" required>
+<label for="business">اسم النشاط</label><input id="business" autocomplete="organization" required>
+<label for="type">نوع النشاط</label><select id="type" required><option value="">اختر نوع النشاط</option><option>خدمات</option><option>متجر إلكتروني</option><option>مطعم أو مقهى</option><option>صحة وجمال</option><option>تعليم وتدريب</option><option>عقار</option><option>أخرى</option></select>
+<label>القنوات التسويقية المتاحة</label><div class="channels">
+<label><input type="checkbox" value="facebook">فيسبوك</label>
+<label><input type="checkbox" value="instagram">إنستقرام</label>
+<label><input type="checkbox" value="google">جوجل</label>
+<label><input type="checkbox" value="salla">سلة</label>
+<label><input type="checkbox" value="whatsapp">واتساب</label>
+<label><input type="checkbox" value="tiktok">تيكتوك</label>
+<label><input type="checkbox" value="snapchat">سناب شات</label>
 </div>
-<div class="card" id="res" style="display:none"><div id="out"></div><button class="copy" id="cp" style="display:none">📋 نسخ الكل</button></div>
-<div class="card" id="designs" style="display:none"><b>تصاميم جاهزة للنشر (1080×1080)</b><div id="dwrap"></div></div>
-</main>
+<p class="err" id="err"></p>
+<button id="start">ابدأ</button>
+</form>
+<p class="muted" style="margin-bottom:0">إن لم تربط حسابك بعد، سيرشدك الزر إلى الربط أولًا ثم يكمل التحليل والاقتراح.</p>
+</div></main>
 <script>
-const PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
-const MODELS = ['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite'];
-const $ = id => document.getElementById(id);
-let uid = localStorage.getItem('mt_uid');
-if(!uid){ uid = (crypto.randomUUID ? crypto.randomUUID() : 'u'+Date.now()+Math.random().toString(36).slice(2,12)); localStorage.setItem('mt_uid', uid); }
-const SYSTEM = 'أنت وكيل تسويق عربي محترف لأصحاب الأنشطة التجارية والخدمية والمتاجر. تكتب بلهجة بيضاء قريبة من العميل الخليجي. لا تذكر أي أسعار أو خصومات أرقام. لا تخترع خدمات أو منتجات غير مذكورة في بيانات النشاط، ولا تعد بنتائج مضمونة أو بموافقات حكومية. كل ادعاء أو ميزة في النص لازم يستند لدليل ورد في بيانات النشاط (ضمان، خبرة، رقم، وصف حقيقي)؛ إن لم يوجد دليل فصِغ العبارة كعرض أو سؤال لا كحقيقة مثبتة. كل منشور يبدأ بهوك جاذب في سطره الأول ويختم بالإجراء المطلوب من صاحب النشاط. إن طُلب تصميم هوية: قدّم هوية نصية مقترحة (النبرة، 3 ألوان بأسماء مفهومة، بايو، ركائز محتوى) واذكر صراحة أنها مقترحة قابلة للتعديل، ولا تدّعي إنتاج شعار مرئي.';
-function normUrl(u){ u = u.trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; try{ const x = new URL(u); return x.protocol.startsWith('http') ? x.href : ''; }catch(e){ return ''; } }
-async function readStore(u){
-  try{
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
-    const r = await fetch('https://r.jina.ai/' + u, {signal: c.signal}); clearTimeout(t);
-    if(!r.ok) return '';
-    return (await r.text()).slice(0, 7000);
-  }catch(e){ return ''; }
-}
-async function gen(prompt){
-  for(const m of MODELS){
-    try{
-      const c = new AbortController(); const t = setTimeout(() => c.abort(), 45000);
-      const r = await fetch(PROXY + '/v1beta/models/' + m + ':generateContent', {method:'POST', signal:c.signal, headers:{'Content-Type':'application/json','x-mt-uid':uid}, body: JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]}, contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.8,maxOutputTokens:3000}})});
-      clearTimeout(t);
-      if(!r.ok) continue;
-      const j = await r.json();
-      const txt = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(p => p.text).join('');
-      if(txt) return txt;
-    }catch(e){}
-  }
-  return '';
-}
-function track(t,c,d){ try{ const k=localStorage.getItem('mt_session'); if(!k) return; fetch('https://connect.itmamsa3.workers.dev/api/event',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({type:t,count:c||1,detail:d||''})}); }catch(e){} }
-function wrapLines(ctx, text, maxW){
-  const words = text.split(/\s+/).filter(Boolean); const lines = []; let cur = '';
-  for(const w of words){ const t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
-  if(cur) lines.push(cur); return lines;
-}
-function makeDesign(text, brand, goal, wa){
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
-  const x = c.getContext('2d');
-  const g = x.createLinearGradient(0,0,1080,1080); g.addColorStop(0,'#0b1f3a'); g.addColorStop(1,'#12294b');
-  x.fillStyle = g; x.fillRect(0,0,1080,1080);
-  x.globalAlpha = .08; x.fillStyle = '#d4af37';
-  x.beginPath(); x.arc(980,60,360,0,7); x.fill();
-  x.beginPath(); x.arc(60,1060,240,0,7); x.fill();
-  x.globalAlpha = 1;
-  x.textAlign = 'center'; try{ x.direction = 'rtl'; }catch(e){}
-  if(brand){ x.fillStyle = '#d4af37'; x.font = '700 46px Cairo, Tahoma, sans-serif'; x.fillText(brand, 540, 130); x.fillRect(400, 158, 280, 6); }
-  let size = 100, lines;
-  do { x.font = '800 ' + size + 'px Cairo, Tahoma, sans-serif'; lines = wrapLines(x, text, 860); if(lines.length * (size + 30) <= 580) break; size -= 8; } while(size > 40);
-  const lh = size + 34; let y = 500 - ((lines.length - 1) * lh) / 2;
-  x.fillStyle = '#ffffff';
-  for(const l of lines){ x.fillText(l, 540, y); y += lh; }
-  const cta = goal + (wa ? '  ' + wa : '');
-  x.font = '800 46px Cairo, Tahoma, sans-serif';
-  const cw = Math.min(920, x.measureText(cta).width + 140);
-  x.fillStyle = '#d4af37';
-  if(x.roundRect){ x.beginPath(); x.roundRect(540 - cw/2, 860, cw, 110, 55); x.fill(); }
-  else x.fillRect(540 - cw/2, 860, cw, 110);
-  x.fillStyle = '#0b1f3a'; x.fillText(cta, 540, 932);
-  x.strokeStyle = 'rgba(212,175,55,.35)'; x.lineWidth = 3; x.strokeRect(28, 28, 1024, 1024);
-  return c;
-}
-function drawDesigns(txt){
-  const brand = $('brand').value.trim(), wa = $('wa').value.trim(), goal = $('goal').value;
-  const texts = txt.split('\n').map(s => s.replace(/^[*#>\s\-\d.)+]+/, '')).filter(s => /^تصميم[:：]/.test(s)).map(s => s.replace(/^تصميم[:：]\s*/, '').replace(/\*+/g, '').trim()).filter(Boolean).slice(0, 3);
-  const card = $('designs'), wrap = $('dwrap'); wrap.innerHTML = '';
-  if(!texts.length){ card.style.display = 'none'; return; }
-  card.style.display = '';
-  track('design_created', texts.length, 'post designs');
-  texts.forEach((t, i) => {
-    const cv = makeDesign(t, brand, goal, wa); wrap.appendChild(cv);
-    const a = document.createElement('a'); a.className = 'dl'; a.textContent = '⬇️ حمّل التصميم ' + (i + 1) + ' — PNG 1080×1080'; a.download = 'design-' + (i + 1) + '.png'; a.href = cv.toDataURL('image/png'); wrap.appendChild(a);
-  });
-}
-$('go').onclick = async () => {
-  const url = normUrl($('url').value), desc = $('desc').value.trim();
-  if(!url && !desc){ alert('اكتب رابط متجرك أو وصف نشاطك'); return; }
-  const btn = $('go'); btn.disabled = true; btn.textContent = 'الوكيل يقرأ متجرك…';
-  $('res').style.display = ''; $('cp').style.display = 'none'; $('out').textContent = 'جاري قراءة المتجر…';
-  const page = url ? await readStore(url) : '';
-  $('out').textContent = page ? 'قرأت متجرك، جاري كتابة المحتوى…' : 'ما قدرت أقرأ صفحة المتجر، بكتب من الوصف اللي كتبته…';
-  if(!page && !desc){ $('out').textContent = 'ما قدرت أقرأ الرابط. اكتب وصف نشاطك في الخانة اللي فوق وجرّب مرة ثانية.'; btn.disabled = false; btn.textContent = 'اطلع لي المحتوى'; return; }
-  const aud = $('aud').value.trim(), why = $('why').value.trim(), goal = $('goal').value || 'تواصل واتساب';
-  const prompt = 'بيانات النشاط:\n' + (url ? 'الرابط: ' + url + '\n' : '') + (desc ? 'ما يبيعه: ' + desc + '\n' : '') + (aud ? 'الجمهور: ' + aud + '\n' : '') + (why ? 'الميزة/الدليل: ' + why + '\n' : '') + (page ? 'محتوى الصفحة المرتبطة:\n' + page + '\n' : '') +
-    '\nالإجراء المطلوب من العميل: ' + goal + '.\n' + ($('idmode').checked ? 'العميل جديد بدون هوية: قبل كل شيء اكتب قسم «الهوية المقترحة»: النبرة المناسبة للجمهور، 3 ألوان مقترحة بأسمائها، بايو إنستقرام جاهز، و3 ركائز محتوى — واذكر أنها مقترحة قابلة للتعديل.\n' : '') + 'اكتب بالعربي وبهذا الترتيب:\n1) ملخص من سطرين عن النشاط وخدماته أو منتجاته وجمهوره.\n2) 7 أفكار محتوى (ريلز/ستوري/كاروسيل) كل فكرة بسطر مع الهوك لأول ثانيتين.\n3) 3 منشورات جاهزة للنسخ: اثنان بصيغة PAS (مشكلة ← تضخيمها ← الحل) وواحد بصيغة BAB (قبل ← بعد ← الجسر). كل منشور يبدأ بهوك في سطره الأول، وكل ادعاء يتبعه دليله بين قوسين مستندًا لبيانات النشاط فقط، ومعه 5 هاشتاقات مناسبة، ويختم بالإجراء المطلوب. بعد كل منشور أضف سطرًا واحدًا يبدأ بـ «تصميم:» يتضمن عنوان الصورة المناسب للمنشور (بحد أقصى 10 كلمات، جذاب وواضح).\n4) جدول نشر أسبوعي من 7 أيام بسطر لكل يوم.\nلا تذكر أسعارًا.';
-  const txt = await gen(prompt);
-  if(txt){ track('content_generated',1,(desc||'').slice(0,60)); $('out').textContent = txt; $('cp').style.display = ''; const run = () => { try{ drawDesigns(txt); }catch(e){} }; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run); }
-  else { $('out').textContent = 'الوكيل مشغول الحين بسبب كثرة الطلبات. جرّب بعد دقيقة.'; }
-  btn.disabled = false; btn.textContent = 'اطلع لي المحتوى';
+const $=id=>document.getElementById(id), API='https://connect.itmamsa3.workers.dev';
+const tok=()=>localStorage.getItem('mt_session')||sessionStorage.getItem('mt_session')||'';
+let saved={};try{saved=JSON.parse(localStorage.getItem('mt_intake')||'{}')}catch(e){}
+function fill(d){if(!d)return;$('client').value=d.client_name||'';$('country').value=d.country||'';$('business').value=d.business_name||'';$('type').value=d.business_type||'';const ch=new Set(d.channels||[]);document.querySelectorAll('.channels input').forEach(x=>x.checked=ch.has(x.value));}
+fill(saved);
+if(tok())fetch(API+'/api/brain/intake',{headers:{Authorization:'Bearer '+tok()}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.intake){fill(j.intake);localStorage.setItem('mt_intake',JSON.stringify(j.intake));}}).catch(()=>{});
+$('f').onsubmit=async e=>{
+ e.preventDefault();const channels=[...document.querySelectorAll('.channels input:checked')].map(x=>x.value);
+ const d={client_name:$('client').value.trim(),country:$('country').value.trim(),business_name:$('business').value.trim(),business_type:$('type').value,channels};
+ if(!d.client_name||!d.country||!d.business_name||!d.business_type){$('err').textContent='أكمل البيانات الخمسة أولًا.';return}
+ if(!channels.length){$('err').textContent='اختر قناة تسويقية واحدة على الأقل.';return}
+ $('err').textContent='';localStorage.setItem('mt_intake',JSON.stringify(d));$('start').disabled=true;$('start').textContent='جارٍ الحفظ…';
+ if(tok()){try{await fetch(API+'/api/brain/intake',{method:'POST',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify(d)})}catch(x){}}
+ location.href='onboard.html';
 };
-$('cp').onclick = () => navigator.clipboard.writeText($('out').textContent).then(() => { $('cp').textContent = 'تم النسخ ✓'; });
 </script>
-</body>
-</html>
+</body></html>

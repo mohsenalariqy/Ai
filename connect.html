@@ -101,14 +101,14 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div id="igres"></div>
 <div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>صور وفيديوهات الحساب الاحترافي</li></ul><b>الشرط:</b> حساب Professional مربوط بصفحة فيسبوك. إن لم يكونا مربوطين، لا يمكن ربطهما عبر API؛ سنعرض خطوات الربط ونفحصها من داخل المنصة.</div>
-<div class="btns"><button id="igbtn">اربط</button><button id="igout" class="ghost" style="display:none">قطع الربط</button><a href="onboard.html">ابدأ</a><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
+<div class="btns"><button id="igbtn">اربط</button><button id="igout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
 <div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4" id="c-fb">
 <div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">تجريبي</span></h3></div>
 <p class="desc" id="fbstat">ربط حسابك عبر تسجيل دخول ميتا الرسمي. بعد أول ربط يحلل الحساب ويقترح أول منشور بصورة للموافقة.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
-<div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><a href="onboard.html">ابدأ</a><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
+<div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
 
 <div class="card" data-name="تيكتوك tiktok" data-cat="social" data-order="5">
 <div class="top"><span class="bd">API</span><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
@@ -391,7 +391,7 @@ layout();
   (async()=>{ const c=new URLSearchParams(location.search).get('c');
     if(q==='pending'&&c&&!new URLSearchParams(location.search).get('ch')){ history.replaceState(null,'',location.pathname);
       if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط ميتا.'; return; }
-      try{ const r=await fetch(API+'/api/meta/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':msg.failed; return; } location.href='onboard.html'; return; }catch(e){ st.textContent=msg.failed; return; } }
+      try{ const r=await fetch(API+'/api/meta/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':msg.failed; return; } location.href='store-agent.html'; return; }catch(e){ st.textContent=msg.failed; return; } }
     status(); })();
 })();
 
@@ -413,7 +413,7 @@ layout();
   (async()=>{ const c=q.get('c');
     if(q.get('meta')==='pending'&&c&&isIg){ history.replaceState(null,'',location.pathname);
       if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط إنستقرام.'; return; }
-      try{ const r=await fetch(API+'/api/meta/instagram/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':'تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } location.href='onboard.html'; return; }catch(e){ st.textContent='تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } }
+      try{ const r=await fetch(API+'/api/meta/instagram/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':'تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } location.href='store-agent.html'; return; }catch(e){ st.textContent='تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } }
     status(); })();
 })();
 
