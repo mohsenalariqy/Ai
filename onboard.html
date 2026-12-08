@@ -25,9 +25,16 @@ async function svgToPng(svg){
   finally{URL.revokeObjectURL(url)}
 }
 async function preparedSetupPost(channel){
-  let ids={};try{ids=JSON.parse(localStorage.getItem('mt_setup_posts')||'{}')}catch(e){}
-  const id=ids[channel];if(!id)return null;
-  const list=await call('/api/posts');const p=(list.posts||[]).find(x=>x.id===id&&x.platform===channel);
+  let ids={}, intake={};try{ids=JSON.parse(localStorage.getItem('mt_setup_posts')||'{}')}catch(e){}
+  try{intake=JSON.parse(localStorage.getItem('mt_intake')||'{}')}catch(e){}
+  if(!intake.business_name){try{const j=await call('/api/brain/intake');intake=j.intake||{}}catch(e){}}
+  const list=await call('/api/posts');let p=null;
+  const id=ids[channel];
+  if(id)p=(list.posts||[]).find(x=>x.id===id&&x.platform===channel)||null;
+  if(!p&&intake.business_name){
+    const marker=String(intake.business_name).trim().slice(0,20), since=Number(intake.updated||0)-10*60e3;
+    p=(list.posts||[]).filter(x=>x.platform===channel&&!x.source&&['draft','pending'].includes(x.status)&&String(x.text||'').includes(marker)&&(!since||Number(x.created||0)>=since)).sort((a,b)=>(b.created||0)-(a.created||0))[0]||null;
+  }
   if(!p)return null;
   if(p.status==='draft'){await call('/api/posts/action',{method:'POST',body:JSON.stringify({id:p.id,action:'submit'})})}
   return p;
