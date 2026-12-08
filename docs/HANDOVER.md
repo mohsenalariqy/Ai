@@ -37,3 +37,9 @@ Auth: `/auth/signup`, `/auth/login`, `/auth/me`, `/auth/logout`, `/auth/delete`.
 - Salla uninstall deletion depends on Salla sending a signed webhook; not yet exercised with a real one.
 - Facebook publish is untested live until Meta grants `pages_manage_posts` and a Page is linked.
 - Google linking is client-side (token stays in the browser, not stored on the server).
+
+## 2026-12-08 update: Facebook proof, Instagram, Salla
+- Facebook publish is proven live for a Business-Portfolio-owned Page: the approved post moved to `published` with a Graph `remote_id` after the user selected «تيسير الرؤية للخدمات الرقمية». Publish still requires the user's explicit approved-post click and stores page name + page ID on future posts.
+- Instagram has a separate OAuth path (`/api/meta/instagram/start|finish|status|accounts|publish`) that uses `META_IG_CONFIG_ID`, intentionally separate from the Facebook review configuration. It is inactive until Mohsen creates the Instagram-only Configuration and the ID is added. Publishing needs an approved Instagram post plus a public HTTPS image/video URL; `/api/media/create` stores user images in KV for 24 hours and `/media/<id>` serves them to Meta.
+- Salla now binds installed stores to platform users. Easy Mode webhook tokens are still encrypted by merchant; Salla's returned owner email is hashed and matched to the signed-in platform user on first `/api/salla/status`. No token enters the browser or chat. `/api/salla/summary` returns store info, latest products, and latest orders; refresh uses a KV lock because Salla refresh tokens are single-use. `/api/salla/disconnect`, uninstall webhooks, and account deletion remove bindings.
+- Salla auto-binding depends on matching Salla owner email and Smart Marketer account email. A mismatch currently blocks linking rather than guessing; resolve manually only after proving ownership.
