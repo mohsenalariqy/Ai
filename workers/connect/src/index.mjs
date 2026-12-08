@@ -28,6 +28,7 @@ import { handleAuth } from './auth.mjs';
 import { runAutopilot } from './autopilot.mjs';
 import { runDaily, handleRedirect } from './brain.mjs';
 import { metaCallback, metaHooks } from './meta.mjs';
+import { bindEmail, readIdentity, unbindMerchant } from './salla.mjs';
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil((async () => { await runAutopilot(env); await runDaily(env); })()); },
   async fetch(request, env) {
@@ -85,22 +86,25 @@ export default {
       try { evt = await request.json(); } catch (e) { return new Response('bad json', { status: 400 }); }
       const merchant = String(evt.merchant || '');
       if (evt.event === 'app.store.authorize' && evt.data && evt.data.access_token && merchant) {
+        const ident = await readIdentity(env, evt.data.access_token, merchant);
         const payload = JSON.stringify({
           access_token: evt.data.access_token,
           refresh_token: evt.data.refresh_token || '',
           expires_at: Number(evt.data.expires || 0) * 1000,
           scope: evt.data.scope || '',
-          store: { name: '', domain: '' },
+          store: ident.store || { name: '', domain: '' },
+          owner_email: ident.owner_email || '',
           linked_at: new Date().toISOString(),
           mode: 'easy',
         });
         const enc = await encToken(payload, env.TOKEN_ENC_KEY);
         await env.CONNECT_KV.put('salla:' + merchant, JSON.stringify(enc));
         await env.CONNECT_KV.put('salla:latest', merchant);
+        if (ident.owner_email) await bindEmail(env, ident.owner_email, merchant);
         return new Response('ok', { status: 200 });
       }
       if (evt.event === 'app.uninstalled' && merchant) {
-        await env.CONNECT_KV.delete('salla:' + merchant);
+        await unbindMerchant(env, merchant);
         return new Response('ok', { status: 200 });
       }
       return new Response('ignored', { status: 200 });
@@ -136,18 +140,10 @@ export default {
       const tok = await tokResp.json();
       if (!tok.access_token) return fail('استجابة غير مكتملة من سلة');
 
-      let storeName = '', storeDomain = '', merchantId = '';
-      try {
-        const ui = await fetch(env.SALLA_USERINFO_URL, { headers: { authorization: 'Bearer ' + tok.access_token, 'accept': 'application/json' } });
-        if (ui.ok) {
-          const u = await ui.json();
-          const d = u.data || u;
-          merchantId = String(d.id || d.merchant_id || '');
-          storeName = (d.store && (d.store.name || '')) || d.name || '';
-          storeDomain = (d.store && (d.store.domain || d.store.url || '')) || '';
-        }
-      } catch (e) { /* store identity is nice-to-have; tokens still stored */ }
+      const ident = await readIdentity(env, tok.access_token, '');
+      let merchantId = ident.merchant || '';
       if (!merchantId) merchantId = 'm_' + crypto.randomUUID();
+      const storeName = ident.store.name || '', storeDomain = ident.store.domain || '';
 
       const payload = JSON.stringify({
         access_token: tok.access_token,
@@ -160,6 +156,7 @@ export default {
       const enc = await encToken(payload, env.TOKEN_ENC_KEY);
       await env.CONNECT_KV.put('salla:' + merchantId, JSON.stringify(enc));
       await env.CONNECT_KV.put('salla:latest', merchantId);
+      if (ident.owner_email) await bindEmail(env, ident.owner_email, merchantId);
 
       const back = new URL(env.PAGES_CONNECT);
       back.searchParams.set('salla', 'ok');

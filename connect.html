@@ -74,7 +74,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات. جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من سلة (OAuth)</div>
 <div class="det" id="d-salla"><b>يقرأ:</b><ul><li>المنتجات والأقسام والطلبات</li></ul><b>يعدّل (بموافقتك):</b><ul><li>الأوصاف وتنظيم المتجر</li></ul><b>للمتاجر القائمة:</b> وضع «حماية فقط» بلا أي تعديل.<br><b>قطع الربط:</b> من تطبيقات متجرك في سلة أو من صفحة <a href="delete.html">الحذف</a>.</div>
-<div class="btns"><button id="sbtn">اربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
+<div class="btns"><button id="sbtn">اربط</button><button id="sout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
 
 <div class="card" data-name="جوجل google search console ads merchant analytics" data-cat="seo ads an mkt prod" data-order="2" id="c-google">
 <div class="top"><span class="bd">API</span><div class="ic">G</div><h3>جوجل<span class="chip live">متاح الآن</span></h3></div>
@@ -255,22 +255,31 @@ const SALLA_START = 'https://connect.itmamsa3.workers.dev/salla/start';
 function needOk(){ if(!$('ok').checked){ alert('وافق على الشروط وسياسة الخصوصية أولًا'); $('consent').scrollIntoView(); return false; } return true; }
 $('sbtn').onclick = () => { if(needOk()) location.href = SALLA_START; };
 
-/* عرض نتيجة العودة من سلة أو آخر ربط محفوظ */
+/* عرض حالة سلة من الخادم، لا من المتصفح */
 (function(){
-  const q = new URLSearchParams(location.search);
-  const show = name => {
+  const API='https://connect.itmamsa3.workers.dev';
+  const show = (name, merchant) => {
     $('sstat').innerHTML = '<span class="ok">✓ مرتبط</span> — ' + (name ? 'متجر «' + esc(name) + '»' : 'متجرك') + ' — الوكيل يقرأ منتجاتك وطلباتك ويحللها';
     $('sbtn').textContent = 'إعادة الربط';
+    $('sout').style.display = '';
   };
-  if(q.get('salla') === 'ok'){
-    const name = q.get('store') || localStorage.getItem('salla_store') || '';
-    localStorage.setItem('salla_store', name);
-    localStorage.setItem('salla_merchant', q.get('m') || '');
-    show(name);
-    history.replaceState(null, '', location.pathname);
-  } else if(localStorage.getItem('salla_store')){
-    show(localStorage.getItem('salla_store'));
+  async function status(attempts){
+    const TK=localStorage.getItem('mt_session');
+    if(!TK){ $('sstat').textContent='سجّل دخولك إلى المنصة أولًا ثم اربط سلة.'; return; }
+    for(let i=0;i<(attempts||1);i++){
+      try{
+        const r=await fetch(API+'/api/salla/status',{headers:{Authorization:'Bearer '+TK}});
+        const j=await r.json().catch(()=>({}));
+        if(j.linked){ show(j.store&&j.store.name, j.merchant); return; }
+      }catch(e){}
+      if(i+1<(attempts||1)) await new Promise(r=>setTimeout(r,3000));
+    }
+    if(new URLSearchParams(location.search).get('salla')==='ok') $('sstat').textContent='استلمنا طلب التثبيت وننتظر تأكيد سلة. إن بقي الحال أكثر من دقيقة، تحقق أن بريد حساب سلة هو نفس بريد حسابك في المنصة.';
   }
+  const q = new URLSearchParams(location.search);
+  if(q.get('salla') === 'ok'){ history.replaceState(null, '', location.pathname); status(8); }
+  else status(1);
+  $('sout').onclick=async()=>{ const TK=localStorage.getItem('mt_session'); if(!TK)return; await fetch(API+'/api/salla/disconnect',{method:'POST',headers:{Authorization:'Bearer '+TK}}); location.reload(); };
 })();
 
 /* ضع هنا معرّف عميل OAuth (Web client ID) من Google Cloud. هو معرّف عام وليس سرًا. */

@@ -2,6 +2,7 @@ import { handlePosts, logEvent } from './posts.mjs';
 import { handleMeta, wipeMeta } from './meta.mjs';
 import { handleSecrets } from './secrets.mjs';
 import { handleIdentity } from './identity.mjs';
+import { handleSalla } from './salla.mjs';
 import { handleAutopilot } from './autopilot.mjs';
 import { handleBrain } from './brain.mjs';
 // Email signup/login. Passwords: PBKDF2-SHA256 + per-user salt. Sessions: random bearer tokens, stored hashed.
@@ -54,6 +55,7 @@ export async function handleAuth(request, env, url) {
   if (p.startsWith('/api/brain')) return handleBrain(request, env, url);
   if (p.startsWith('/api/autopilot')) return handleAutopilot(request, env, url);
   if (p.startsWith('/api/identity')) return handleIdentity(request, env, url);
+  if (p.startsWith('/api/salla')) return handleSalla(request, env, url);
   if (p === '/api/event' && request.method === 'POST') {
     const s = await session(env, request);
     if (!s) return J(env, request, { error: 'auth' }, 401);
