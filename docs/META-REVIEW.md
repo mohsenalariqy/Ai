@@ -20,10 +20,10 @@ Allowed-usage statement: the app posts only content the Page admin wrote or gene
 2. Click Facebook "اربط" (caption: "Connect Facebook"). Show the Facebook login dialog and the permission screen listing Pages access; click Continue. Show returning to the app: status "linked".
 3. Open the content calendar; create a draft post; caption each button (Submit for approval, Approve).
 4. Submit, then Approve (caption: "User explicitly approves this post").
-5. Choose the Page (pages_show_list), press Publish (pages_manage_posts).
+5. In the explicit Page picker, choose the Page by name (pages_show_list), optionally save it as the connection default, then press the Publish button that names the selected Page (pages_manage_posts).
 6. Open the Facebook Page in another tab and show the published post.
 7. Click Disconnect; show status "not linked". Show delete.html and privacy.html.
-Prerequisite: the Publish button must exist in the calendar UI (currently only the API `/api/meta/publish` exists). Build it before recording.
+Current app-side segment: `/downloads/rv/smart-marketer-app-flow-en-v2.mp4` (36 seconds, 223 KB) shows the draft → submit → approve → explicit Page picker → published flow. The final submission video still needs Mohsen's continuous recording of the real Facebook consent screens and the real Page post.
 
 ## 4. Review notes (paste in the notes box)
 "The app is a marketing assistant for merchants. Test steps: 1) sign in with the test account provided in the credentials field; 2) open Connect > Facebook > Connect and log in with the Facebook test user; 3) open Calendar, create a draft, Submit, Approve; 4) choose the Page and click Publish; 5) verify the post on the Page. All UI text is Arabic; each step has an English caption in the screencast. Data deletion: privacy.html and delete.html, callbacks /meta/deauthorize and /meta/data-deletion."
