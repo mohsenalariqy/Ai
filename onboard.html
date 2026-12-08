@@ -19,6 +19,11 @@ function auth(){const t=token();return t?{'Authorization':'Bearer '+t,'Content-T
 async function call(p,o){const r=await fetch(API+p,{...(o||{}),headers:{...auth(),...((o&&o.headers)||{})}});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw Object.assign(new Error((j&&j.error)||('HTTP '+r.status)),{status:r.status,payload:j});return j}
 function show(msg,err){document.getElementById('st').className=err?'err':'';document.getElementById('st').textContent=msg;document.getElementById('acts').style.display='flex'}
 function linkhelp(pages){const n=pages&&pages[0];return `حساب إنستقرام غير مربوط بصفحة فيسبوك بعد. افتح تطبيق إنستقرام ← الملف الشخصي ← تعديل الملف ← الصفحة ← اختر صفحة ${n?('«'+n.name+'»'):'نشاطك'}، ثم عد واضغط «حاول مجددًا».`}
+async function svgToPng(svg){
+  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}); const url=URL.createObjectURL(blob);
+  try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const c=document.createElement('canvas');c.width=1080;c.height=1080;c.getContext('2d').drawImage(img,0,0);return c.toDataURL('image/png')}
+  finally{URL.revokeObjectURL(url)}
+}
 async function prepare(channel){
   const j=await call('/api/brain/onboarding?channel='+channel);
   if(j.existing_post){const p=j.existing_post;if(p.status==='draft'){await call('/api/posts/action',{method:'POST',body:JSON.stringify({id:p.id,action:'submit'})})}return p}
@@ -30,7 +35,7 @@ async function prepare(channel){
   const d=JSON.parse(gj.answer||'{}');if(!d.post)throw new Error('bad_generation');
   const brand=(j.account.name||'نشاطك').slice(0,42);const palette={blue:['#2f80ed','#0b0f14','#ffffff'],gold:['#c7a15b','#0b0f14','#ffffff'],green:['#1f8f5f','#0b0f14','#ffffff']}[d.palette]||['#2f80ed','#0b0f14','#ffffff'];
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${palette[1]}"/><stop offset="1" stop-color="#17202b"/></linearGradient></defs><rect width="1080" height="1080" fill="url(#g)"/><rect x="58" y="58" width="964" height="964" rx="48" fill="none" stroke="${palette[0]}" stroke-width="8"/><text x="920" y="180" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="Tahoma,Arial" font-size="48" fill="${palette[0]}">${brand}</text><text x="920" y="500" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="Tahoma,Arial" font-weight="700" font-size="80" fill="${palette[2]}">${String(d.headline||'').slice(0,34)}</text><text x="920" y="620" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="Tahoma,Arial" font-size="42" fill="#d9e2ee">${String(d.sub||'').slice(0,64)}</text><path d="M880 790 820 850 920 900 840 920 880 990 760 920 760 820Z" fill="${palette[0]}" opacity=".9"/></svg>`;
-  const up=await call('/api/media/create',{method:'POST',body:JSON.stringify({data_url:'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))})});
+  const up=await call('/api/media/create',{method:'POST',body:JSON.stringify({data_url:await svgToPng(svg)})});
   const cr=await call('/api/posts/create',{method:'POST',body:JSON.stringify({platform:channel,text:d.post,media_url:up.media_url,source:'onboarding'})});
   await call('/api/posts/action',{method:'POST',body:JSON.stringify({id:cr.post.id,action:'submit'})});
   await call('/api/event',{method:'POST',body:JSON.stringify({type:'content_generated',count:1,detail:'onboarding_'+channel})}).catch(()=>{});
