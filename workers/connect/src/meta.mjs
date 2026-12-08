@@ -12,7 +12,7 @@ async function enc(plain, keyHex) {
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
   return { iv: b64(iv), ct: b64(ct) };
 }
-async function dec(rec, keyHex) {
+export async function dec(rec, keyHex) {
   const un = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), 'AES-GCM', false, ['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(rec.iv) }, key, un(rec.ct)));
@@ -49,8 +49,8 @@ export async function metaHooks(request, env, url) {
   }
   return new Response('ok', { status: 200 });
 }
-const ready = env => Boolean(env.META_APP_ID && env.META_APP_SECRET && env.TOKEN_ENC_KEY && env.CONNECT_KV);
-const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against the app's dashboard version
+export const ready = env => Boolean(env.META_APP_ID && env.META_APP_SECRET && env.TOKEN_ENC_KEY && env.CONNECT_KV);
+export const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against the app's dashboard version
 const cb = env => env.META_CALLBACK_URL || 'https://connect.itmamsa3.workers.dev/meta/callback';
 
 export async function handleMeta(request, env, url) {

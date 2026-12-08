@@ -3,6 +3,9 @@ main = "src/index.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+[triggers]
+crons = ["*/15 * * * *"]
+
 [vars]
 GOOGLE_CLIENT_ID = "1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com"
 PAGES_ORIGIN = "https://mohsenalariqy.github.io"

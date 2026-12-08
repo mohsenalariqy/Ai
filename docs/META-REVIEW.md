@@ -47,3 +47,11 @@ Order: (a) connect the app to a Business (Settings > Basic > Verification), (b) 
 - Rejection is common on the first try: missing captions, a flow the reviewer cannot reproduce, or a requested permission not shown in the video.
 - Changing app settings after submitting may trigger re-review.
 - Arabic UI needs captions; reviewers must be able to reach the app without a regional block.
+
+## Update 2026-12-08: publishing model (supersedes "nothing is posted automatically" above)
+
+- Trial week: every organic post requires explicit per-post approval by the merchant.
+- After the trial week, ONLY for merchants who gave a separate, unchecked-by-default consent (at signup or in the calendar), the agent publishes already-scheduled ORGANIC Facebook Page posts, max 3 per day, to the Page the merchant chose.
+- Safeguards: (a) one-time consent recorded with time; (b) one-click pause/revoke, which returns scheduled posts to draft; (c) every automatic post is logged (actor: agent) and badged in the calendar.
+- Paid or sponsored campaigns never auto-start; they always need explicit approval.
+- The review video for this mode must show: signup consent checkbox, trial mode panel, auto mode panel, pause button, the "published by agent" badge. Submission mode (manual-only first vs this) is pending the owner's decision.

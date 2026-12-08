@@ -25,8 +25,10 @@ async function encToken(plain, keyHex) {
 }
 
 import { handleAuth } from './auth.mjs';
+import { runAutopilot } from './autopilot.mjs';
 import { metaCallback, metaHooks } from './meta.mjs';
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(runAutopilot(env)); },
   async fetch(request, env) {
     const url = new URL(request.url);
 

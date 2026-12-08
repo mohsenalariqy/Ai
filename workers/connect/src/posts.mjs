@@ -12,11 +12,26 @@ export function applyAction(post, action) {
     submit: { draft: 'pending' },
     approve: { pending: 'approved' },
     reject: { pending: 'rejected' },
-    reopen: { rejected: 'draft', approved: 'draft', pending: 'draft' },
+    reopen: { rejected: 'draft', approved: 'draft', pending: 'draft', scheduled: 'draft' },
+    // schedule is only offered when the user's mode is 'auto' (checked by the caller with publishMode()).
+    schedule: { draft: 'scheduled', pending: 'scheduled', approved: 'scheduled' },
   };
   const to = allowed[action] && allowed[action][from];
   if (!to) return null;
   return { ...post, status: to };
+}
+// Publishing mode, computed on the server only. Organic posts only; paid/sponsored never auto-publish.
+// manual: every post needs the user's explicit approval. trial: first 7 days after signup (manual).
+// auto: only after the user's one-time consent, after the trial week, and while not paused.
+export const TRIAL_MS = 7 * 864e5;
+export function publishMode(u, now = Date.now()) {
+  if (!u || !u.autopilot_consent_at || u.autopilot_paused) return 'manual';
+  const start = Date.parse(u.created || '') || now;
+  return now < start + TRIAL_MS ? 'trial' : 'auto';
+}
+export const DAILY_AUTO_CAP = 3;
+export function canAutoPublish(post, now = Date.now()) {
+  return Boolean(post) && post.status === 'scheduled' && (post.kind || 'organic') === 'organic' && post.platform === 'facebook' && Boolean(post.text) && Number(post.when) > 0 && Number(post.when) <= now;
 }
 export function canPublish(post) { return Boolean(post) && post.status === 'approved' && post.platform === 'facebook' && Boolean(post.text); }
 export function applyEdit(post, patch) {
@@ -28,12 +43,12 @@ export function applyEdit(post, patch) {
   return next;
 }
 
-const EVENT = { submit: 'post_submitted', approve: 'post_approved', reject: 'post_rejected' };
+const EVENT = { submit: 'post_submitted', approve: 'post_approved', reject: 'post_rejected', schedule: 'post_scheduled_auto' };
 
-export async function logEvent(env, uh, type, detail) {
+export async function logEvent(env, uh, type, detail, actor = 'user', source = 'calendar') {
   const ts = Date.now();
   const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => b.toString(16).padStart(2, '0')).join('');
-  await env.CONNECT_KV.put('a:' + uh + ':' + String(ts).padStart(14, '0') + ':' + r, JSON.stringify({ ts, type, count: 1, actor: 'user', source: 'calendar', detail: String(detail || '').slice(0, 120) }));
+  await env.CONNECT_KV.put('a:' + uh + ':' + String(ts).padStart(14, '0') + ':' + r, JSON.stringify({ ts, type, count: 1, actor, source, detail: String(detail || '').slice(0, 120) }));
 }
 async function listPosts(env, uh) {
   const l = await env.CONNECT_KV.list({ prefix: 'p:' + uh + ':', limit: 1000 });
@@ -57,9 +72,10 @@ export async function handlePosts(request, env, url) {
     const text = String(b.text || '').trim().slice(0, 2000);
     if (!text) return J(env, request, { error: 'empty' }, 400);
     if (!PLATFORMS.includes(b.platform)) return J(env, request, { error: 'platform' }, 400);
+    if (b.kind !== undefined && b.kind !== 'organic') return J(env, request, { error: 'paid_not_supported' }, 400); // paid/sponsored posts are never created or published here
     if ((await listPosts(env, s.uh)).length >= MAX_POSTS) return J(env, request, { error: 'limit' }, 429);
     const id = Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(3))).map(x => x.toString(16).padStart(2, '0')).join('');
-    const post = { id, platform: b.platform, text, when: b.when ? Number(b.when) : null, status: 'draft', created: Date.now(), updated: Date.now() };
+    const post = { id, platform: b.platform, text, when: b.when ? Number(b.when) : null, kind: 'organic', status: 'draft', created: Date.now(), updated: Date.now() };
     await env.CONNECT_KV.put(key(id), JSON.stringify(post));
     await logEvent(env, s.uh, 'post_drafted', b.platform);
     return J(env, request, { post });
@@ -78,6 +94,11 @@ export async function handlePosts(request, env, url) {
   if (p === '/api/posts/action') {
     if (cur.status === 'published' && b.action !== 'delete') return J(env, request, { error: 'published' }, 409);
     if (b.action === 'delete') { await env.CONNECT_KV.delete(key(id)); return J(env, request, { ok: true }); }
+    if (b.action === 'schedule') {
+      if (publishMode(s.u) !== 'auto') return J(env, request, { error: 'autopilot_off', mode: publishMode(s.u) }, 409);
+      if (!(Number(cur.when) > Date.now())) return J(env, request, { error: 'need_future_time' }, 400);
+      if ((cur.kind || 'organic') !== 'organic') return J(env, request, { error: 'paid_needs_approval' }, 409);
+    }
     const next = applyAction(cur, b.action);
     if (!next) return J(env, request, { error: 'transition', from: cur.status }, 409);
     next.updated = Date.now();
