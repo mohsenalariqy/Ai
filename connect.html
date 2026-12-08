@@ -51,6 +51,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
 .pending{font-size:13px;color:#7fb0ff;font-weight:700;display:none}
 .empty{display:none;color:var(--muted);text-align:center;padding:20px}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}.msg{max-width:88%;border-radius:12px;padding:8px 10px;line-height:1.7;white-space:pre-wrap}.msg.bot{background:#101820;border:1px solid var(--line)}.msg.me{background:var(--blue);color:#fff;align-self:flex-start}.askrow{display:flex;gap:8px;margin-top:10px}.askrow input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{font-size:12px;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -61,6 +62,14 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 
 <div class="panel" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label></div>
 
+
+<div class="panel" id="assistant">
+<h2 style="margin:0 0 6px;font-size:18px">اسأل المساعد</h2>
+<p class="sub" style="margin-bottom:10px">اكتب سؤالك عن أي خطوة أو ميزة في المنصة. المساعد يشرح بالعربية، ولا ينشر ولا ينفق شيئًا قبل موافقتك.</p>
+<div class="chatlog" id="chatlog"><div class="msg bot">أهلًا بك. اسألني عن الربط، زر ابدأ، التحليل، أول منشور، الموافقة، أو أي ميزة في المنصة.</div></div>
+<div class="askrow"><input id="askq" placeholder="مثال: كيف يصلني أول منشور؟"><button id="asksend">اسأل</button></div>
+<div class="quick"><button class="ghost" data-q="كيف أربط فيسبوك أو إنستقرام؟">كيف أربط؟</button><button class="ghost" data-q="ماذا يحدث عندما أضغط ابدأ؟">ماذا يفعل ابدأ؟</button><button class="ghost" data-q="ما الميزات المتاحة الآن في المنصة؟">ما المتاح الآن؟</button><button class="ghost" data-q="كيف أعتمد المنشور قبل النشر؟">كيف أعتمد؟</button></div>
+</div>
 <div class="tools">
 <input type="search" id="q" placeholder="ابحث عن قناة…">
 <div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button><button class="cat" data-c="prod">الإنتاجية</button><button class="cat" data-c="pay">المدفوعات</button><button class="cat" data-c="dev">التطوير</button></div>
@@ -406,6 +415,26 @@ layout();
       try{ const r=await fetch(API+'/api/meta/instagram/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':'تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } location.href='onboard.html'; return; }catch(e){ st.textContent='تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } }
     status(); })();
 })();
+
+/* مساعد داخلي يشرح خطوات وميزات المنصة */
+(function(){
+  const CONNECT_API='https://connect.itmamsa3.workers.dev'; const log=$('chatlog'), q=$('askq'), send=$('asksend'); if(!log||!q||!send)return;
+  const hist=[];
+  function add(cls,txt){const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;log.append(d);log.scrollTop=log.scrollHeight;return d;}
+  async function ask(txt){
+    txt=String(txt||'').trim(); if(!txt)return;
+    q.value=''; send.disabled=true; add('me',txt); const wait=add('bot','…');
+    try{
+      const r=await fetch(CONNECT_API+'/api/brain/chat',{method:'POST',headers:{Authorization:'Bearer '+(localStorage.getItem('mt_session')||sessionStorage.getItem('mt_session')||''),'Content-Type':'application/json'},body:JSON.stringify({message:txt,history:hist})});
+      const j=await r.json().catch(()=>({})); const ans=j.reply||(r.status===401?'سجّل الدخول أولًا ثم اسألني هنا.':'تعذر الرد الآن، حاول بعد قليل.');
+      wait.textContent=ans; hist.push({role:'user',text:txt},{role:'assistant',text:ans});
+    }catch(e){ wait.textContent='تعذر الرد الآن، حاول بعد قليل.'; }
+    send.disabled=false; q.focus();
+  }
+  send.onclick=()=>ask(q.value); q.addEventListener('keydown',e=>{if(e.key==='Enter')ask(q.value)});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+})();
+
 </script>
 </body>
 </html>
