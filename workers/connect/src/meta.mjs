@@ -149,7 +149,7 @@ export async function handleMeta(request, env, url) {
     if (!rec) return J(env, request, { error: 'not_linked' }, 409);
     let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
     const g = 'https://graph.facebook.com/' + ver(env);
-    const pages = await listPages(env, user, s.uh);
+    let pages; try { pages = await listPages(env, user, s.uh); } catch (e) { if (e.meta && e.meta.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
     const accounts = [];
     for (const page of pages) {
       try {
