@@ -75,13 +75,14 @@ export async function runAutopilot(env, now = Date.now()) {
       const u = await env.CONNECT_KV.get(k.name, 'json');
       if (!u || publishMode(u, now) !== 'auto') continue;
       users++;
+      { const lk = 'lk:' + uh, tk = crypto.randomUUID(); if (await env.CONNECT_KV.get(lk)) continue; await env.CONNECT_KV.put(lk, tk, { expirationTtl: 60 }); if ((await env.CONNECT_KV.get(lk)) !== tk) continue; }
       const pl = await env.CONNECT_KV.list({ prefix: 'p:' + uh + ':', limit: 1000 });
       const due = [];
       for (const pk of pl.keys) { const post = await env.CONNECT_KV.get(pk.name, 'json'); if (canAutoPublish(post, now)) due.push([pk.name, post]); }
       if (!due.length) continue;
       due.sort((a, b) => a[1].when - b[1].when);
       let used = await usedToday(env, uh, now);
-      const fail = async (key, post, why) => { failed++; await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'draft', auto_note: why, updated: Date.now() })); await logEvent(env, uh, 'post_auto_failed', why, 'agent', 'autopilot'); };
+      const fail = async (key, post, why) => { failed++; await env.CONNECT_KV.put(key, JSON.stringify({ ...post, claim: undefined, status: 'draft', auto_note: why, updated: Date.now() })); await logEvent(env, uh, 'post_auto_failed', why, 'agent', 'autopilot'); };
       const rec = await env.CONNECT_KV.get('meta:' + uh, 'json');
       let userTok = null;
       if (rec) { try { userTok = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) {} }
@@ -91,6 +92,11 @@ export async function runAutopilot(env, now = Date.now()) {
         if (!userTok) { await fail(key, post, 'not_linked'); continue; }
         let pageId = u.autopilot_page_id;
         if (!pageId) { await fail(key, post, 'choose_page'); continue; }
+        // Claim before publishing so an overlapping run skips this post (read-after-write check).
+        const claim = crypto.randomUUID();
+        await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'publishing', claim, claim_at: Date.now(), updated: Date.now() }));
+        const mine = await env.CONNECT_KV.get(key, 'json');
+        if (!mine || mine.claim !== claim) continue;
         const pt = await fetch(g + '/' + pageId + '?fields=access_token', { headers: { Authorization: 'Bearer ' + userTok } });
         const ptok = pt.ok ? (await pt.json().catch(() => ({}))).access_token : null;
         if (!ptok) { await fail(key, post, 'page_token'); continue; }
@@ -99,7 +105,7 @@ export async function runAutopilot(env, now = Date.now()) {
         if (!pub.ok || !out.id) { await fail(key, post, 'publish_failed_' + ((out.error && out.error.code) || pub.status)); continue; }
         used++; published++;
         await env.CONNECT_KV.put('ac:' + uh + ':' + dayKey(now), String(used), { expirationTtl: 172800 });
-        await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'published', remote_id: out.id, auto: true, published_at: Date.now(), updated: Date.now() }));
+        await env.CONNECT_KV.put(key, JSON.stringify({ ...post, claim: undefined, status: 'published', remote_id: out.id, auto: true, published_at: Date.now(), updated: Date.now() }));
         await logEvent(env, uh, 'post_published_auto', 'facebook', 'agent', 'autopilot');
       }
     }

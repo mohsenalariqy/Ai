@@ -109,9 +109,10 @@ export async function handleMeta(request, env, url) {
     const ptok = pt.ok ? (await pt.json()).access_token : null;
     if (!ptok) return J(env, request, { error: 'page_token' }, 403);
     if (b.dry_run) return J(env, request, { ok: true, dry_run: true, page: page.name });
+    { const claim = crypto.randomUUID(); await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'publishing', claim, claim_at: Date.now() })); const mine = await env.CONNECT_KV.get(key, 'json'); if (!mine || mine.claim !== claim) return J(env, request, { error: 'in_progress' }, 409); }
     const pub = await fetch(g + '/' + page.id + '/feed', { method: 'POST', headers: { Authorization: 'Bearer ' + ptok, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ message: post.text }) });
     const out = await pub.json().catch(() => ({}));
-    if (!pub.ok || !out.id) return J(env, request, { error: 'publish_failed', code: out.error && out.error.code }, 502);
+    if (!pub.ok || !out.id) { await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'approved' })); return J(env, request, { error: 'publish_failed', code: out.error && out.error.code }, 502); }
     const done = { ...post, status: 'published', remote_id: out.id, page: page.name, published_at: Date.now(), updated: Date.now() };
     await env.CONNECT_KV.put(key, JSON.stringify(done));
     await logEvent(env, s.uh, 'post_published', 'facebook');

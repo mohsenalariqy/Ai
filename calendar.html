@@ -37,6 +37,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 .st.approved{background:#0f2a1c;color:var(--ok)}
 .st.rejected{background:#2e1517;color:var(--bad)}
 .st.published{background:#0d2238;color:var(--blue)}
+.st.publishing{background:#2a2a12;color:#e6d36f}
 .st.scheduled{background:#12233a;color:#7fb0ff}
 .ap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.9}
 .ap b{color:var(--ink)}.ap .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ap .m2{color:var(--muted)}
@@ -58,6 +59,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 <div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div id="msg"></div></div>
 
 <div class="ap" id="ap">جارٍ تحميل إعداد النشر…</div>
+<div class="ap" id="br">جارٍ تحميل النتائج…</div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
 </main>
@@ -66,9 +68,9 @@ const API='https://connect.itmamsa3.workers.dev';
 const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem('mt_session')||'';
 const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
-const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',scheduled:'مجدول للنشر التلقائي',rejected:'مرفوض',published:'منشور'};
+const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',scheduled:'مجدول للنشر التلقائي',publishing:'قيد النشر',rejected:'مرفوض',published:'منشور'};
 let posts=[],tab='all',AP=null;
-const AN={paused_by_user:'أوقفت النشر التلقائي',consent_revoked:'ألغيت الموافقة',not_linked:'فيسبوك غير مربوط',choose_page:'لم تختر صفحة للنشر التلقائي',page_token:'تعذر الوصول للصفحة',publish_failed_190:'انتهت صلاحية الربط'};
+const AN={paused_by_user:'أوقفت النشر التلقائي',consent_revoked:'ألغيت الموافقة',not_linked:'فيسبوك غير مربوط',choose_page:'لم تختر صفحة للنشر التلقائي',page_token:'تعذر الوصول للصفحة',publish_failed_190:'انتهت صلاحية الربط',uncertain_check_page:'تعذر التأكد هل نُشر، افحص الصفحة قبل إعادة المحاولة'};
 async function call(path,body){
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(r.status===401){location.href='signup.html';throw new Error('auth');}
@@ -99,12 +101,14 @@ function render(){
     const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post)upsert(r.post);else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
     if(p.status==='draft'){B('عدّل','g',()=>edit(p));B('قدّم للموافقة','',act('submit'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     if(AP&&AP.mode==='auto'&&['draft','pending','approved'].includes(p.status)&&p.platform==='facebook'&&p.when>Date.now())B('جدولة للنشر التلقائي','',act('schedule'));
+    if(p.status==='draft'||p.status==='approved'){B('رابط واتساب متتبّع','g',async()=>{const n=prompt('رقم واتساب بالصيغة الدولية بدون + (مثال 966500000000):');if(!n||!/^[0-9]{8,15}$/.test(n.trim())){if(n)say('رقم غير صالح',1);return;}try{const l=await call('/api/brain/link',{url:'https://wa.me/'+n.trim(),post_id:p.id});const r=await call('/api/posts/update',{id:p.id,text:p.text+'\n'+l.url});upsert(r.post);say('أُضيف رابط متتبّع للمنشور');}catch(x){say('تعذر: '+x.message,1);}});}
     if(p.status==='scheduled'){B('ألغِ الجدولة','g',act('reopen'));}
     if(p.status==='pending'){B('اعتمد','ok',act('approve'));B('ارفض','bad',act('reject'));B('أعده مسودة','g',act('reopen'));}
     if(p.status==='approved'){
       if(p.platform==='facebook')B('انشر الآن على فيسبوك','ok',()=>publish(p));
       B('أعده مسودة للتعديل','g',act('reopen'));}
     if(p.status==='published'){const n=document.createElement('span');n.textContent=p.auto?'نشره الوكيل تلقائيًا':'نُشر على صفحة: '+(p.page||'');a.append(n);}
+    if(p.decided_by==='agent'){const n=document.createElement('span');n.textContent='قرار الوكيل: '+(p.decision_reason||'');a.append(n);}
     if(p.auto_note){const n=document.createElement('span');n.style.color='var(--warn)';n.textContent='أُعيد مسودة: '+(AN[p.auto_note]||p.auto_note);a.append(n);}
     if(p.status==='rejected'){B('أعده مسودة','g',act('reopen'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     c.append(m,tx,a);L.append(c);
@@ -161,7 +165,22 @@ function renderAP(){
   }
   e.append(R);
 }
-load(); loadAP();
+async function loadBR(){
+  const e=$('br'); e.replaceChildren();
+  try{
+    const [r,v]=await Promise.all([call('/api/brain/results'),call('/api/brain/review')]);
+    const T=(t,b)=>{const d=document.createElement(b?'b':'span');d.textContent=t;return d;};
+    const nl=()=>e.append(document.createElement('br'));
+    e.append(T('النتائج (أرقام حقيقية، صفر قبل الربط): ',1),T('منشور '+r.published+' (منها '+r.by_agent+' نشرها الوكيل) · قيس '+r.measured+' · إعجابات '+r.likes+' · تعليقات '+r.comments+' · مشاركات '+r.shares+' · مشاهدات '+(r.views==null?'غير متاحة':r.views)+' · نقرات واتساب (7 أيام) '+r.whatsapp_clicks_7d+' (الإجمالي '+r.whatsapp_clicks_total+')'));nl();
+    if(!v.ts){e.append(T('المراجعة اليومية: لم تعمل بعد (تعمل مرة يوميًا بعد السادسة صباحًا بتوقيت عدن).'));return;}
+    e.append(T('آخر مراجعة يومية ('+v.day+'): ',1));
+    e.append(T(v.problems.length?v.problems.map(x=>x.text).join(' | '):'لا مشاكل مكتشفة.'));nl();
+    if(v.opportunities.length){e.append(T('فرص: ',1),T(v.opportunities.map(x=>x.text).join(' | ')));nl();}
+    e.append(T('التعلم: ',1),T(v.learned.enough?('أفضل ساعات النشر من بياناتك: '+v.learned.best_hours.join('، ')+' (من '+v.learned.n+' منشورات)'):('بيانات غير كافية بعد ('+v.learned.n+' من '+v.learned.need+' منشورات مقيسة)، تُستخدم ساعة افتراضية.')));
+    if(v.decisions.length){nl();e.append(T('قرارات الوكيل: ',1),T(v.decisions.length+' منشور جُدول تلقائيًا، وسببه ظاهر على كل منشور.'));}
+  }catch(x){e.textContent='تعذر تحميل النتائج.';}
+}
+load(); loadAP(); loadBR();
 </script>
 </body>
 </html>

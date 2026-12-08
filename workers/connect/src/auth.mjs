@@ -3,6 +3,7 @@ import { handleMeta, wipeMeta } from './meta.mjs';
 import { handleSecrets } from './secrets.mjs';
 import { handleIdentity } from './identity.mjs';
 import { handleAutopilot } from './autopilot.mjs';
+import { handleBrain } from './brain.mjs';
 // Email signup/login. Passwords: PBKDF2-SHA256 + per-user salt. Sessions: random bearer tokens, stored hashed.
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -50,6 +51,7 @@ export async function handleAuth(request, env, url) {
   if (p.startsWith('/api/posts')) return handlePosts(request, env, url);
   if (p.startsWith('/api/meta')) return handleMeta(request, env, url);
   if (p.startsWith('/api/secrets')) return handleSecrets(request, env, url);
+  if (p.startsWith('/api/brain')) return handleBrain(request, env, url);
   if (p.startsWith('/api/autopilot')) return handleAutopilot(request, env, url);
   if (p.startsWith('/api/identity')) return handleIdentity(request, env, url);
   if (p === '/api/event' && request.method === 'POST') {
@@ -143,9 +145,10 @@ export async function handleAuth(request, env, url) {
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
     await wipeMeta(env, s.uh);
+    { let c; do { const l = await env.CONNECT_KV.list({ prefix: 'l:', cursor: c }); for (const k of l.keys) { const v = await env.CONNECT_KV.get(k.name, 'json'); if (v && v.uh === s.uh) await env.CONNECT_KV.delete(k.name); } c = l.list_complete ? null : l.cursor; } while (c); }
     await env.CONNECT_KV.delete('i:' + s.uh);
     await env.CONNECT_KV.delete('ac:' + s.uh + ':' + new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10));
-    for (const pre of ['p:', 'a:', 'k:', 'ac:']) { let cur; do { const l = await env.CONNECT_KV.list({ prefix: pre + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur); }
+    for (const pre of ['p:', 'a:', 'k:', 'ac:', 'm:', 'ck:', 'rv:']) { let cur; do { const l = await env.CONNECT_KV.list({ prefix: pre + s.uh + ':', cursor: cur }); await Promise.all(l.keys.map(k => env.CONNECT_KV.delete(k.name))); cur = l.list_complete ? null : l.cursor; } while (cur); }
     return J(env, request, { ok: true });
   }
   return J(env, request, { error: 'not_found' }, 404);
