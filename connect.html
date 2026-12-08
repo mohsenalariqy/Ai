@@ -54,7 +54,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 
 .acct{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
 .acct b{font-size:14px}.acct span{display:block;color:var(--muted);font-size:12px}.flowsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.flowsteps div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:12px;color:var(--muted)}.flowsteps b{display:block;color:var(--ink);font-size:13px}.resume{border-color:rgba(47,210,122,.55);box-shadow:0 0 0 2px rgba(47,210,122,.12)}
-@media(max-width:640px){.flowsteps{grid-template-columns:1fr}.acct{align-items:flex-start}}
+@media(max-width:640px){.flowsteps div{padding:7px;font-size:11px}.flowsteps b{font-size:12px}.acct{align-items:flex-start}.panel#consent{padding:10px}.panel#consent label{font-size:13px!important}}
 .chatlog{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}.msg{max-width:88%;border-radius:12px;padding:8px 10px;line-height:1.7;white-space:pre-wrap}.msg.bot{background:#101820;border:1px solid var(--line)}.msg.me{background:var(--blue);color:#fff;align-self:flex-start}.askrow{display:flex;gap:8px;margin-top:10px}.askrow input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{font-size:12px;padding:5px 10px}
 </style>
 </head>
@@ -67,11 +67,6 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="panel" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label><div class="acct" id="acct"><div><b>حالة حسابك</b><span id="acctStatus">جارٍ فحص الحساب…</span></div><a href="signup.html?next=connect.html" id="acctBtn">أنشئ حسابك أو ادخل</a></div></div>
 <div class="flowsteps"><div><b>١. اربط</b>قناة واحدة تكفي للبدء.</div><div><b>٢. راجع</b>النص والصورة والموعد.</div><div><b>٣. وافق</b>لا نشر ولا إنفاق قبل موافقتك.</div></div>
 
-
-<div class="tools">
-<input type="search" id="q" placeholder="ابحث عن قناة…">
-<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button><button class="cat" data-c="prod">الإنتاجية</button><button class="cat" data-c="pay">المدفوعات</button><button class="cat" data-c="dev">التطوير</button></div>
-</div>
 
 <p class="sub" style="margin-bottom:12px">كيف يعمل؟ اربط حسابك، ثم اضغط <b>ابدأ</b>: يحلل الحساب في الخلفية ويأخذك مباشرة إلى أول منشور بصورة للموافقة. لا نشر قبل موافقتك.</p>
 <div class="grid" id="grid">
@@ -248,6 +243,12 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <p class="desc">نشر في قناتك بعد موافقتك وقراءة أرقامها.</p>
 <div class="btns"><button disabled>قريبًا</button></div></div>
 </div>
+<div class="tools">
+<input type="search" id="q" placeholder="ابحث عن قناة…">
+<div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button><button class="cat" data-c="prod">الإنتاجية</button><button class="cat" data-c="pay">المدفوعات</button><button class="cat" data-c="dev">التطوير</button></div>
+</div>
+
+
 <div class="panel" id="assistant">
 <h2 style="margin:0 0 6px;font-size:18px">اسأل المساعد</h2>
 <p class="sub" style="margin-bottom:10px">اكتب سؤالك عن أي خطوة أو ميزة في المنصة. المساعد يشرح بالعربية، ولا ينشر ولا ينفق شيئًا قبل موافقتك.</p>
