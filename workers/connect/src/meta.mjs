@@ -68,7 +68,9 @@ export async function handleMeta(request, env, url) {
     if (await limited(env, request, 'ms', 20)) return J(env, request, { error: 'rate' }, 429);
     const state = crypto.randomUUID();
     await env.CONNECT_KV.put('mstate:' + state, s.uh, { expirationTtl: 600 });
-    const q = new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: cb(env), state, response_type: 'code', scope: env.META_SCOPES || 'public_profile' });
+    const q = new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: cb(env), state, response_type: 'code' });
+    // Facebook Login for Business uses a configuration ID instead of scopes (set META_CONFIG_ID in wrangler.toml once created).
+    if (env.META_CONFIG_ID) q.set('config_id', env.META_CONFIG_ID); else q.set('scope', env.META_SCOPES || 'public_profile');
     return J(env, request, { url: 'https://www.facebook.com/' + ver(env) + '/dialog/oauth?' + q });
   }
   if (p === '/api/meta/finish') {

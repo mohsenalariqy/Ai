@@ -17,7 +17,7 @@ CALLBACK_URL = "https://connect.itmamsa3.workers.dev/salla/callback"
 SALLA_SCOPES = "offline_access settings.read products.read orders.read"
 META_APP_ID = "1509781174345472"
 META_CALLBACK_URL = "https://connect.itmamsa3.workers.dev/meta/callback"
-META_SCOPES = "public_profile,pages_show_list,pages_manage_posts"
+META_SCOPES = "public_profile"
 SALLA_APP_ID = "1722318964"
 SALLA_INSTALL_URL = "https://s.salla.sa/apps/install/1722318964"
 
