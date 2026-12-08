@@ -207,6 +207,7 @@ export async function handleMeta(request, env, url) {
     const rec = await env.CONNECT_KV.get('meta:' + s.uh, 'json');
     if (!rec) return J(env, request, { error: 'not_linked' }, 409);
     let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
+    const g = 'https://graph.facebook.com/' + ver(env);
     let pages; try { pages = await listPages(env, user, s.uh); } catch (e) { if (e.meta && e.meta.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
     if (p === '/api/meta/pages') { await logEvent(env, s.uh, 'meta_pages_listed', pages.map(x => x.name).join(' | '), 'user', 'meta'); return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) }); }
     // Publish ONE already-approved post. Never publishes anything else.
