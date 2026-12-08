@@ -1,226 +1,80 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحتي | المسوق الذكي</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
-.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
-.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:17px;margin:0}
-.topbar .brand{color:var(--blue);font-weight:800}
-.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
-.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
-.chip.on{border-color:var(--green);color:var(--green)}
-.chip.soon{opacity:.6}
-main{max-width:960px;margin:0 auto;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
-.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
-.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
-.stat b{display:block;font-size:26px;color:var(--blue)}
-.stat span{font-size:12.5px;color:var(--muted)}
-.stat.hot b{color:var(--green)}
-.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
-.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
-.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
-.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
-.day .meta{padding:8px 10px}
-.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
-.day .meta span{font-size:11.5px;color:var(--muted)}
-.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
-button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
-button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
-button.okd{background:var(--green);color:#04140a}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
-th{color:var(--muted);font-size:12px}
-.reco{display:flex;gap:12px;align-items:flex-start}
-.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
-.reco p{margin:0;font-size:14px}
-.note{font-size:12px;color:var(--muted)}
-.demo{position:sticky;bottom:10px;text-align:center}
-.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
-
-.mb{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;margin-inline-end:4px;line-height:0;cursor:pointer}
-.mb svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
-#menu{display:none;position:fixed;top:56px;inset-inline:0;margin:0 auto;max-width:560px;max-height:calc(100vh - 70px);overflow:auto;background:var(--panel);border:1px solid var(--blue);border-radius:16px;padding:12px;z-index:50;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-#menu.open{display:block}
-#menu details{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;overflow:hidden}
-#menu summary{cursor:pointer;padding:12px 14px;font-weight:800;display:flex;align-items:center;gap:10px;list-style:none}
-#menu summary::-webkit-details-marker{display:none}
-#menu summary:after{content:"▾";margin-inline-start:auto;color:var(--muted)}
-#menu details[open] summary:after{content:"▴"}
-.sv{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--border);font-size:13.5px}
-.sv .n{flex:1}.sv .n small{display:block;color:var(--muted);font-size:11.5px}
-.tg{font-size:11.5px;border-radius:999px;padding:1px 10px;white-space:nowrap}
-.tg.f{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
-.tg.s{background:rgba(46,124,246,.12);color:var(--blue);border:1px solid rgba(46,124,246,.45)}
-.pr{font-size:12px;color:var(--ink);white-space:nowrap}
-.lk{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:rgba(46,124,246,.07);font-size:13px}
-.lk a{margin-inline-start:auto}.lk button{padding:4px 14px;font-size:12px}
-#menu .pn{font-size:12px;color:var(--muted);padding:4px 6px 10px}
-.st{font-size:11px;color:var(--muted)}
+:root{--bg:#070b12;--panel:#0e1521;--panel2:#131d2e;--panel3:#18243a;--line:#223252;--ink:#eef4ff;--muted:#91a1ba;--blue:#2f7bff;--blue2:#7fb0ff;--green:#2fd27a;--gold:#d4af37;--warn:#f0b429;--bad:#ff7b7b;--r:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,rgba(47,123,255,.16),transparent 34%),var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}a{color:var(--blue2);text-decoration:none}button{font:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(7,11,18,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.toprow{max-width:1180px;margin:auto;padding:13px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--gold),#a98222);display:flex;align-items:center;justify-content:center;color:#081120;font-size:22px;font-weight:900}h1{font-size:18px;margin:0}.sub{font-size:12px;color:var(--muted)}.vision{font-size:11px;color:var(--green);border:1px solid rgba(47,210,122,.5);border-radius:999px;padding:2px 10px;background:rgba(47,210,122,.08)}.toplinks{display:flex;gap:8px;align-items:center;margin-inline-start:auto;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:9px 14px;background:linear-gradient(135deg,var(--blue),#1d5fd0);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:6px}.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}.btn.gold{background:linear-gradient(135deg,var(--gold),#b9952e);color:#081120}.btn.danger{background:transparent;border:1px solid rgba(255,123,123,.45);color:var(--bad)}.btn.small{padding:6px 11px;font-size:12.5px}.btn[disabled]{opacity:.55;cursor:not-allowed}
+main{max-width:1180px;margin:auto;padding:18px 16px 44px}.grid2{display:grid;grid-template-columns:1.35fr .8fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.18)}.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.card h2 small{font-size:12px;color:var(--muted);font-weight:500}.muted{color:var(--muted)}.note{font-size:12.5px;color:var(--muted);line-height:1.8}.hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-color:rgba(47,123,255,.45);background:linear-gradient(135deg,rgba(47,123,255,.14),rgba(212,175,55,.06)),var(--panel)}.hero h2{font-size:23px;margin:0 0 6px}.hero p{margin:0;color:var(--muted);max-width:680px}.account{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);white-space:nowrap}.pill.ok{color:var(--green);border-color:rgba(47,210,122,.4);background:rgba(47,210,122,.08)}.pill.blue{color:var(--blue2);border-color:rgba(47,123,255,.4);background:rgba(47,123,255,.08)}.pill.warn{color:var(--warn);border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.08)}.pill.bad{color:var(--bad);border-color:rgba(255,123,123,.4);background:rgba(255,123,123,.08)}
+.progress{height:10px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:inherit;transition:width .4s}.steps{display:grid;gap:9px;margin-top:14px}.step{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.step .num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel3);color:var(--muted);font-weight:800}.step.done{border-color:rgba(47,210,122,.35)}.step.done .num{background:rgba(47,210,122,.15);color:var(--green)}.step b{display:block;font-size:13.5px}.step span{font-size:12px;color:var(--muted)}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),transparent)}.stat b{font-size:29px;display:block;color:#fff}.stat span{font-size:12.5px;color:var(--muted)}.bar{height:5px;background:#0b111d;border-radius:99px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);width:0}.stat.hot:after{background:linear-gradient(90deg,var(--green),transparent)}.stat.hot .bar i{background:var(--green)}
+.channel{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.channel:last-child{border-bottom:0}.icon{width:42px;height:42px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--blue2)}.channel b{display:block}.channel small{display:block;color:var(--muted);font-size:12px}
+.service{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.service .ic{font-size:22px}.service b{font-size:14px}.service span{font-size:12px;color:var(--muted);min-height:38px}.post{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:12px;margin-bottom:10px}.posthead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.txt{white-space:pre-wrap;font-size:13.5px;line-height:1.8}.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:13px;border:1px solid var(--line);margin-top:8px}.empty{text-align:center;color:var(--muted);padding:24px 12px;border:1px dashed var(--line);border-radius:16px;background:rgba(255,255,255,.015)}.empty b{display:block;color:var(--ink);margin-bottom:4px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.day{min-height:112px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:6px}.day b{font-size:12px}.day .slot{flex:1;border-radius:10px;background:#0b111d;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:6px}.day .slot.full{color:var(--ink);border:1px solid rgba(47,123,255,.35);background:rgba(47,123,255,.08)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.menu{display:none;position:fixed;top:66px;inset-inline:16px;z-index:40;max-width:760px;margin:auto;background:var(--panel);border:1px solid var(--blue);border-radius:20px;padding:14px;box-shadow:0 25px 80px rgba(0,0,0,.55)}.menu.open{display:block}.menu .grid3{margin-top:10px}.demo{border-color:rgba(212,175,55,.45);background:linear-gradient(135deg,rgba(212,175,55,.1),rgba(47,123,255,.05)),var(--panel)}.demotag{color:var(--gold);border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.08)}.footer{text-align:center;margin:22px 0}.toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--ink);text-align:center;z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+@media(max-width:920px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.hero{flex-direction:column}.account{justify-content:flex-start}.days{grid-template-columns:repeat(2,1fr)}.toplinks{margin-inline-start:0}}@media(max-width:520px){.grid4{grid-template-columns:1fr 1fr}.stat b{font-size:24px}.toprow{padding:12px}.card{padding:14px}}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="row">
-  <button class="mb" id="mb" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10.7h16M4 15.3h16M4 20h16"/></svg></button>
-  <h1>المسوق الذكي — <span class="brand" id="who">لوحتي</span></h1>
-  <span class="vision">رؤية 2030</span>
-  <div class="chips"><a class="chip soon" href="connect.html" style="color:inherit;text-decoration:none">لا توجد حسابات مربوطة — اربط من هنا</a></div>
-</div></div>
+<header class="topbar"><div class="toprow"><button class="btn ghost small" id="mb">☰ الخدمات</button><div class="logo">✦</div><div><h1>المسوق الذكي</h1><div class="sub">لوحة العميل</div></div><span class="vision">رؤية 2030</span><nav class="toplinks"><a class="btn ghost small" href="./">المساعد</a><a class="btn gold small" href="connect.html">اربط قناة</a></nav></div></header>
 <main>
-<div id="menu" role="menu"><div class="pn">كل الخدمات من الأصغر إلى الأكبر. الأسعار وحدود المجاني <b>مقترحة وغير نهائية</b> وتعتمد قرار صاحب المنصة. «قريبًا» يعني غير متاح بعد.</div><details><summary><span>G</span> جوجل</summary><div class="sv"><span class="n">تقرير Search Console وكلمات البحث<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تحليلات Analytics<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">مولّد صفحات الهبوط<small>مجاني حتى صفحتين شهريًا</small><small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">توصيات SEO لمتجرك<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">إدارة Merchant Center<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">حملات Google Ads (بموافقتك قبل أي إنفاق)<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات جوجل</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>f</span> ميتا (إنستقرام وفيسبوك)</summary><div class="sv"><span class="n">أفكار ومنشورات جاهزة<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تصاميم المنشورات 1080×1080<small>مجاني حتى 3 تصاميم أسبوعيًا</small><small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">نشر يومي بعد موافقتك<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">تقرير أسبوعي بالأرقام<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">رصد المنافسين<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">حملات ميتا (بموافقتك قبل أي إنفاق)<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات ميتا</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>♪</span> تيكتوك</summary><div class="sv"><span class="n">أفكار وسيناريوهات فيديو<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">تحليل الحساب<small>قريبًا</small></span><span class="tg s">اشتراك</span><span class="pr">99 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="sv"><span class="n">النشر عبر التطبيق<small>يحتاج اعتماد تيكتوك</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات تيكتوك</span><a href="connect.html"><button>اربط</button></a></div></details><details><summary><span>👻</span> سناب شات</summary><div class="sv"><span class="n">تجهيز المحتوى مع إرشاد النشر اليدوي<small>متاح الآن</small></span><span class="tg f">مجاني</span></div><div class="sv"><span class="n">حملات سناب<small>لاحقًا</small></span><span class="tg s">اشتراك</span><span class="pr">199 ر.س/شهر <span class="st">(مقترح)</span></span></div><div class="lk"><span>ربط حسابات سناب</span><a href="connect.html"><button>اربط</button></a></div></details></div>
-<div class="card" style="border-color:var(--blue)"><b>أهلًا بك 👋</b> <span id="em"></span> <button class="ghost" id="lo" style="padding:3px 12px;font-size:12px">خروج</button> <button class="ghost" id="del" style="padding:3px 12px;font-size:12px;border-color:#ff7b7b;color:#ff7b7b">حذف حسابي</button></div>
-<div id="real">
-<div class="card"><h2>نشاط وكيلك اليوم <span class="note" id="asrc">جارٍ التحميل…</span></h2><div class="grid">
-<div class="card stat hot"><b id="k_pub">0</b><span>منشورات تم نشرها</span></div>
-<div class="card stat"><b id="k_des">0</b><span>تصاميم صُمِّمت</span></div>
-<div class="card stat"><b id="k_con">0</b><span>تشغيلات المحتوى</span></div>
-<div class="card stat"><b id="k_lp">0</b><span>صفحات هبوط</span></div></div>
-<p class="note">أرقام حقيقية مسجّلة من أدواتك داخل المنصة. «تم نشرها» صفر إلى أن تربط حساباتك وتوافق على النشر. الأرقام تتحدث خلال ثوانٍ.</p>
-<h2 style="margin-top:14px">سجل النشاط</h2><div id="alog"><p class="note" style="margin:0">لا يوجد نشاط بعد.</p></div></div>
-<div class="card"><h2>أرقامك</h2><div class="grid">
-<div class="card stat"><b>0</b><span>وصول</span></div><div class="card stat"><b>0</b><span>تفاعل</span></div><div class="card stat"><b>0</b><span>رسائل واتساب</span></div><div class="card stat"><b>0</b><span>عملاء محتملون</span></div></div>
-<p class="note" style="margin-bottom:0">اربط حساباتك لتظهر أرقامك الحقيقية هنا. لا نعرض لك أي رقم قبل الربط.</p></div>
-<div class="card"><h2>ابدأ من هنا</h2><p class="note" style="margin-top:0">اربط، اضغط ابدأ، راجع أول منشور بصورة، ثم وافق. التحليل يعمل في الخلفية ولا يوجد نشر قبل موافقتك.</p>
-<table><tr><td>١. اربط متجرك أو حساباتك (سلة، Google، إنستقرام…)</td><td><a href="connect.html"><button style="padding:6px 16px">اربط</button></a></td></tr>
-<tr><td>٢. بعد ربط فيسبوك أو إنستقرام: حلّل الحساب وجهّز أول منشور بصورة للموافقة</td><td><a href="store-agent.html"><button style="padding:6px 16px">ابدأ</button></a></td></tr>
-<tr><td>اسأل المساعد عن أي خطوة أو ميزة في المنصة</td><td><a href="connect.html#assistant"><button class="ghost" style="padding:6px 16px">اسأل</button></a></td></tr>
-<tr><td>أو قل للوكيل جملة عن مشروعك: يصمم الهوية والشعار والصفحة والمنشورات</td><td><a href="agent.html"><button class="ghost" style="padding:6px 16px">الوكيل</button></a></td></tr>
-<tr><td>٢. افحص ظهور متجرك في مساعدات الذكاء (ChatGPT وغيره)</td><td><a href="ai-check.html"><button style="padding:6px 16px">افحص</button></a></td></tr>
-<tr><td>٣. أنشئ صفحة هبوط لنشاطك</td><td><a href="landing.html"><button class="ghost" style="padding:6px 16px">مولّد الصفحات</button></a></td></tr></table>
-<p class="note" style="margin-bottom:0">لا ينشر المسوق ولا ينفق شيئًا إلا بموافقتك الصريحة.</p></div>
-<div class="card"><h2>محتوى الأسبوع</h2><p class="note" style="margin:0">لا يوجد محتوى بعد. ابدأ بوكيل المحتوى لتظهر هنا منشوراتك الجاهزة.</p></div>
-<div class="card"><h2>الحملات والمنافسون والتقرير الأسبوعي</h2><p class="note" style="margin:0">تظهر بعد ربط حساباتك وبدء النشر. لا حملات ولا إنفاق دون موافقتك.</p></div>
-<p style="text-align:center"><button class="ghost" id="dt" style="padding:6px 16px;font-size:12.5px">عرض تجريبي (بيانات وهمية)</button></p>
-</div>
-<div id="demo" style="display:none"><div class="card" style="border-color:var(--blue)"><b>عرض تجريبي:</b> كل الأرقام والحسابات هنا وهمية لتوضيح الشكل. <button class="ghost" id="dx" style="padding:3px 12px;font-size:12px">إخفاء التجريبي</button></div>
+<div class="menu" id="menu"><b>الخدمات المتاحة الآن</b><div class="grid3"><a class="service" href="store-agent.html"><span class="ic">🤖</span><b>وكيل التسويق</b><span>تحليل الحساب وتجهيز أول منشور بصورة.</span></a><a class="service" href="calendar.html"><span class="ic">🗓</span><b>تقويم الموافقات</b><span>مسودات، اعتماد، وجدولة قبل النشر.</span></a><a class="service" href="ai-check.html"><span class="ic">🔎</span><b>فحص الظهور</b><span>ظهور نشاطك في مساعدات الذكاء.</span></a><a class="service" href="landing.html"><span class="ic">🚀</span><b>مولد صفحات الهبوط</b><span>صفحة عربية بزر واتساب.</span></a><a class="service" href="./"><span class="ic">✍️</span><b>مساعد المحتوى</b><span>منشورات، ردود، إعلانات وأفكار.</span></a><a class="service" href="guide.html"><span class="ic">📖</span><b>الدليل السريع</b><span>خطوات العميل من الربط إلى أول منشور.</span></a></div><p class="note">لا نعرض أسعارًا هنا قبل اعتمادها رسميًا. النشر والإنفاق لا يحدثان إلا بموافقتك.</p></div>
 
-<div class="card">
-  <h2>أرقام اليوم <span class="note">(السبت 5 ديسمبر)</span></h2>
-  <div class="grid">
-    <div class="card stat"><b>1,240</b><span>وصول</span></div>
-    <div class="card stat"><b>96</b><span>تفاعل</span></div>
-    <div class="card stat hot"><b>7</b><span>رسائل واتساب</span></div>
-    <div class="card stat hot"><b>2</b><span>عملاء محتملون</span></div>
-    <div class="card stat"><b style="color:var(--muted)">قريبًا</b><span>أول عميل — نتابعه معك</span></div>
-  </div>
+<section class="card hero"><div><span class="pill ok">الحساب نشط</span><h2>أهلًا <span id="em">...</span></h2><p>هذه لوحتك الحقيقية: أي رقم هنا من نشاطك المسجل، وأي محتوى يحتاج نشرًا يبقى بانتظار موافقتك.</p></div><div class="account"><span class="pill">الخطة: <b>مجاني</b></span><button class="btn ghost small" id="lo">خروج</button><button class="btn danger small" id="del">حذف حسابي</button></div></section>
+
+<div class="grid2" style="margin-top:14px">
+<section class="card"><h2>مسار الإطلاق <small id="pct">0%</small></h2><div class="progress"><i id="bar"></i></div><div class="steps" id="steps"></div></section>
+<section class="card"><h2>حالة القنوات <small>آخر فحص الآن</small></h2><div id="channels"></div><p class="note">أي قناة تحتاج إعادة ربط ستظهر هنا مع زر مباشر.</p></section>
 </div>
 
-<div class="card">
-  <h2>توصية اليوم</h2>
-  <div class="reco">
-    <div class="dot">💡</div>
-    <div style="flex:1">
-      <p><b>انشر منشور «أخطاء المستثمر الجديد» الساعة 8 مساءً.</b> تفاعل جمهورك أعلى مساء الخميس والسبت، ومنشورات الأخطاء/النصائح جابت أعلى حفظ هذا الأسبوع.</p>
-      <p style="margin-top:8px"><button onclick="this.className='okd';this.textContent='✓ تمت الموافقة — بينشر 8:00 م'">وافق وانشر 8:00 م</button> <button class="ghost">عدّل الوقت</button></p>
-    </div>
-  </div>
+<section class="card" style="margin-top:14px"><h2>نشاط وكيلك اليوم <small id="asrc">جارٍ التحميل…</small></h2><div class="grid4"><div class="stat hot"><b id="k_pub">0</b><span>منشورات نُشرت</span><div class="bar"><i id="b_pub"></i></div></div><div class="stat"><b id="k_pen">0</b><span>بانتظار موافقتك</span><div class="bar"><i id="b_pen"></i></div></div><div class="stat"><b id="k_des">0</b><span>تصاميم صُممت</span><div class="bar"><i id="b_des"></i></div></div><div class="stat"><b id="k_con">0</b><span>تشغيلات المحتوى</span><div class="bar"><i id="b_con"></i></div></div></div><p class="note">الأرقام تتحدث من سجل أدواتك. لا نعرض وصولًا أو تفاعلًا قبل ربط الحسابات.</p></section>
+
+<div class="grid2" style="margin-top:14px">
+<section class="card"><h2>بانتظار موافقتك <small>النص والصورة قبل النشر</small></h2><div id="pending"><div class="empty"><b>لا يوجد محتوى بانتظار الموافقة</b><span>ابدأ من وكيل التسويق وسيظهر أول منشور هنا.</span><br><br><a class="btn gold" href="store-agent.html">جهّز أول منشور</a></div></div></section>
+<section class="card"><h2>تقويم الأسبوع</h2><div class="days" id="days"></div><p style="margin:12px 0 0"><a class="btn ghost small" href="calendar.html">افتح التقويم الكامل</a></p></section>
 </div>
 
-<div class="card">
-  <h2>محتوى الأسبوع <span class="badge wait">بانتظار موافقتك</span></h2>
-  <div class="days">
-    <div class="day"><div class="thumb">تبي تؤسس شركتك بدون تعقيد؟</div><div class="meta"><b>السبت</b><span>ريلز — جاهز</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">معاملاتك الحكومية متوقفة؟</div><div class="meta"><b>الأحد</b><span>منشور PAS — جاهز</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">وش أكبر تحدي معك في قوى؟</div><div class="meta"><b>الإثنين</b><span>ستوري تفاعلي</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">من التعقيد إلى الإنجاز</div><div class="meta"><b>الثلاثاء</b><span>منشور BAB</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">المنصات اللي ننجز عليها معاملاتك</div><div class="meta"><b>الأربعاء</b><span>كاروسيل</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">وقتك أغلى من طوابير الإجراءات</div><div class="meta"><b>الخميس</b><span>منشور PAS</span></div><button onclick="ap(this)">وافق</button></div>
-    <div class="day"><div class="thumb">كيف تتواصل مع مختص مباشرة</div><div class="meta"><b>الجمعة</b><span>ستوري</span></div><button onclick="ap(this)">وافق</button></div>
-  </div>
-  <p class="note">كل تصميم بجودة 1080×1080 بهوية براندك. لا ينشر شيء إلا بعد موافقتك بضغطة واحدة.</p>
+<div class="grid2" style="margin-top:14px">
+<section class="card"><h2>ابدأ من هنا</h2><div class="grid3"><a class="service" href="connect.html"><span class="ic">🔗</span><b>١. اربط قناة</b><span>ابدأ بقناة واحدة؛ حسابات التواصل تكفي إن لم يكن لديك متجر.</span></a><a class="service" href="store-agent.html"><span class="ic">🤖</span><b>٢. شغّل الوكيل</b><span>حلّل الحساب وجهّز أول منشور بصورة.</span></a><a class="service" href="calendar.html"><span class="ic">✅</span><b>٣. راجع واعتمد</b><span>كل نص وصورة وموعد قبل أي نشر.</span></a></div></section>
+<section class="card"><h2>سجل النشاط</h2><div id="alog"><div class="empty"><b>لا يوجد نشاط بعد</b><span>أول تصميم أو محتوى أو مسودة سيظهر هنا بوقته.</span></div></div></section>
 </div>
 
-<div class="card">
-  <h2>أين ذهبت منشوراتك؟ <span class="note">(آخر 7 أيام)</span></h2>
-  <table>
-    <tr><th>المنصة</th><th>منشورات</th><th>وصول</th><th>رسائل واتساب</th></tr>
-    <tr><td>إنستقرام</td><td>5</td><td>820</td><td>4</td></tr>
-    <tr><td>فيسبوك</td><td>4</td><td>310</td><td>2</td></tr>
-    <tr><td>سناب شات</td><td>1</td><td>110</td><td>1</td></tr>
-  </table>
-  <p class="note">من الوصول إلى واتساب: 7 رسائل من 1,240 وصول اليوم. أرقام تجريبية.</p>
-</div>
-
-<div class="card">
-  <h2>الحملات والميزانية</h2>
-  <table>
-    <tr><th>الحملة</th><th>الهدف</th><th>الميزانية</th><th>الحالة</th></tr>
-    <tr><td>رسائل واتساب — تأسيس الشركات</td><td>محادثات واتساب</td><td>300 ريال / أسبوع</td><td><span class="badge wait">بانتظار موافقتك</span></td></tr>
-    <tr><td>تعريف بالبراند — الرياض</td><td>وصول وتفاعل</td><td>مجاني (نشر ذاتي)</td><td><span class="badge">شغّالة</span></td></tr>
-  </table>
-  <p style="margin:10px 0 0"><button>وافق على الحملة المدفوعة</button> <button class="ghost">عدّل الميزانية</button></p>
-  <p class="note">لا يُصرف أي ريال إلا بعد موافقتك الصريحة، وتقدر توقف الحملة في أي وقت.</p>
-</div>
-
-<div class="card">
-  <h2>المنافسون هذا الأسبوع</h2>
-  <table>
-    <tr><th>المنافس</th><th>الحركة</th><th>الفرصة لك</th></tr>
-    <tr><td>مكتب خدمات أعمال (الرياض)</td><td>كثّف إعلانات «تأسيس شركات»</td><td>ركّز على سرعة الإنجاز والمتابعة الشخصية</td></tr>
-    <tr><td>منصة خدمات حكومية</td><td>عروض اشتراك شهري</td><td>أبرز التعامل المباشر مع مختص عبر واتساب</td></tr>
-  </table>
-  <p class="note">رصد من المصادر العامة (مكتبة إعلانات ميتا وغيرها)، وليس تأكيدًا لنجاح إعلان بعينه.</p>
-</div>
-
-<div class="card">
-  <h2>تقرير الأسبوع</h2>
-  <p style="margin:0;font-size:14px">ملخص كل أحد: إيش نشرنا، كم وصلنا، كم رسالة واتساب جت، وإيش الخطة للأسبوع الجاي — بخطوات واضحة بدون مصطلحات.</p>
-  <p style="margin:8px 0 0"><button class="ghost">عرض آخر تقرير</button></p>
-</div>
-
-<div class="card">
-  <h2>الخدمات <span class="note">— معاينة:</span> <button class="ghost" style="padding:3px 12px;font-size:12px" onclick="setPlan('free')" id="pfree">مجاني</button> <button class="ghost" style="padding:3px 12px;font-size:12px" onclick="setPlan('pro')" id="ppro">مشترك</button></h2>
-  <div id="svc"></div>
-</div>
-
-<div class="demo" style="position:static;margin:12px 0"><span>معاينة تفاعلية — البيانات والأرقام تجريبية لتوضيح الشكل النهائي</span></div>
-</div>
+<div class="footer"><button class="btn ghost" id="dt">عرض تجريبي موسوم (بيانات وهمية)</button></div>
+<section id="demo" class="card demo" style="display:none"><h2>معاينة الشكل بعد الربط <span class="pill demotag">بيانات وهمية</span></h2><p class="note">هذه المعاينة لشرح التصميم فقط. الأزرار معطلة ولا ترسل أي أمر نشر أو إنفاق.</p><div class="grid4"><div class="stat"><b>1,240</b><span>وصول تجريبي</span></div><div class="stat"><b>96</b><span>تفاعل تجريبي</span></div><div class="stat hot"><b>7</b><span>رسائل تجريبية</span></div><div class="stat hot"><b>2</b><span>عملاء تجريبيون</span></div></div><div class="post" style="margin-top:12px"><div class="posthead"><span class="pill warn">معاينة فقط</span><span class="muted">توصية اليوم</span></div><div class="txt">انشر منشور نصيحتك الأسبوعية في وقت الذروة، مع صورة بهوية البراند.</div><button class="btn ghost small" disabled>زر موافقة شكلي معطل</button></div><button class="btn ghost small" id="dx">إخفاء التجريبي</button></section>
 </main>
+<div class="toast" id="toast" hidden></div>
 <script>
-const API='https://connect.itmamsa3.workers.dev', TK=localStorage.getItem('mt_session');
-if(!TK) location.replace('signup.html');
+const API='https://connect.itmamsa3.workers.dev',$=id=>document.getElementById(id),TK=localStorage.getItem('mt_session');
+if(!TK)location.replace('signup.html?next=app.html');
 const H={Authorization:'Bearer '+TK,'Content-Type':'application/json'};
-fetch(API+'/auth/me',{headers:H}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(u=>{ document.getElementById('em').textContent=u.email; }).catch(()=>{ localStorage.removeItem('mt_session'); location.replace('signup.html'); });
-document.getElementById('dt').onclick=()=>{ document.getElementById('real').style.display='none'; document.getElementById('demo').style.display=''; window.scrollTo(0,0); };
-document.getElementById('dx').onclick=()=>{ document.getElementById('demo').style.display='none'; document.getElementById('real').style.display=''; window.scrollTo(0,0); };
-
-const TL={design_created:'صُمِّم تصميم',content_generated:'جُهِّز محتوى',landing_created:'أُنشئت صفحة هبوط',post_drafted:'مسودة منشور',post_submitted:'أُرسل منشور للموافقة',post_approved:'وافقتَ على منشور',post_rejected:'رُفض منشور',post_published:'نُشر منشور بموافقتك'};
-fetch(API+'/api/stats',{headers:H}).then(r=>r.json()).then(s=>{ if(!s.today) return; k_pub.textContent=s.today.published; k_des.textContent=s.today.designs; k_con.textContent=s.today.content_runs; k_lp.textContent=s.today.landing_pages; asrc.textContent='(اليوم)';
-  if(s.log.length) alog.innerHTML='<table>'+s.log.map(e=>'<tr><td>'+new Date(e.ts).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'})+'</td><td>'+(TL[e.type]||e.type)+(e.count>1?' × '+e.count:'')+'</td></tr>').join('')+'</table>'; }).catch(()=>{ asrc.textContent='تعذر التحميل'; });
-
-const mb=document.getElementById('mb'),mn=document.getElementById('menu');mb.onclick=e=>{e.stopPropagation();const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};document.addEventListener('click',e=>{if(!mn.contains(e.target)&&e.target!==mb){mn.classList.remove('open');mb.setAttribute('aria-expanded','false')}});
-document.getElementById('lo').onclick=async()=>{ try{ await fetch(API+'/auth/logout',{method:'POST',headers:H}); }catch(e){} localStorage.removeItem('mt_session'); location.href='signup.html'; };
-document.getElementById('del').onclick=async()=>{ const pw=prompt('لحذف حسابك نهائيًا اكتب كلمة المرور (أو اكتب DELETE إن دخلت بجوجل):'); if(!pw) return; const r=await fetch(API+'/auth/delete',{method:'POST',headers:H,body:JSON.stringify({password:pw,confirm:'DELETE'})}); if(r.ok){ localStorage.removeItem('mt_session'); alert('تم حذف حسابك وبياناتك.'); location.href='signup.html'; } else alert('كلمة المرور غير صحيحة'); };
-</script>
-<script>
-function ap(b){ b.className='okd'; b.textContent='✓ معتمد'; }
-const SVC=[
-  ['أفكار ومحتوى جاهز','free',''],['تصاميم المنشورات 1080×1080','free','3 تصاميم / أسبوع'],['نشر تلقائي بعد موافقتك','free','منصة واحدة'],['أتمتة وجدولة أسبوعية','free','أسبوع واحد مقدمًا'],
-  ['تقرير أسبوعي كامل بالأرقام','pro',''],['حملات مدفوعة بموافقتك','pro',''],['رصد المنافسين','pro',''],['تصميم هوية كاملة','pro','']
-];
-let plan='free';
-function setPlan(p){ plan=p; document.getElementById('pfree').style.borderColor = p=='free' ? 'var(--green)' : 'var(--blue)'; document.getElementById('ppro').style.borderColor = p=='pro' ? 'var(--green)' : 'var(--blue)'; renderSvc(); }
-function renderSvc(){
-  document.getElementById('svc').innerHTML = '<table><tr><th>الخدمة</th><th>الحالة</th><th></th></tr>' + SVC.map(s => {
-    const open = plan=='pro' || s[1]=='free';
-    const st = open ? (s[2] ? '<span class="badge wait">مجاني — ' + s[2] + '</span>' : '<span class="badge">شغّالة</span>') : '<span style="color:var(--muted)">🔒 للمشتركين</span>';
-    const btn = open ? '' : '<button style="padding:5px 14px;font-size:12px">رقّي للاشتراك</button>';
-    return '<tr style="' + (open?'':'opacity:.75') + '"><td>' + s[0] + '</td><td>' + st + '</td><td>' + btn + '</td></tr>';
-  }).join('') + '</table>';
-}
-renderSvc(); setPlan('free');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PN={facebook:'فيسبوك',instagram:'إنستقرام',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
+const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد ولم يُنشر',scheduled:'مجدول',rejected:'مرفوض',published:'منشور'};
+let stats=null,posts=[],links={salla:false,fb:false,ig:false,google:localStorage.getItem('mt_google_linked')==='1'};
+async function api(path,body){const r=await fetch(API+path,{method:body?'POST':'GET',headers:H,body:body?JSON.stringify(body):undefined});if(r.status===401){localStorage.removeItem('mt_session');location.replace('signup.html?next=app.html');throw new Error('auth')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+async function safe(path){try{return await api(path)}catch(e){return null}}
+function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;setTimeout(()=>x.hidden=true,2800)}
+function bar(id,n,max){$(id).style.width=Math.min(100,Math.round((n/Math.max(1,max))*100))+'%'}
+function renderSteps(){const done1=true,done2=Object.values(links).some(Boolean),done3=stats&&((stats.total.content_runs||0)+(stats.total.designs||0)>0),done4=posts.some(p=>['approved','published','scheduled'].includes(p.status));const pct=[done1,done2,done3,done4].filter(Boolean).length*25;$('pct').textContent=pct+'%';$('bar').style.width=pct+'%';const S=[[done1,'أنشأت الحساب','حسابك جاهز ومحفوظ'],[done2,'اربط أول قناة','سلة، جوجل، فيسبوك أو إنستقرام'],[done3,'جهّز أول محتوى','شغّل وكيل التسويق أو مساعد المحتوى'],[done4,'اعتمد أول منشور','راجع النص والصورة ثم اعتمد']];$('steps').innerHTML=S.map((s,i)=>'<div class="step '+(s[0]?'done':'')+'"><span class="num">'+(s[0]?'✓':i+1)+'</span><div><b>'+s[1]+'</b><span>'+s[2]+'</span></div>'+(i===1?'<a class="btn small" href="connect.html">اربط</a>':i===2?'<a class="btn small" href="store-agent.html">ابدأ</a>':i===3?'<a class="btn small" href="calendar.html">راجع</a>':'')+'</div>').join('')}
+function channelRow(icon,name,desc,state,cls){return '<div class="channel"><div class="icon">'+icon+'</div><div><b>'+name+'</b><small>'+desc+'</small></div><span class="pill '+cls+'">'+state+'</span></div>'}
+function renderChannels(){$('channels').innerHTML=channelRow('🛍️','سلة','منتجاتك وطلباتك وتحليل المتجر',links.salla?'مربوط':'جاهز للربط',links.salla?'ok':'blue')+channelRow('f','فيسبوك','الصفحة والمنشورات والموافقات',links.fb?'مربوط':'تجريبي',links.fb?'ok':'warn')+channelRow('📸','إنستقرام','الحساب والمحتوى والجدولة',links.ig?'مربوط':'قيد التفعيل',links.ig?'ok':'warn')+channelRow('G','جوجل','Search Console وAnalytics',links.google?'مربوط في هذه الجلسة':'متاح الآن',links.google?'ok':'blue')}
+function renderStats(){const t=stats&&stats.today?stats.today:{published:0,designs:0,content_runs:0};const pend=posts.filter(p=>p.status==='pending').length;$('k_pub').textContent=t.published||0;$('k_pen').textContent=pend;$('k_des').textContent=t.designs||0;$('k_con').textContent=t.content_runs||0;$('asrc').textContent='(اليوم، حقيقي)';bar('b_pub',t.published||0,5);bar('b_pen',pend,5);bar('b_des',t.designs||0,5);bar('b_con',t.content_runs||0,5)}
+function postCard(p){const media=p.media_url?'<img class="thumb" src="'+esc(p.media_url)+'" alt="وسائط المنشور">':'';return '<div class="post"><div class="posthead"><span class="pill warn">'+esc(SN[p.status]||p.status)+'</span><span class="pill">'+esc(PN[p.platform]||p.platform)+'</span><span class="muted">'+(p.when?new Date(p.when).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}):'بلا موعد')+'</span></div><div class="txt">'+esc(p.text)+'</div>'+media+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" data-act="approve" data-id="'+p.id+'">اعتمد</button><button class="btn danger small" data-act="reject" data-id="'+p.id+'">ارفض</button><a class="btn ghost small" href="calendar.html?post='+p.id+'">افتح التفاصيل</a></div></div>'}
+function renderPending(){const p=posts.filter(x=>x.status==='pending');$('pending').innerHTML=p.length?p.slice(0,3).map(postCard).join(''):'<div class="empty"><b>لا يوجد محتوى بانتظار الموافقة</b><span>ابدأ من وكيل التسويق وسيظهر أول منشور هنا.</span><br><br><a class="btn gold" href="store-agent.html">جهّز أول منشور</a></div>';document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.id,b.dataset.act))}
+async function act(id,action){try{const r=await api('/api/posts/action',{id,action});const i=posts.findIndex(x=>x.id===id);if(i>=0)posts[i]=r.post;toast(action==='approve'?'اعتمدت المنشور. لم يُنشر بعد.':'أعدت المنشور مرفوضًا.');renderAll()}catch(e){toast('تعذر التنفيذ: '+e.message)}}
+function renderDays(){const names=[];for(let i=0;i<7;i++){const d=new Date(Date.now()+i*864e5);names.push(d)} $('days').innerHTML=names.map(d=>{const p=posts.find(x=>x.when&&new Date(x.when).toDateString()===d.toDateString());return '<div class="day"><b>'+d.toLocaleDateString('ar-SA',{weekday:'short'})+'</b><span class="muted">'+d.toLocaleDateString('ar-SA',{day:'numeric',month:'short'})+'</span><div class="slot '+(p?'full':'')+'">'+(p?esc(PN[p.platform]||p.platform):'فارغ')+'</div></div>'}).join('')}
+function renderLog(){const log=stats&&stats.log?stats.log:[];const TL={design_created:'صُمم تصميم',content_generated:'جهز محتوى',landing_created:'أنشئت صفحة هبوط',post_drafted:'حفظت مسودة',post_submitted:'أرسلت للموافقة',post_approved:'اعتمدت منشورًا',post_rejected:'رفضت منشورًا',post_published:'نشر منشور بموافقتك',media_uploaded:'رفعت وسائط'};$('alog').innerHTML=log.length?'<table>'+log.slice(0,8).map(e=>'<tr><td>'+new Date(e.ts).toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+esc(TL[e.type]||e.type)+(e.count>1?' × '+e.count:'')+'</td></tr>').join('')+'</table>':'<div class="empty"><b>لا يوجد نشاط بعد</b><span>أول تصميم أو محتوى أو مسودة سيظهر هنا بوقته.</span></div>'}
+function renderAll(){renderChannels();renderSteps();renderStats();renderPending();renderDays();renderLog()}
+async function boot(){try{const u=await api('/auth/me');$('em').textContent=u.email;const [st,ps,sa,fb,ig]=await Promise.all([safe('/api/stats'),safe('/api/posts'),safe('/api/salla/status'),safe('/api/meta/status'),safe('/api/meta/instagram/status')]);stats=st;posts=ps&&ps.posts?ps.posts:[];links.salla=!!(sa&&sa.linked);links.fb=!!(fb&&fb.linked);links.ig=!!(ig&&ig.linked);renderAll()}catch(e){toast('تعذر تحميل اللوحة')}}
+$('dt').onclick=()=>{$('demo').style.display='';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};$('dx').onclick=()=>{$('demo').style.display='none';window.scrollTo({top:0,behavior:'smooth'})};
+$('mb').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};document.addEventListener('click',e=>{if(!$('menu').contains(e.target)&&e.target!==$('mb'))$('menu').classList.remove('open')});
+$('lo').onclick=async()=>{try{await api('/auth/logout',{})}catch(e){}localStorage.removeItem('mt_session');location.href='signup.html?next=app.html'};
+$('del').onclick=async()=>{const pw=prompt('لحذف حسابك نهائيًا اكتب كلمة المرور (أو اكتب DELETE إن دخلت بجوجل):');if(!pw)return;try{await api('/auth/delete',{password:pw,confirm:'DELETE'});localStorage.removeItem('mt_session');alert('تم حذف حسابك وبياناتك.');location.href='signup.html'}catch(e){alert('كلمة المرور غير صحيحة')}};
+boot();
 </script>
 </body>
 </html>

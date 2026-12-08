@@ -1,89 +1,104 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دخول وتسجيل | المسوق الذكي</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"><style>
-:root{--black:#0a0e14;--panel:#111826;--panel-2:#16202f;--blue:#2e7cf6;--blue-2:#1d5fd0;--green:#22c55e;--ink:#e8edf5;--muted:#8b97a9;--border:#1f2c3f;--radius:16px}
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول وتسجيل | المسوق الذكي</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f3a;--navy2:#12294b;--gold:#d4af37;--gold2:#b9952e;--bg:#f6f4ee;--card:#fff;--ink:#1c2733;--muted:#6b7686;--border:#e6e1d4;--blue:#2f7bff;--green:#2fd27a;--bad:#b23b3b;--r:18px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.7}
-.topbar{background:linear-gradient(135deg,#05070b,#0d1524);color:#fff;padding:14px 18px;border-bottom:2px solid var(--blue)}
-.topbar .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:17px;margin:0}
-.topbar .brand{color:var(--blue);font-weight:800}
-.vision{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);color:var(--green);border-radius:999px;padding:2px 14px;font-size:12.5px;font-weight:700}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
-.chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12.5px}
-.chip.on{border-color:var(--green);color:var(--green)}
-.chip.soon{opacity:.6}
-main{max-width:960px;margin:0 auto;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
-.card h2{font-size:15.5px;margin:0 0 10px;color:var(--ink)}
-.stat{text-align:center;padding:14px 8px;background:var(--panel-2)}
-.stat b{display:block;font-size:26px;color:var(--blue)}
-.stat span{font-size:12.5px;color:var(--muted)}
-.stat.hot b{color:var(--green)}
-.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 10px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.4)}
-.badge.wait{background:rgba(46,124,246,.12);color:var(--blue);border-color:rgba(46,124,246,.45)}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.day{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel-2)}
-.day .thumb{aspect-ratio:1;background:linear-gradient(135deg,#05070b,#12233f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;position:relative}
-.day .thumb:before{content:"";position:absolute;inset:6px;border:1px solid rgba(46,124,246,.45);border-radius:8px}
-.day .meta{padding:8px 10px}
-.day .meta b{font-size:12.5px;display:block;color:var(--ink)}
-.day .meta span{font-size:11.5px;color:var(--muted)}
-.day button{font-size:12px;padding:5px 0;margin:6px 10px 10px;width:calc(100% - 20px)}
-button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font-weight:800}
-button.ghost{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
-button.okd{background:var(--green);color:#04140a}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-td,th{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border)}
-th{color:var(--muted);font-size:12px}
-.reco{display:flex;gap:12px;align-items:flex-start}
-.reco .dot{min-width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
-.reco p{margin:0;font-size:14px}
-.note{font-size:12px;color:var(--muted)}
-.demo{position:sticky;bottom:10px;text-align:center}
-.demo span{background:var(--panel);border:1px solid var(--border);color:var(--blue);font-size:12px;border-radius:999px;padding:4px 16px}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,rgba(212,175,55,.18),transparent 34%),var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+a{color:var(--gold2);font-weight:700}
+.topbar{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:2px solid var(--gold);padding:14px 18px}
+.topbar .row{max-width:1060px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:22px;font-weight:800}
+h1{font-size:19px;margin:0}
+.sub{font-size:12.5px;color:#c9d4e6}
+.topbar a{margin-inline-start:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px;font-size:13px}
+main{max-width:1060px;margin:0 auto;padding:28px 16px 40px}
+.wrap{display:grid;grid-template-columns:1fr 460px;gap:18px;align-items:start}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:24px;padding:28px;min-height:430px;position:relative;overflow:hidden;box-shadow:0 16px 45px rgba(11,31,58,.16)}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(212,175,55,.16);left:-70px;bottom:-70px}
+.hero h2{font-size:30px;line-height:1.35;margin:0 0 12px;max-width:520px}
+.hero p{color:#d8e2f2;margin:0 0 18px;max-width:520px}
+.points{display:grid;gap:10px;margin-top:24px;position:relative;z-index:1}
+.point{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px}
+.point b{display:block}.point span{color:#c9d4e6;font-size:13.5px}.point i{font-style:normal;color:var(--gold);font-weight:800}
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:20px;box-shadow:0 12px 35px rgba(11,31,58,.08)}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--navy)}
+.card>p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f1eee5;border-radius:14px;padding:5px;margin-bottom:16px}
+.tabs button{border:0;border-radius:11px;padding:10px;font:inherit;font-weight:800;color:var(--muted);background:transparent;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+label{display:block;font-weight:700;margin:12px 0 6px;font-size:14px;color:var(--navy)}
+input{width:100%;font:inherit;border:1px solid var(--border);border-radius:13px;padding:11px 13px;background:#fbfaf7;color:var(--ink)}
+input:focus{outline:2px solid rgba(212,175,55,.35);border-color:var(--gold)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted);margin-top:12px}.check input{width:auto;margin-top:5px}.check a{color:var(--gold2)}
+.big{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(185,149,46,.24)}
+.big:disabled{opacity:.6;cursor:wait}
+.err{min-height:22px;margin-top:10px;color:var(--bad);font-size:13.5px;font-weight:700}
+.note{font-size:12.5px;color:var(--muted);line-height:1.9}
+.help{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fbf7ea;border:1px dashed var(--gold);font-size:12.5px;color:var(--muted)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:12px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--border);flex:1}
+#gbox{display:flex;justify-content:center;min-height:44px}
+@media(max-width:840px){.wrap{grid-template-columns:1fr}.hero{min-height:0;padding:22px}.hero h2{font-size:24px}.topbar a{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="row"><div class="logo">✦</div><div><h1>المسوق الذكي</h1><div class="sub">لوحة تسويق تعمل بموافقتك</div></div><a href="./">العودة للرئيسية</a></div></header>
+<main>
+<div class="wrap">
+  <section class="hero" aria-label="مقدمة المسوق الذكي">
+    <h2>اربط قنواتك، راجع المحتوى، ثم وافق قبل أي نشر.</h2>
+    <p>حساب واحد يجمع الربط، التحليل، تقويم المحتوى، والموافقات. الحساب الجديد يبدأ بأرقام صفرية حقيقية، ولا تظهر بيانات تجريبية إلا خلف زر واضح.</p>
+    <div class="points">
+      <div class="point"><i>١</i><div><b>اربط أول قناة</b><span>سلة، جوجل، فيسبوك أو إنستقرام حسب الجاهزية.</span></div></div>
+      <div class="point"><i>٢</i><div><b>راجع أول محتوى</b><span>النص والصورة والموعد تظهر قبل الاعتماد.</span></div></div>
+      <div class="point"><i>٣</i><div><b>لا نشر ولا إنفاق إلا بموافقتك</b><span>أي إجراء علني يبقى بانتظار قرارك الصريح.</span></div></div>
+    </div>
+  </section>
 
-label{display:block;font-weight:700;margin:10px 0 6px;font-size:14px}input{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--panel-2);color:var(--ink)}.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}.err{color:#ff7b7b;font-size:13.5px;min-height:20px;margin-top:8px}.auth{max-width:440px;margin:30px auto}</style></head><body>
-<div class="topbar"><div class="row"><h1>المسوق الذكي</h1><span class="vision">رؤية 2030</span></div></div>
-<main><div class="card auth">
-<div class="tabs"><button id="tl" class="ghost">دخول</button><button id="ts">حساب جديد</button></div>
-<form id="f" autocomplete="on">
-<div id="gbox" style="display:flex;justify-content:center;min-height:44px"></div>
-<p class="note" style="text-align:center;margin:6px 0">أو بالبريد وكلمة المرور</p>
-<label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required>
-<label for="pw">كلمة المرور (8 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" minlength="8" required>
-<label id="clap" style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px"><input type="checkbox" id="apok" style="width:auto;margin-top:6px"><span>اختياري: بعد أسبوع التجربة ينشر الوكيل منشوراتي العضوية المجدولة تلقائيًا. الإعلانات والحملات المدفوعة لا تبدأ إلا بموافقتي الصريحة. أستطيع الإيقاف في أي وقت.</span></label>
-<label id="cl" style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"><span>أوافق على <a href="privacy.html" style="color:var(--blue)">سياسة الخصوصية</a> و<a href="terms.html" style="color:var(--blue)">الشروط</a>.</span></label>
-<button class="big" id="sub" style="width:100%;margin-top:14px;padding:12px">إنشاء الحساب</button>
-<div class="err" id="err"></div></form>
-<p class="note">بحساب جوجل نأخذ بريدك واسمك فقط، لا شيء آخر. لم نفعّل تأكيد البريد بعد. كلمة مرورك تُحفظ مشفّرة ولا يمكن لأحد رؤيتها. يمكنك حذف حسابك من لوحتك في أي وقت.</p>
-</div></main>
+  <section class="card" aria-label="نموذج الدخول والتسجيل">
+    <h2 id="formTitle">إنشاء حسابك</h2>
+    <p id="formSub">ابدأ مجانًا واربط أول قناة بعد التسجيل مباشرة.</p>
+    <div class="tabs"><button id="ts" class="on" type="button">حساب جديد</button><button id="tl" type="button">دخول</button></div>
+    <form id="f" autocomplete="on">
+      <div id="gbox"></div>
+      <div class="divider">أو بالبريد وكلمة المرور</div>
+      <label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required>
+      <label for="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="new-password" minlength="8" required>
+      <label class="check" id="clap"><input type="checkbox" id="apok"><span>اختياري: بعد أسبوع التجربة ينشر الوكيل منشوراتي العضوية المجدولة تلقائيًا. الإعلانات والحملات المدفوعة لا تبدأ إلا بموافقتي الصريحة. أستطيع الإيقاف في أي وقت.</span></label>
+      <label class="check" id="cl"><input type="checkbox" id="ok"><span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>.</span></label>
+      <button class="big" id="sub" type="submit">إنشاء الحساب والمتابعة</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <div class="help" id="nextHint" hidden>بعد الدخول سنعيدك مباشرة إلى خطوة الربط التي بدأتها.</div>
+    <p class="note">حساب جوجل يستخدم بريدك واسمك فقط. كلمات المرور تُحفظ مشفّرة ولا يمكن لأحد رؤيتها. دخلت بجوجل من قبل؟ استخدم زر جوجل. نسيت كلمة مرور حساب بريد؟ راسل الدعم من نفس البريد: <a href="mailto:Smartmarketer30@gmail.com">Smartmarketer30@gmail.com</a>.</p>
+  </section>
+</div>
+</main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const GCID='1046970665112-3kiebha8v19pj7ssde1pjl7ico4fb566.apps.googleusercontent.com';
 const API='https://connect.itmamsa3.workers.dev';
 const $=id=>document.getElementById(id);
+const qp=new URLSearchParams(location.search);
+const next=(p=>['app.html','connect.html','calendar.html','store-agent.html'].includes(p)?p:'app.html')(qp.get('next')||'');
+const intent=(i=>['fb','ig','google','salla'].includes(i)?i:'')(qp.get('intent')||'');
+const nextUrl=()=>next+(intent?'?intent='+encodeURIComponent(intent):'');
+if(intent){$('nextHint').hidden=false;}
 let mode='signup';
-function setMode(m){ mode=m; $('clap').style.display=m==='signup'?'flex':'none'; $('cl').style.display=m==='signup'?'flex':'none'; $('sub').textContent=m==='signup'?'إنشاء الحساب':'دخول'; $('ts').className=m==='signup'?'':'ghost'; $('tl').className=m==='login'?'':'ghost'; $('pw').autocomplete=m==='signup'?'new-password':'current-password'; $('err').textContent=''; }
-$('ts').onclick=()=>setMode('signup'); $('tl').onclick=()=>setMode('login'); setMode('signup');
+function setMode(m){mode=m;$('clap').style.display=m==='signup'?'flex':'none';$('cl').style.display=m==='signup'?'flex':'none';$('sub').textContent=m==='signup'?'إنشاء الحساب والمتابعة':'دخول والمتابعة';$('formTitle').textContent=m==='signup'?'إنشاء حسابك':'الدخول إلى حسابك';$('formSub').textContent=m==='signup'?'ابدأ مجانًا واربط أول قناة بعد التسجيل مباشرة.':'ادخل لاستكمال لوحتك وربط قنواتك.';$('ts').classList.toggle('on',m==='signup');$('tl').classList.toggle('on',m==='login');$('pw').autocomplete=m==='signup'?'new-password':'current-password';$('err').textContent='';}
+$('ts').onclick=()=>setMode('signup');$('tl').onclick=()=>setMode('login');setMode(qp.get('mode')==='login'?'login':'signup');
 const MSG={email:'البريد غير صحيح',password:'كلمة المرور 8 أحرف على الأقل',consent:'وافق على الشروط وسياسة الخصوصية',exists:'هذا البريد مسجل. اختر «دخول»',credentials:'البريد أو كلمة المرور غير صحيحة',rate:'محاولات كثيرة. جرّب بعد دقائق',origin:'تعذر الطلب',bad:'تعذر الطلب'};
-$('f').onsubmit=async e=>{ e.preventDefault(); $('err').textContent=''; $('sub').disabled=true;
-  try{ const r=await fetch(API+'/auth/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw').value,consent:$('ok').checked,autopilot_consent:$('apok').checked})});
-    const j=await r.json(); if(!r.ok){ $('err').textContent=MSG[j.error]||'حصل خطأ. جرّب مرة ثانية'; }
-    else { localStorage.setItem('mt_session',j.token); location.href='app.html'; }
-  }catch(x){ $('err').textContent='تعذر الاتصال. جرّب مرة ثانية'; }
-  $('sub').disabled=false; };
-
-async function onGoogle(resp){ $('err').textContent=''; 
-  try{ const r=await fetch(API+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential,consent:$('ok').checked,autopilot_consent:$('apok').checked})});
-    const j=await r.json();
-    if(!r.ok){ if(j.error==='consent'){ setMode('signup'); $('err').textContent='حساب جديد: وافق على الخصوصية والشروط ثم اضغط زر جوجل مرة ثانية'; } else $('err').textContent=j.error==='google'?'تعذر التحقق من حساب جوجل':(MSG[j.error]||'حصل خطأ. جرّب مرة ثانية'); return; }
-    localStorage.setItem('mt_session',j.token); location.href='app.html';
-  }catch(x){ $('err').textContent='تعذر الاتصال. جرّب مرة ثانية'; } }
-function initG(){ if(!window.google||!google.accounts){ return setTimeout(initG,300); }
-  google.accounts.id.initialize({client_id:GCID,callback:onGoogle,ux_mode:'popup'});
-  google.accounts.id.renderButton($('gbox'),{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width:340,locale:'ar'}); }
+async function auth(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw j;localStorage.setItem('mt_session',j.token);location.href=nextUrl();}
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('sub').disabled=true;try{await auth('/auth/'+mode,{email:$('em').value,password:$('pw').value,consent:$('ok').checked,autopilot_consent:$('apok').checked});}catch(j){$('err').textContent=MSG[j.error]||'حصل خطأ. جرّب مرة ثانية';}$('sub').disabled=false;};
+async function onGoogle(resp){$('err').textContent='';try{await auth('/auth/google',{credential:resp.credential,consent:$('ok').checked,autopilot_consent:$('apok').checked});}catch(j){if(j.error==='consent'){setMode('signup');$('err').textContent='حساب جديد: وافق على الخصوصية والشروط ثم اضغط زر جوجل مرة ثانية';}else $('err').textContent=j.error==='google'?'تعذر التحقق من حساب جوجل':(MSG[j.error]||'حصل خطأ. جرّب مرة ثانية');}}
+function initG(){if(!window.google||!google.accounts)return setTimeout(initG,300);google.accounts.id.initialize({client_id:GCID,callback:onGoogle,ux_mode:'popup'});google.accounts.id.renderButton($('gbox'),{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:340,locale:'ar'});}
 initG();
-if(localStorage.getItem('mt_session')) location.replace('app.html');
-</script></body></html>
+if(localStorage.getItem('mt_session'))location.replace(nextUrl());
+</script>
+</body>
+</html>

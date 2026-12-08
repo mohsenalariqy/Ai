@@ -51,25 +51,23 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
 .pending{font-size:13px;color:#7fb0ff;font-weight:700;display:none}
 .empty{display:none;color:var(--muted);text-align:center;padding:20px}
+
+.acct{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.acct b{font-size:14px}.acct span{display:block;color:var(--muted);font-size:12px}.flowsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.flowsteps div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:12px;color:var(--muted)}.flowsteps b{display:block;color:var(--ink);font-size:13px}.resume{border-color:rgba(47,210,122,.55);box-shadow:0 0 0 2px rgba(47,210,122,.12)}
+@media(max-width:640px){.flowsteps{grid-template-columns:1fr}.acct{align-items:flex-start}}
 .chatlog{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}.msg{max-width:88%;border-radius:12px;padding:8px 10px;line-height:1.7;white-space:pre-wrap}.msg.bot{background:#101820;border:1px solid var(--line)}.msg.me{background:var(--blue);color:#fff;align-self:flex-start}.askrow{display:flex;gap:8px;margin-top:10px}.askrow input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{font-size:12px;padding:5px 10px}
 </style>
 </head>
 <body>
-<header><h1>اربط</h1><span class="v">رؤية 2030</span><a href="./">← الرجوع للمسوق الذكي</a></header>
+<header><h1>المسوق الذكي — اربط</h1><span class="v">الربط أولًا</span><a href="./">← الرئيسية</a></header>
 <main>
 <p class="lead"><b>اربط قنواتك مرة واحدة</b> والمسوق الذكي يشتغل داخلها.</p>
 <p class="sub">القراءة والتحرير على القنوات التي تربطها فقط. كل ما هو علني (نشر، إعلان، إنفاق) يظهر لك نصه ولا يُنفَّذ إلا بموافقتك الصريحة. تقدر تقطع أي ربط من نفس الصفحة.</p>
 
-<div class="panel" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label></div>
+<div class="panel" id="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8"><input type="checkbox" id="ok" style="width:auto;margin-top:6px"> <span>أوافق على <a href="privacy.html">سياسة الخصوصية</a> و<a href="terms.html">الشروط</a>، وأسمح للمسوق الذكي بقراءة وتحرير القنوات التي أربطها فقط، ولا ينفذ أي نشر أو إنفاق إلا بموافقتي. أقدر أقطع الربط وأحذف بياناتي في أي وقت (<a href="delete.html">كيف</a>).</span></label><div class="acct" id="acct"><div><b>حالة حسابك</b><span id="acctStatus">جارٍ فحص الحساب…</span></div><a href="signup.html?next=connect.html" id="acctBtn">أنشئ حسابك أو ادخل</a></div></div>
+<div class="flowsteps"><div><b>١. اربط</b>قناة واحدة تكفي للبدء.</div><div><b>٢. راجع</b>النص والصورة والموعد.</div><div><b>٣. وافق</b>لا نشر ولا إنفاق قبل موافقتك.</div></div>
 
 
-<div class="panel" id="assistant">
-<h2 style="margin:0 0 6px;font-size:18px">اسأل المساعد</h2>
-<p class="sub" style="margin-bottom:10px">اكتب سؤالك عن أي خطوة أو ميزة في المنصة. المساعد يشرح بالعربية، ولا ينشر ولا ينفق شيئًا قبل موافقتك.</p>
-<div class="chatlog" id="chatlog"><div class="msg bot">أهلًا بك. اسألني عن الربط، زر ابدأ، التحليل، أول منشور، الموافقة، أو أي ميزة في المنصة.</div></div>
-<div class="askrow"><input id="askq" placeholder="مثال: كيف يصلني أول منشور؟"><button id="asksend">اسأل</button></div>
-<div class="quick"><button class="ghost" data-q="كيف أربط فيسبوك أو إنستقرام؟">كيف أربط؟</button><button class="ghost" data-q="ماذا يحدث عندما أضغط ابدأ؟">ماذا يفعل ابدأ؟</button><button class="ghost" data-q="ما الميزات المتاحة الآن في المنصة؟">ما المتاح الآن؟</button><button class="ghost" data-q="كيف أعتمد المنشور قبل النشر؟">كيف أعتمد؟</button></div>
-</div>
 <div class="tools">
 <input type="search" id="q" placeholder="ابحث عن قناة…">
 <div class="chips" id="cats"><button class="cat on" data-c="all">الكل</button><button class="cat" data-c="sales">المبيعات</button><button class="cat" data-c="mkt">التسويق</button><button class="cat" data-c="ads">الإعلانات</button><button class="cat" data-c="social">التواصل الاجتماعي</button><button class="cat" data-c="seo">SEO</button><button class="cat" data-c="an">التحليلات</button><button class="cat" data-c="prod">الإنتاجية</button><button class="cat" data-c="pay">المدفوعات</button><button class="cat" data-c="dev">التطوير</button></div>
@@ -250,11 +248,19 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <p class="desc">نشر في قناتك بعد موافقتك وقراءة أرقامها.</p>
 <div class="btns"><button disabled>قريبًا</button></div></div>
 </div>
+<div class="panel" id="assistant">
+<h2 style="margin:0 0 6px;font-size:18px">اسأل المساعد</h2>
+<p class="sub" style="margin-bottom:10px">اكتب سؤالك عن أي خطوة أو ميزة في المنصة. المساعد يشرح بالعربية، ولا ينشر ولا ينفق شيئًا قبل موافقتك.</p>
+<div class="chatlog" id="chatlog"><div class="msg bot">أهلًا بك. اسألني عن الربط، زر ابدأ، التحليل، أول منشور، الموافقة، أو أي ميزة في المنصة.</div></div>
+<div class="askrow"><input id="askq" placeholder="مثال: كيف يصلني أول منشور؟"><button id="asksend">اسأل</button></div>
+<div class="quick"><button class="ghost" data-q="كيف أربط فيسبوك أو إنستقرام؟">كيف أربط؟</button><button class="ghost" data-q="ماذا يحدث عندما أضغط ابدأ؟">ماذا يفعل ابدأ؟</button><button class="ghost" data-q="ما الميزات المتاحة الآن في المنصة؟">ما المتاح الآن؟</button><button class="ghost" data-q="كيف أعتمد المنشور قبل النشر؟">كيف أعتمد؟</button></div>
+</div>
+
 <div class="empty" id="empty">لا توجد قناة بهذا الاسم.</div>
 
 <p class="note">شارات الطريقة: <b>API</b> تسجيل دخول رسمي من المنصة، <b>MCP</b> خادم المنصة الرسمي، <b>جلسة محفوظة</b> تسجيل دخول يتم مرة واحدة ثم يعمل الوكيل من حسابك بإذنك، <b>يدوي</b> إرشاد بلا ربط. البطاقات الموسومة «مخطط» غير مفعّلة بعد، ولا نعد بتاريخ.</p>
 <p class="note">ابدأ بقناة واحدة على الأقل. حسابات التواصل وحدها تكفي إن لم يكن لديك متجر (مطعم، مكتبة، نشاط خدمي…). عميل جديد بلا هوية؟ الوكيل يصممها لك ويبدأ المحتوى من اليوم.</p>
-<p class="note"><a href="signup.html">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html">معاينة اللوحة</a></p>
+<p class="note"><a href="signup.html?next=connect.html">أنشئ حسابك أو ادخل إلى لوحتك</a> · <a href="dashboard.html">معاينة اللوحة</a></p>
 </main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -263,8 +269,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 /* ربط سلة يمر عبر خدمة الربط (الخادم يحفظ التوكن مشفرًا) — تُفعَّل فور إنشاء التطبيق دون نشر جديد */
 const SALLA_START = 'https://connect.itmamsa3.workers.dev/salla/start';
-
-function needOk(){ if(!$('ok').checked){ alert('وافق على الشروط وسياسة الخصوصية أولًا'); $('consent').scrollIntoView(); return false; } return true; }
+const PAGE='connect.html';
+function goSignup(intent){ if($('ok').checked)sessionStorage.setItem('mt_connect_ok','1'); if(intent)sessionStorage.setItem('mt_connect_intent',intent); location.href='signup.html?next='+PAGE+(intent?'&intent='+encodeURIComponent(intent):''); }
+function needOk(){ if(!$('ok').checked){ alert('وافق على الشروط وسياسة الخصوصية أولًا'); $('consent').scrollIntoView(); return false; } sessionStorage.setItem('mt_connect_ok','1'); return true; }
 $('sbtn').onclick = () => { if(needOk()) location.href = SALLA_START; };
 
 /* عرض حالة سلة من الخادم، لا من المتصفح */
@@ -321,8 +328,8 @@ async function onToken(resp){
   if(resp.error){ $('gstat').textContent = 'لم يكتمل الربط'; return; }
   const tok = resp.access_token;
   $('gbtn').style.display = 'none'; $('gout').style.display = '';
-  $('gout').onclick = () => google.accounts.oauth2.revoke(tok, () => location.reload());
-  $('gstat').innerHTML = '<span class="ok">✓ تم الربط</span>';
+  $('gout').onclick = () => google.accounts.oauth2.revoke(tok, () => { localStorage.removeItem('mt_google_linked'); location.reload(); });
+  $('gstat').innerHTML = '<span class="ok">✓ تم الربط</span>'; localStorage.setItem('mt_google_linked','1');
   let html = '<div class="res">';
   try{ const u = await api('https://www.googleapis.com/oauth2/v3/userinfo', tok); html += '<b>الحساب:</b> ' + esc(u.email) + '<br>'; }catch(e){}
   try{ const s = await api('https://www.googleapis.com/webmasters/v3/sites', tok);
@@ -374,6 +381,15 @@ function watch(){ mo.observe($('sstat'),{subtree:true,childList:true,characterDa
 watch();
 layout();
 
+/* حالة الحساب واستئناف نية الربط بعد التسجيل */
+(function(){
+  const TK=localStorage.getItem('mt_session'); const box=$('acctStatus'), btn=$('acctBtn');
+  async function me(){ if(!TK){ box.textContent='تحتاج حسابًا في المنصة لحفظ ربط ميتا وسلة.'; return; } try{ const r=await fetch('https://connect.itmamsa3.workers.dev/auth/me',{headers:{Authorization:'Bearer '+TK}}); if(!r.ok)throw 0; const u=await r.json(); box.textContent='مسجل: '+u.email; btn.textContent='افتح لوحتك'; btn.href='app.html'; }catch(e){ localStorage.removeItem('mt_session'); box.textContent='انتهت الجلسة. ادخل من جديد لحفظ الربط.'; } }
+  const q=new URLSearchParams(location.search), intent=q.get('intent');
+  if(intent&&sessionStorage.getItem('mt_connect_ok')==='1') $('ok').checked=true;
+  me().then(()=>{ if(!intent||sessionStorage.getItem('mt_connect_intent')!==intent)return; const b=intent==='fb'?$('fbbtn'):intent==='ig'?$('igbtn'):null; const card=b&&b.closest('.card'); if(!b||!card)return; card.classList.add('resume'); card.scrollIntoView({block:'center'}); const st=card.querySelector('.desc'); if(st)st.textContent='حسابك جاهز. نستكمل الربط الذي بدأته الآن.'; sessionStorage.removeItem('mt_connect_intent'); sessionStorage.removeItem('mt_connect_ok'); if(localStorage.getItem('mt_session'))setTimeout(()=>b.click(),450); });
+})();
+
 /* ربط ميتا: يحتاج حسابًا في المنصة؛ التوكن يُحفظ مشفرًا على الخادم */
 (function(){
   const API='https://connect.itmamsa3.workers.dev', TK=localStorage.getItem('mt_session');
@@ -384,8 +400,8 @@ layout();
   async function status(){ if(!TK) return; try{ const r=await fetch(API+'/api/meta/status',{headers:H}); if(!r.ok) return; const j=await r.json();
     if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; if(j.needs_relink){ st.textContent+=' (ينتهي ربطك قريبًا، أعد الربط)'; b.textContent='أعد الربط'; } else b.style.display='none'; $('c-fb').classList.add('conn'); layout&&layout(); }
     else if(q&&msg[q]) st.textContent=msg[q]; }catch(e){} }
-  b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
-    const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
+  b.onclick=async()=>{ if(!needOk()) return; if(!TK){ goSignup('fb'); return; }
+    const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); goSignup('fb'); return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=msg.unavailable; };
   o.onclick=async()=>{ await fetch(API+'/api/meta/disconnect',{method:'POST',headers:H}); location.reload(); };
   (async()=>{ const c=new URLSearchParams(location.search).get('c');
@@ -406,8 +422,8 @@ layout();
     if(j.configured){ const chip=st.closest('.card')&&st.closest('.card').querySelector('.chip.soon'); chip&&(chip.style.display='none'); }
     if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب ميتا: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; b.style.display='none'; const card=res.closest('.card'); card&&card.classList.add('conn'); accounts(); layout&&layout(); }
     else if(!j.configured) st.textContent='الربط الرسمي جاهز في المنصة وينتظر إعداد Configuration الخاص بإنستقرام في ميتا.'; }catch(e){} }
-  b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
-    const r=await fetch(API+'/api/meta/instagram/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
+  b.onclick=async()=>{ if(!needOk()) return; if(!TK){ goSignup('ig'); return; }
+    const r=await fetch(API+'/api/meta/instagram/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); goSignup('ig'); return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=j.error==='not_configured'?'الربط ينتظر إعداد Configuration الخاص بإنستقرام في ميتا.':'تعذر بدء الربط الآن.'; };
   o.onclick=async()=>{ await fetch(API+'/api/meta/instagram/disconnect',{method:'POST',headers:H}); location.reload(); };
   (async()=>{ const c=q.get('c');
