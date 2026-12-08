@@ -138,6 +138,11 @@ export async function handleMeta(request, env, url) {
     try { const user = JSON.parse(await dec(pend.tok, env.TOKEN_ENC_KEY)).access_token; const pages = await listPages(env, user, s.uh); await logEvent(env, s.uh, want === 'ig' ? 'instagram_pages_listed' : 'meta_pages_listed', pages.map(x => x.name).join(' | '), 'user', 'meta'); } catch (e) {}
     return J(env, request, { ok: true, name: pend.name });
   }
+  if (p === '/api/meta/instagram/disconnect') {
+    await env.CONNECT_KV.delete('igmeta:' + s.uh);
+    await env.CONNECT_KV.delete('igmetameta:' + s.uh);
+    return J(env, request, { ok: true });
+  }
   if (p === '/api/meta/instagram/accounts' || p === '/api/meta/instagram/publish') {
     if (!ready(env) || !env.META_IG_CONFIG_ID) return J(env, request, { error: 'not_configured' }, 503);
     const rec = await env.CONNECT_KV.get('igmeta:' + s.uh, 'json');

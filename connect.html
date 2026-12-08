@@ -397,7 +397,7 @@ layout();
   b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
     const r=await fetch(API+'/api/meta/instagram/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=j.error==='not_configured'?'الربط ينتظر إعداد Configuration الخاص بإنستقرام في ميتا.':'تعذر بدء الربط الآن.'; };
-  o.onclick=async()=>{ await fetch(API+'/api/meta/disconnect',{method:'POST',headers:H}); location.reload(); };
+  o.onclick=async()=>{ await fetch(API+'/api/meta/instagram/disconnect',{method:'POST',headers:H}); location.reload(); };
   (async()=>{ const c=q.get('c');
     if(q.get('meta')==='pending'&&c&&isIg){ history.replaceState(null,'',location.pathname);
       if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط إنستقرام.'; return; }
