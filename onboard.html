@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أول منشور — المسوق الذكي</title>
+<meta name="description" content="تحليل الحساب المربوط وتجهيز أول منشور بصورة لموافقة العميل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--panel2:#131d2e;--line:#1e2c44;--ink:#e8eef8;--muted:#8fa0ba;--blue:#2f7bff;--ok:#2fd27a;--warn:#f0b429;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;line-height:1.8}
+.top{background:linear-gradient(135deg,#05070b,#0d1524);padding:14px 18px;border-bottom:2px solid var(--blue)}.top .in{max-width:860px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top h1{font-size:18px;margin:0}.top a{color:var(--muted);font-size:13px;margin-right:auto}
+main{max-width:860px;margin:18px auto;padding:0 14px 34px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.steps{display:grid;gap:8px;margin-top:10px}.s{color:var(--muted);font-size:14px}.s.done{color:var(--ok)}.s.run{color:var(--warn)}.s.err{color:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.post{white-space:pre-wrap;background:var(--panel2);border-radius:14px;padding:14px;font-size:15px}.preview{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+button,a.btn{font:inherit;font-weight:800;border-radius:12px;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}button.g,a.g{background:none;border-color:var(--line);color:var(--ink)}button:disabled{opacity:.5}.note{color:var(--muted);font-size:13px}.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+ol{padding-right:22px}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted);font-size:12px;margin-inline-start:6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><h1>المسوق الذكي — أول منشور</h1><a href="calendar.html">التقويم</a><a href="connect.html">الربط</a></div></div>
+<main>
+<div class="card" id="startbox">
+  <b>تحليل الحساب وتجهيز أول اقتراح</b>
+  <p class="note">يقرأ المنصة اسم الحساب وبياناته العامة وآخر المنشورات المتاحة، ثم يجهز منشورًا واحدًا مع صورة. يصل الاقتراح إلى التقويم «بانتظار الموافقة» ولا يُنشر إلا بعد اعتمادك وضغط النشر.</p>
+  <div class="steps" id="steps"></div>
+</div>
+<div class="grid" id="result" style="display:none">
+  <div class="card"><b>الصورة المقترحة</b><img class="preview" id="img" alt="صورة المنشور المقترحة"></div>
+  <div class="card"><b>نص المنشور</b><div class="post" id="post"></div><p class="note" id="meta"></p><div style="margin-top:12px"><a class="btn" href="calendar.html">راجعه واعتمد في التقويم</a> <a class="g" href="connect.html">إدارة الربط</a></div></div>
+</div>
+<div class="card" id="linkhelp" style="display:none">
+  <b>إنستقرام غير مربوط بصفحة فيسبوك</b>
+  <p class="note">لا تستطيع المنصة ربط حساب إنستقرام موجود بصفحة فيسبوك نيابة عن العميل عبر API. اربطه من حساب العميل ثم افحص هنا مرة أخرى.</p>
+  <ol class="note">
+    <li>افتح Instagram وسجّل دخولك لحساب النشاط.</li>
+    <li>من الملف الشخصي افتح القائمة ☰ ثم Settings and activity ← Account type and tools، وتأكد أن الحساب Professional.</li>
+    <li>ارجع للملف الشخصي وافتح Edit profile.</li>
+    <li>افتح Page واختر صفحة فيسبوك الخاصة بالنشاط.</li>
+    <li>ارجع لهذه الصفحة واضغط «أعد الفحص».</li>
+  </ol>
+  <button id="retry">أعد الفحص</button>
+</div>
+</main>
+<script>
+const API='https://connect.itmamsa3.workers.dev', PROXY='https://gemini-proxy.itmamsa3.workers.dev';
+const $=i=>document.getElementById(i), TK=()=>localStorage.getItem('mt_session')||'';
+let uid=localStorage.getItem('mt_uid'); if(!uid){uid=crypto.randomUUID();localStorage.setItem('mt_uid',uid);}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEX=/^#[0-9a-fA-F]{6}$/;
+function step(id,txt,cls){let e=$('st-'+id);if(!e){e=document.createElement('div');e.id='st-'+id;$('steps').append(e);}e.className='s '+(cls||'');e.textContent=(cls==='done'?'✓ ':cls==='run'?'… ':cls==='err'?'✗ ':'')+txt;}
+async function call(path,body){const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+TK(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){location.href='signup.html';throw new Error('auth')}if(!r.ok){const e=new Error(j.error||r.status);e.payload=j;throw e}return j;}
+async function gen(prompt){
+  for(const m of ['gemini-3.5-flash-lite','gemini-3.8-flash']){
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+      const r=await fetch(PROXY+'/v1beta/models/'+m+':generateContent',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-mt-uid':uid},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:1800,responseMimeType:'application/json'}})});
+      clearTimeout(t);if(!r.ok)continue;const j=await r.json();const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join('')||'';if(txt)return txt;
+    }catch(e){}
+  }return '';
+}
+function parse(t){try{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1));}catch(e){return null}}
+function clean(o,account){
+  const p=o.palette||{},c=(k,d)=>HEX.test(p[k])?p[k]:d;
+  return {post:String(o.post||'').trim().slice(0,1800),headline:String(o.headline||account.name||'').trim().slice(0,70),sub:String(o.sub||'').trim().slice(0,130),palette:{primary:c('primary','#2f7bff'),secondary:c('secondary','#101827'),accent:c('accent','#d4af37'),bg:c('bg','#0b1f3a'),ink:c('ink','#ffffff')}};
+}
+function wrap(x,text,maxw){const words=String(text||'').split(/\s+/).filter(Boolean),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxw&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines;}
+async function makeImage(account,d){
+  try{await document.fonts.load('800 80px Cairo');}catch(e){}
+  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),p=d.palette;
+  const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,p.bg);g.addColorStop(1,p.secondary);x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.globalAlpha=.18;x.fillStyle=p.primary;x.beginPath();x.arc(880,160,330,0,7);x.fill();x.globalAlpha=.12;x.fillStyle=p.accent;x.beginPath();x.arc(140,930,310,0,7);x.fill();x.globalAlpha=1;
+  x.direction='rtl';x.textAlign='center';x.fillStyle=p.accent;x.font='700 38px Cairo, Tahoma, sans-serif';x.fillText(account.username?'@'+account.username:account.name,540,145);
+  x.fillStyle=p.ink;x.font='800 82px Cairo, Tahoma, sans-serif';wrap(x,d.headline,860).slice(0,3).forEach((l,i)=>x.fillText(l,540,390+i*96));
+  x.fillStyle=p.accent;x.fillRect(440,660,200,7);
+  x.globalAlpha=.92;x.fillStyle=p.ink;x.font='700 42px Cairo, Tahoma, sans-serif';wrap(x,d.sub,840).slice(0,3).forEach((l,i)=>x.fillText(l,540,750+i*60));
+  return c.toDataURL('image/png');
+}
+function showExisting(p){
+  $('result').style.display='grid';$('post').textContent=p.text;$('meta').innerHTML='الحالة: <b>'+esc(p.status==='pending'?'بانتظار الموافقة':p.status)+'</b> <span class="pill">المنصة: '+esc(p.platform==='instagram'?'إنستقرام':'فيسبوك')+'</span>';if(p.media_url)$('img').src=p.media_url;step('ready','يوجد اقتراح أول محفوظ من قبل، لم أكرره','done');
+}
+async function run(){
+  $('result').style.display='none';$('linkhelp').style.display='none';$('steps').replaceChildren();
+  if(!TK()){location.href='signup.html';return;}
+  step('ctx','أقرأ بيانات الحساب المربوط','run');
+  let ctx;try{ctx=await call('/api/brain/onboarding');}catch(e){
+    if(e.message==='instagram_not_linked_to_page'){step('ctx','وجدت صفحة بلا حساب إنستقرام مربوط','err');$('linkhelp').style.display='block';return;}
+    step('ctx',e.message==='not_linked'?'اربط فيسبوك أو إنستقرام أولًا':'تعذر قراءة الحساب: '+e.message,'err');return;
+  }
+  if(ctx.existing_post){showExisting(ctx.existing_post);return;}
+  const a=ctx.account, source=ctx.channel==='instagram'?'إنستقرام':'فيسبوك';
+  step('ctx','اكتمل التحليل: '+(a.username?'@'+a.username:a.name),'done');
+  step('gen','أكتب اقتراح منشور واحد من البيانات الحقيقية','run');
+  const prompt='أنت مسوق عربي. حلل بيانات هذا الحساب فقط ولا تخترع أسعارًا أو أرقامًا أو عروضًا أو ادعاءات. الحساب: '+JSON.stringify(a)+'\nآخر المنشورات المتاحة: '+JSON.stringify(ctx.samples||[])+'\nاكتب JSON فقط: {"post":"نص منشور عربي من 2 إلى 4 أسطر مع دعوة تواصل بلا رقم","headline":"عنوان قصير للصورة","sub":"سطر تعريفي قصير للصورة","palette":{"primary":"#hex","secondary":"#hex","accent":"#hex","bg":"#hex","ink":"#hex"}}. اجعل النص مناسبًا لـ'+source+' ولا تذكر أن الذكاء الاصطناعي كتبه.';
+  const d=clean(parse(await gen(prompt))||{},a);
+  if(!d.post){step('gen','تعذر توليد نص صالح، أعد المحاولة','err');return;}
+  step('gen','النص جاهز','done');step('img','أجهز صورة المنشور','run');
+  const data_url=await makeImage(a,d);$('img').src=data_url;$('post').textContent=d.post;step('img','الصورة جاهزة','done');
+  step('save','أرفع الصورة وأحفظ الاقتراح في التقويم','run');
+  const media=await call('/api/media/create',{data_url});
+  const created=await call('/api/posts/create',{platform:ctx.channel,text:d.post,media_url:media.media_url,source:'onboarding'});
+  await call('/api/posts/action',{id:created.post.id,action:'submit'});
+  fetch(API+'/api/event',{method:'POST',headers:{Authorization:'Bearer '+TK(),'Content-Type':'application/json'},body:JSON.stringify({type:'content_generated',count:1,detail:'onboarding_first_post'})}).catch(()=>{});
+  fetch(API+'/api/event',{method:'POST',headers:{Authorization:'Bearer '+TK(),'Content-Type':'application/json'},body:JSON.stringify({type:'design_created',count:1,detail:'onboarding_first_image'})}).catch(()=>{});
+  step('save','أرسل الاقتراح للموافقة؛ لم يُنشر شيء','done');$('meta').innerHTML='الحالة: <b>بانتظار موافقتك</b> <span class="pill">المنصة: '+esc(source)+'</span>';$('result').style.display='grid';
+}
+$('retry').onclick=run;run();
+</script>
+</body>
+</html>

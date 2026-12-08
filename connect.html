@@ -87,15 +87,15 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 
 <div class="card" data-name="انستقرام إنستقرام instagram ميتا" data-cat="social mkt" data-order="3">
 <div class="top"><span class="bd">API</span><div class="ic">📸</div><h3>إنستقرام<span class="chip soon">قيد التفعيل</span></h3></div>
-<p class="desc" id="igstat">الحساب والمحتوى، وجدولة المنشورات اليومية. نفعّل الربط الرسمي الآن عبر نفس تطبيق ميتا.</p>
+<p class="desc" id="igstat">الحساب والمحتوى، وجدولة المنشورات اليومية. بعد أول ربط يحلل الحساب ويقترح أول منشور بصورة للموافقة.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div id="igres"></div>
-<div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>صور وفيديوهات الحساب الاحترافي</li></ul><b>الشرط:</b> حساب Professional مربوط بصفحة فيسبوك.</div>
+<div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>صور وفيديوهات الحساب الاحترافي</li></ul><b>الشرط:</b> حساب Professional مربوط بصفحة فيسبوك. إن لم يكونا مربوطين، لا يمكن ربطهما عبر API؛ سنعرض خطوات الربط ونفحصها من داخل المنصة.</div>
 <div class="btns"><button id="igbtn">اربط</button><button id="igout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
 <div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4" id="c-fb">
 <div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">تجريبي</span></h3></div>
-<p class="desc" id="fbstat">ربط حسابك عبر تسجيل دخول ميتا الرسمي. حاليًا للحسابات المضافة كمطوّرين في التطبيق، والنشر على الصفحات ينتظر موافقة ميتا على الصلاحيات.</p>
+<p class="desc" id="fbstat">ربط حسابك عبر تسجيل دخول ميتا الرسمي. بعد أول ربط يحلل الحساب ويقترح أول منشور بصورة للموافقة.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
 <div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
@@ -374,13 +374,14 @@ layout();
     if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; if(j.needs_relink){ st.textContent+=' (ينتهي ربطك قريبًا، أعد الربط)'; b.textContent='أعد الربط'; } else b.style.display='none'; $('c-fb').classList.add('conn'); layout&&layout(); }
     else if(q&&msg[q]) st.textContent=msg[q]; }catch(e){} }
   b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
+    sessionStorage.setItem('mt_onboard','1');
     const r=await fetch(API+'/api/meta/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=msg.unavailable; };
   o.onclick=async()=>{ await fetch(API+'/api/meta/disconnect',{method:'POST',headers:H}); location.reload(); };
   (async()=>{ const c=new URLSearchParams(location.search).get('c');
     if(q==='pending'&&c&&!new URLSearchParams(location.search).get('ch')){ history.replaceState(null,'',location.pathname);
       if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط ميتا.'; return; }
-      try{ const r=await fetch(API+'/api/meta/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':msg.failed; return; } }catch(e){ st.textContent=msg.failed; return; } }
+      try{ const r=await fetch(API+'/api/meta/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':msg.failed; return; } if(sessionStorage.getItem('mt_onboard')){ sessionStorage.removeItem('mt_onboard'); location.href='onboard.html'; return; } }catch(e){ st.textContent=msg.failed; return; } }
     status(); })();
 })();
 
@@ -390,19 +391,20 @@ layout();
   const H={Authorization:'Bearer '+TK,'Content-Type':'application/json'};
   const st=$('igstat'), b=$('igbtn'), o=$('igout'), res=$('igres');
   const q=new URLSearchParams(location.search), isIg=q.get('ch')==='ig';
-  async function accounts(){ const r=await fetch(API+'/api/meta/instagram/accounts',{headers:H}); if(!r.ok) return; const j=await r.json(); if(j.accounts&&j.accounts.length){ res.innerHTML='<div class="res"><b>حسابات إنستقرام المتاحة:</b><ul>'+j.accounts.map(x=>'<li>@'+esc(x.username||x.id)+' — عبر صفحة '+esc(x.page_name)+'</li>').join('')+'</ul></div>'; } else res.innerHTML='<div class="res">لم يظهر حساب إنستقرام احترافي مربوط بصفحة مفوّضة بعد.</div>'; }
+  async function accounts(){ const r=await fetch(API+'/api/meta/instagram/accounts',{headers:H}); if(!r.ok) return; const j=await r.json(); if(j.accounts&&j.accounts.length){ res.innerHTML='<div class="res"><b>حسابات إنستقرام المتاحة:</b><ul>'+j.accounts.map(x=>'<li>@'+esc(x.username||x.id)+' — عبر صفحة '+esc(x.page_name)+'</li>').join('')+'</ul></div>'; } else { const pages=(j.unlinked_pages||[]).map(x=>x.name).filter(Boolean); res.innerHTML='<div class="res"><b>لم يظهر حساب إنستقرام مربوط بصفحة مفوّضة.</b><br>لا تستطيع المنصة ربط حساب إنستقرام موجود بصفحة فيسبوك عبر API. '+(pages.length?('الصفحات بلا إنستقرام مربوط: '+pages.map(esc).join('، ')+'. '):'')+'من Instagram: Edit profile ← Page ← اختر الصفحة، وتأكد أن الحساب Professional، ثم اضغط «افحص الربط مجددًا».<br><button id="igrecheck" class="ghost" style="margin-top:8px">افحص الربط مجددًا</button></div>'; const rb=document.getElementById('igrecheck'); rb&&(rb.onclick=()=>{res.textContent='جارٍ فحص الربط…';accounts();}); } }
   async function status(){ if(!TK) return; try{ const r=await fetch(API+'/api/meta/instagram/status',{headers:H}); if(!r.ok) return; const j=await r.json();
     if(j.configured){ const chip=st.closest('.card')&&st.closest('.card').querySelector('.chip.soon'); chip&&(chip.style.display='none'); }
     if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب ميتا: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; b.style.display='none'; const card=res.closest('.card'); card&&card.classList.add('conn'); accounts(); layout&&layout(); }
     else if(!j.configured) st.textContent='الربط الرسمي جاهز في المنصة وينتظر إعداد Configuration الخاص بإنستقرام في ميتا.'; }catch(e){} }
   b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
+    sessionStorage.setItem('mt_onboard','1');
     const r=await fetch(API+'/api/meta/instagram/start',{method:'POST',headers:H}); if(r.status===401){ localStorage.removeItem('mt_session'); location.href='signup.html'; return; }
     const j=await r.json().catch(()=>({})); if(j.url) location.href=j.url; else st.textContent=j.error==='not_configured'?'الربط ينتظر إعداد Configuration الخاص بإنستقرام في ميتا.':'تعذر بدء الربط الآن.'; };
   o.onclick=async()=>{ await fetch(API+'/api/meta/instagram/disconnect',{method:'POST',headers:H}); location.reload(); };
   (async()=>{ const c=q.get('c');
     if(q.get('meta')==='pending'&&c&&isIg){ history.replaceState(null,'',location.pathname);
       if(!TK){ st.textContent='سجّل الدخول لحسابك في المنصة ثم أعد ربط إنستقرام.'; return; }
-      try{ const r=await fetch(API+'/api/meta/instagram/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':'تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } st.textContent='تم ربط حساب ميتا لإنستقرام.'; }catch(e){ st.textContent='تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } }
+      try{ const r=await fetch(API+'/api/meta/instagram/finish',{method:'POST',headers:H,body:JSON.stringify({c})}); if(!r.ok){ st.textContent=r.status===403?'تعذر إكمال الربط: الجلسة لا تطابق من بدأ الربط. ابدأ من جديد.':'تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } st.textContent='تم ربط حساب ميتا لإنستقرام.'; if(sessionStorage.getItem('mt_onboard')){ sessionStorage.removeItem('mt_onboard'); location.href='onboard.html'; return; } }catch(e){ st.textContent='تعذر ربط إنستقرام، حاول مرة أخرى.'; return; } }
     status(); })();
 })();
 </script>

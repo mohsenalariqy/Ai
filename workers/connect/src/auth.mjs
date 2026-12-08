@@ -79,10 +79,10 @@ export async function handleAuth(request, env, url) {
     if (!raw.length || raw.length > 4 * 1024 * 1024) return J(env, request, { error: 'media_size' }, 400);
     const ext = m[1].toLowerCase().includes('png') ? '.png' : m[1].toLowerCase().includes('webp') ? '.webp' : '.jpg';
     const id = crypto.randomUUID();
-    await env.CONNECT_KV.put('media:' + id, raw, { expirationTtl: 86400, metadata: { type: m[1], uh: s.uh } });
+    await env.CONNECT_KV.put('media:' + id, raw, { expirationTtl: 7 * 86400, metadata: { type: m[1], uh: s.uh } });
     const media_url = new URL(request.url).origin + '/media/' + id + ext;
     await logEvent(env, s.uh, 'media_uploaded', ext.slice(1), 'user', 'calendar');
-    return J(env, request, { media_url, expires_at: Date.now() + 86400000 });
+    return J(env, request, { media_url, expires_at: Date.now() + 7 * 86400000 });
   }
   if (p === '/api/stats') {
     const s = await session(env, request);

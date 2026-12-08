@@ -58,7 +58,7 @@ export const ver = env => env.META_GRAPH_VERSION || 'v21.0'; // verify against t
 const cb = env => env.META_CALLBACK_URL || 'https://connect.itmamsa3.workers.dev/meta/callback';
 const stateKind = raw => { if (!raw) return null; try { const x = JSON.parse(raw); return x && x.uh ? x : { uh: raw, kind: 'fb' }; } catch (e) { return { uh: raw, kind: 'fb' }; } };
 
-async function listPages(env, user, uh) {
+export async function listPages(env, user, uh) {
   const g = 'https://graph.facebook.com/' + ver(env);
   const r = await fetch(g + '/me/accounts?fields=id,name&limit=100', { headers: { Authorization: 'Bearer ' + user } });
   if (!r.ok) {
@@ -150,7 +150,7 @@ export async function handleMeta(request, env, url) {
     let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
     const g = 'https://graph.facebook.com/' + ver(env);
     let pages; try { pages = await listPages(env, user, s.uh); } catch (e) { if (e.meta && e.meta.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
-    const accounts = [];
+    const accounts = [], unlinked_pages = [];
     for (const page of pages) {
       try {
         const r = await fetch(g + '/' + encodeURIComponent(page.id) + '?fields=instagram_business_account{id,username,name,profile_picture_url}', { headers: { Authorization: 'Bearer ' + user } });
@@ -158,9 +158,10 @@ export async function handleMeta(request, env, url) {
         const j = await r.json();
         const ig = j.instagram_business_account;
         if (ig && ig.id) accounts.push({ id: String(ig.id), username: ig.username || '', name: ig.name || '', page_id: String(page.id), page_name: page.name || '' });
+        else unlinked_pages.push({ id: String(page.id), name: page.name || '' });
       } catch (e) {}
     }
-    if (p === '/api/meta/instagram/accounts') { await logEvent(env, s.uh, 'instagram_accounts_listed', accounts.map(x => '@' + (x.username || x.id)).join(' | '), 'user', 'meta'); return J(env, request, { accounts }); }
+    if (p === '/api/meta/instagram/accounts') { await logEvent(env, s.uh, 'instagram_accounts_listed', accounts.map(x => '@' + (x.username || x.id)).join(' | ') || 'none', 'user', 'meta'); return J(env, request, { accounts, unlinked_pages }); }
     if (await limited(env, request, 'mip', 20)) return J(env, request, { error: 'rate' }, 429);
     let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
     const key = 'p:' + s.uh + ':' + String(b.id || '');

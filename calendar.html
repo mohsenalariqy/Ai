@@ -60,7 +60,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 <div class="row"><div><label for="pf">المنصة</label><select id="pf"><option value="instagram">إنستقرام</option><option value="facebook">فيسبوك</option><option value="tiktok">تيكتوك</option><option value="snapchat">سناب شات</option><option value="threads">Threads</option><option value="x">X</option><option value="linkedin">LinkedIn</option></select></div>
 <div><label for="pw">الموعد المقترح (اختياري)</label><input type="datetime-local" id="pw"></div></div>
 <label for="pt">النص</label><textarea id="pt" maxlength="2000" placeholder="اكتب نص المنشور"></textarea>
-<label for="pm">صورة المنشور (مطلوبة لإنستقرام)</label><input type="file" id="pm" accept="image/png,image/jpeg,image/webp"><div class="note" style="margin-top:6px">تُحفظ الصورة برابط مؤقت (24 ساعة) حتى تستطيع ميتا قراءتها وقت النشر فقط.</div>
+<label for="pm">صورة المنشور (مطلوبة لإنستقرام)</label><input type="file" id="pm" accept="image/png,image/jpeg,image/webp"><div class="note" style="margin-top:6px">تُحفظ الصورة برابط مؤقت (7 أيام) حتى تستطيع ميتا قراءتها وقت النشر فقط.</div>
 <div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div class="note" style="margin:10px 0 0"><b>للنشر الآن:</b> فيسبوك ينشر نصًا، وإنستقرام يحتاج صورة/فيديو. احفظ مسودة، ثم «قدّم للموافقة» ← «اعتمد» ← «انشر الآن». لا يُنشر شيء قبل تأكيدك الأخير.</div><div id="msg"></div></div>
 
 <div class="ap" id="ap">جارٍ تحميل إعداد النشر…</div>
@@ -114,7 +114,7 @@ function render(){
     if(p.media_url){const im=document.createElement('img');im.src=p.media_url;im.alt='وسائط المنشور';im.style.cssText='max-width:140px;max-height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:6px 0';tx.append(document.createElement('br'),im);}
     const a=document.createElement('div');a.className='act';
     const B=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;a.append(b);};
-    const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post)upsert(r.post);else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
+    const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post){upsert(r.post);if(action==='approve')await offerAuto(r.post);}else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
     if(p.status==='draft'){B('عدّل','g',()=>edit(p));B('قدّم للموافقة','',act('submit'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     if(AP&&AP.mode==='auto'&&['draft','pending','approved'].includes(p.status)&&p.platform==='facebook'&&p.when>Date.now())B('جدولة للنشر التلقائي','',act('schedule'));
     if(p.status==='draft'||p.status==='approved'){B('رابط واتساب متتبّع','g',async()=>{const n=prompt('رقم واتساب بالصيغة الدولية بدون + (مثال 966500000000):');if(!n||!/^[0-9]{8,15}$/.test(n.trim())){if(n)say('رقم غير صالح',1);return;}try{const l=await call('/api/brain/link',{url:'https://wa.me/'+n.trim(),post_id:p.id});const r=await call('/api/posts/update',{id:p.id,text:p.text+'\n'+l.url});upsert(r.post);say('أُضيف رابط متتبّع للمنشور');}catch(x){say('تعذر: '+x.message,1);}});}
@@ -131,6 +131,15 @@ function render(){
     if(p.status==='rejected'){B('أعده مسودة','g',act('reopen'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     c.append(m,tx,a);L.append(c);
   });
+}
+async function offerAuto(p){
+  if(!p||p.source!=='onboarding')return;
+  try{if(!AP)AP=await call('/api/autopilot/status');}catch(e){return;}
+  if(AP.consent)return;
+  if(p.platform!=='facebook'){say('اعتمدت أول منشور. النشر التلقائي في أوقات الذروة غير مفعّل لإنستقرام بعد؛ يبقى النشر بموافقتك وزر النشر.');return;}
+  const ends=new Date(AP.trial_ends).toLocaleDateString('ar',{dateStyle:'medium'});
+  if(!confirm('اعتمدت أول منشور. هل تريد النشر التلقائي للمنشورات العضوية على فيسبوك في أوقات الذروة؟ يبدأ بعد أسبوع التجربة ('+ends+') وبحد '+AP.cap+' منشورات يوميًا. الإعلانات المدفوعة تحتاج موافقة كل مرة، ويمكنك الإيقاف في أي وقت.'))return;
+  try{AP=await call('/api/autopilot/consent',{consent:true});renderAP();say('حُفظت موافقة النشر التلقائي لفيسبوك بعد أسبوع التجربة.');if(!AP.page_id)chooseDefaultPage();}catch(e){say('تعذر حفظ الموافقة: '+e.message,1);}
 }
 const PUBERR={not_linked:'اربط الحساب أولًا من صفحة اربط.',relink:'انتهت صلاحية الربط، أعد الربط من صفحة اربط.',pages_permission:'ميتا لم تمنح صلاحية قراءة الصفحات بعد لهذا الحساب.',page_token:'تعذر الحصول على إذن الصفحة.',publish_failed:'رفضت ميتا النشر.',container_failed:'رفضت ميتا تجهيز الوسائط.',container_not_ready:'لم تجهز الوسائط بعد، أعد المحاولة بعد قليل.',not_configured:'هذا الربط غير مفعّل بعد.',not_publishable:'هذا المنشور غير جاهز للنشر؛ إنستقرام يحتاج اعتمادًا وصورة.',needs_media:'إنستقرام يحتاج صورة أو فيديو.'};
 function targetName(x){return PG_TARGET==='instagram'?('@'+(x.username||x.id)+' — '+x.page_name):x.name;}

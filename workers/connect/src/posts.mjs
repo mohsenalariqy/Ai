@@ -83,7 +83,7 @@ export async function handlePosts(request, env, url) {
     const mediaUrl = String(b.media_url || '').trim();
     if (mediaUrl && !/^https:\/\//i.test(mediaUrl)) return J(env, request, { error: 'media_url' }, 400);
     const id = Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(3))).map(x => x.toString(16).padStart(2, '0')).join('');
-    const post = { id, platform: b.platform, text, when: b.when ? Number(b.when) : null, media_url: mediaUrl || null, kind: 'organic', status: 'draft', created: Date.now(), updated: Date.now() };
+    const post = { id, platform: b.platform, text, when: b.when ? Number(b.when) : null, media_url: mediaUrl || null, kind: 'organic', source: b.source === 'onboarding' ? 'onboarding' : undefined, status: 'draft', created: Date.now(), updated: Date.now() };
     await env.CONNECT_KV.put(key(id), JSON.stringify(post));
     await logEvent(env, s.uh, 'post_drafted', b.platform);
     return J(env, request, { post });

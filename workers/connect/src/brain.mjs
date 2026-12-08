@@ -2,7 +2,7 @@
 // Everything here is organic-only and read-only toward the platforms except what autopilot already does (publish scheduled organic posts).
 import { J, session } from './auth.mjs';
 import { logEvent, publishMode, DAILY_AUTO_CAP } from './posts.mjs';
-import { dec, ready, ver } from './meta.mjs';
+import { dec, ready, ver, listPages } from './meta.mjs';
 
 const OFFSET = 3 * 3600e3; // Asia/Aden
 export const dayKey = t => new Date(t + OFFSET).toISOString().slice(0, 10);
@@ -171,10 +171,55 @@ export async function runDaily(env, now = Date.now()) {
   return { users };
 }
 
+
+async function tokenFor(env, uh, kind) {
+  const rec = await env.CONNECT_KV.get((kind === 'ig' ? 'igmeta:' : 'meta:') + uh, 'json');
+  if (!rec) return null;
+  try { return JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return null; }
+}
+async function graphJson(g, path, token) {
+  const r = await fetch(g + path, { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) return null;
+  return r.json().catch(() => null);
+}
+// First-client onboarding context: real linked account/page data and recent captions only. No tokens or invented metrics.
+async function onboardingContext(env, uh) {
+  const g = 'https://graph.facebook.com/' + ver(env);
+  const igTok = await tokenFor(env, uh, 'ig');
+  if (igTok) {
+    let pages = []; try { pages = await listPages(env, igTok, uh); } catch (e) {}
+    for (const page of pages) {
+      const pj = await graphJson(g, '/' + encodeURIComponent(page.id) + '?fields=instagram_business_account{id,username,name,biography,followers_count,media_count}', igTok);
+      const ig = pj && pj.instagram_business_account;
+      if (!ig || !ig.id) continue;
+      const mj = await graphJson(g, '/' + encodeURIComponent(ig.id) + '/media?fields=caption,media_type,timestamp&limit=5', igTok);
+      return { channel: 'instagram', account: { name: ig.name || '', username: ig.username || '', biography: ig.biography || '', followers_count: ig.followers_count ?? null, media_count: ig.media_count ?? null, page_name: page.name || '' }, samples: ((mj && mj.data) || []).map(x => ({ caption: String(x.caption || '').slice(0, 500), media_type: x.media_type || '', timestamp: x.timestamp || '' })) };
+    }
+    return { channel: 'instagram', account: null, samples: [], unlinked: true, pages: pages.map(x => ({ id: x.id, name: x.name })) };
+  }
+  const fbTok = await tokenFor(env, uh, 'fb');
+  if (!fbTok) return null;
+  let pages = []; try { pages = await listPages(env, fbTok, uh); } catch (e) { return { channel: 'facebook', account: null, samples: [], error: 'pages_permission' }; }
+  const page = pages[0];
+  if (!page) return { channel: 'facebook', account: null, samples: [] };
+  const info = await graphJson(g, '/' + encodeURIComponent(page.id) + '?fields=name,about,category,website,fan_count', fbTok);
+  const posts = await graphJson(g, '/' + encodeURIComponent(page.id) + '/posts?fields=message,created_time&limit=5', fbTok);
+  return { channel: 'facebook', account: { name: (info && info.name) || page.name || '', about: (info && info.about) || '', category: (info && info.category) || '', website: (info && info.website) || '', fan_count: info && info.fan_count != null ? info.fan_count : null }, samples: ((posts && posts.data) || []).map(x => ({ caption: String(x.message || '').slice(0, 500), timestamp: x.created_time || '' })) };
+}
+
 export async function handleBrain(request, env, url) {
   const s = await session(env, request);
   if (!s) return J(env, request, { error: 'auth' }, 401);
   const p = url.pathname, now = Date.now();
+  if (p === '/api/brain/onboarding') {
+    const posts = (await listJson(env, 'p:' + s.uh + ':')).map(x => x[1]);
+    const existing = posts.find(x => x.source === 'onboarding' && x.status !== 'rejected') || null;
+    const ctx = await onboardingContext(env, s.uh);
+    if (!ctx) return J(env, request, { error: 'not_linked' }, 409);
+    if (ctx.unlinked) return J(env, request, { error: 'instagram_not_linked_to_page', pages: ctx.pages || [] }, 409);
+    if (!ctx.account) return J(env, request, { error: 'no_account_data', channel: ctx.channel }, 409);
+    return J(env, request, { ...ctx, existing_post: existing });
+  }
   if (p === '/api/brain/review') {
     const r = await env.CONNECT_KV.get('rv:' + s.uh + ':latest', 'json');
     return J(env, request, r || { ts: null, linked: false, problems: [], opportunities: [], learned: { enough: false, n: 0, need: MIN_SAMPLES }, decisions: [], posts_total: 0 });
