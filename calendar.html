@@ -56,7 +56,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 <div class="row"><div><label for="pf">المنصة</label><select id="pf"><option value="instagram">إنستقرام</option><option value="facebook">فيسبوك</option><option value="tiktok">تيكتوك</option><option value="snapchat">سناب شات</option><option value="threads">Threads</option><option value="x">X</option><option value="linkedin">LinkedIn</option></select></div>
 <div><label for="pw">الموعد المقترح (اختياري)</label><input type="datetime-local" id="pw"></div></div>
 <label for="pt">النص</label><textarea id="pt" maxlength="2000" placeholder="اكتب نص المنشور"></textarea>
-<div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div id="msg"></div></div>
+<div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div class="note" style="margin:10px 0 0"><b>للنشر الآن على فيسبوك:</b> اختر «فيسبوك»، اكتب النص، ثم احفظ كمسودة. بعدها تظهر أزرار البطاقة بالترتيب: «قدّم للموافقة» ← «اعتمد» ← «انشر الآن على فيسبوك». لا يُنشر شيء قبل تأكيدك الأخير.</div><div id="msg"></div></div>
 
 <div class="ap" id="ap">جارٍ تحميل إعداد النشر…</div>
 <div class="ap" id="br">جارٍ تحميل النتائج…</div>
@@ -87,7 +87,7 @@ function render(){
   $('tabs').replaceChildren(...T.map(([k,t])=>{const b=document.createElement('button');b.className='tab'+(tab===k?' on':'');b.textContent=t;b.onclick=()=>{tab=k;render();};return b;}));
   const vis=posts.filter(p=>tab==='all'||p.status===tab);
   const L=$('list'); L.replaceChildren();
-  if(!vis.length){const d=document.createElement('div');d.className='empty';d.textContent=posts.length?'لا منشورات في هذا التبويب.':'لا منشورات بعد. أضف أول مسودة من الأعلى.';L.append(d);return;}
+  if(!vis.length){const d=document.createElement('div');d.className='empty';d.textContent=posts.length?'لا منشورات في هذا التبويب.':'لا منشورات بعد. للنشر الآن: احفظ مسودة فيسبوك، ثم قدّمها، اعتمدها، واضغط «انشر الآن على فيسبوك».';if(!posts.length){const b=document.createElement('button');b.textContent='ابدأ منشور فيسبوك';b.style.marginTop='12px';b.onclick=()=>{$('pf').value='facebook';window.scrollTo({top:0,behavior:'smooth'});$('pt').focus();};d.append(document.createElement('br'),b);}L.append(d);return;}
   vis.forEach(p=>{
     const c=document.createElement('div');c.className='post';
     const m=document.createElement('div');m.className='meta';
