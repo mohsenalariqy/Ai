@@ -192,7 +192,7 @@ export async function handleMeta(request, env, url) {
     const pub = await fetch(g + '/' + encodeURIComponent(acct.id) + '/media_publish', { method: 'POST', headers: { Authorization: 'Bearer ' + user, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ creation_id: cj.id }) });
     const out = await pub.json().catch(() => ({}));
     if (!pub.ok || !out.id) { await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'approved' })); return J(env, request, { error: 'publish_failed', code: out.error && out.error.code, message: out.error && out.error.message }, 502); }
-    const done = { ...post, status: 'published', remote_id: out.id, page: '@' + (acct.username || acct.id), media_url: mediaUrl, published_at: Date.now(), updated: Date.now() };
+    const done = { ...post, status: 'published', remote_id: out.id, page: '@' + (acct.username || acct.id), page_id: acct.id, media_url: mediaUrl, published_at: Date.now(), updated: Date.now() };
     await env.CONNECT_KV.put(key, JSON.stringify(done));
     await logEvent(env, s.uh, 'post_published', 'instagram');
     return J(env, request, { post: done });
@@ -228,7 +228,7 @@ export async function handleMeta(request, env, url) {
     const pub = await fetch(g + '/' + page.id + '/feed', { method: 'POST', headers: { Authorization: 'Bearer ' + ptok, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ message: post.text }) });
     const out = await pub.json().catch(() => ({}));
     if (!pub.ok || !out.id) { await env.CONNECT_KV.put(key, JSON.stringify({ ...post, status: 'approved' })); return J(env, request, { error: 'publish_failed', code: out.error && out.error.code }, 502); }
-    const done = { ...post, status: 'published', remote_id: out.id, page: page.name, published_at: Date.now(), updated: Date.now() };
+    const done = { ...post, status: 'published', remote_id: out.id, page: page.name, page_id: page.id, published_at: Date.now(), updated: Date.now() };
     await env.CONNECT_KV.put(key, JSON.stringify(done));
     await logEvent(env, s.uh, 'post_published', 'facebook');
     return J(env, request, { post: done });
