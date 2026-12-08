@@ -84,7 +84,8 @@ const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem('mt_session')||'';
 const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
 const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',scheduled:'مجدول للنشر التلقائي',publishing:'قيد النشر',rejected:'مرفوض',published:'منشور'};
-let posts=[],tab='all',AP=null,PAGES=[],PG=null,PG_MODE='publish',PG_PAGE='',PG_TARGET='facebook';
+const wantedPost=new URLSearchParams(location.search).get('post');
+let posts=[],tab=new URLSearchParams(location.search).get('tab')||'all',AP=null,PAGES=[],PG=null,PG_MODE='publish',PG_PAGE='',PG_TARGET='facebook';
 const AN={paused_by_user:'أوقفت النشر التلقائي',consent_revoked:'ألغيت الموافقة',not_linked:'فيسبوك غير مربوط',choose_page:'لم تختر صفحة للنشر التلقائي',page_token:'تعذر الوصول للصفحة',publish_failed_190:'انتهت صلاحية الربط',uncertain_check_page:'تعذر التأكد هل نُشر، افحص الصفحة قبل إعادة المحاولة'};
 async function call(path,body){
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -104,7 +105,7 @@ function render(){
   const L=$('list'); L.replaceChildren();
   if(!vis.length){const d=document.createElement('div');d.className='empty';d.textContent=posts.length?'لا منشورات في هذا التبويب.':'لا منشورات بعد. للنشر الآن: احفظ مسودة فيسبوك، ثم قدّمها، اعتمدها، واضغط «انشر الآن على فيسبوك».';if(!posts.length){const b=document.createElement('button');b.textContent='ابدأ منشور فيسبوك';b.style.marginTop='12px';b.onclick=()=>{$('pf').value='facebook';window.scrollTo({top:0,behavior:'smooth'});$('pt').focus();};d.append(document.createElement('br'),b);}L.append(d);return;}
   vis.forEach(p=>{
-    const c=document.createElement('div');c.className='post';
+    const c=document.createElement('div');c.className='post';c.id='post-'+p.id;
     const m=document.createElement('div');m.className='meta';
     const st=document.createElement('span');st.className='st '+p.status;st.textContent=SN[p.status];
     const pl=document.createElement('span');pl.textContent=PN[p.platform]||p.platform;
@@ -131,6 +132,7 @@ function render(){
     if(p.status==='rejected'){B('أعده مسودة','g',act('reopen'));B('احذف','bad',()=>{if(confirm('حذف هذا المنشور؟'))act('delete')();});}
     c.append(m,tx,a);L.append(c);
   });
+  if(wantedPost){const el=document.getElementById('post-'+CSS.escape(wantedPost));if(el){el.style.borderColor='var(--gold)';el.style.boxShadow='0 0 0 2px rgba(199,161,91,.25)';setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),80)}}
 }
 async function offerAuto(p){
   if(!p||p.source!=='onboarding')return;

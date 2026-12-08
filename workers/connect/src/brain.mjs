@@ -183,10 +183,19 @@ async function graphJson(g, path, token) {
   return r.json().catch(() => null);
 }
 // First-client onboarding context: real linked account/page data and recent captions only. No tokens or invented metrics.
-async function onboardingContext(env, uh) {
+async function onboardingContext(env, uh, want) {
   const g = 'https://graph.facebook.com/' + ver(env);
+  const fbTok = await tokenFor(env, uh, 'fb');
+  if (fbTok && want !== 'instagram') {
+    let pages = []; try { pages = await listPages(env, fbTok, uh); } catch (e) { return { channel: 'facebook', account: null, samples: [], error: 'pages_permission' }; }
+    const page = pages[0];
+    if (!page) return { channel: 'facebook', account: null, samples: [] };
+    const info = await graphJson(g, '/' + encodeURIComponent(page.id) + '?fields=name,about,category,website,fan_count', fbTok);
+    const posts = await graphJson(g, '/' + encodeURIComponent(page.id) + '/posts?fields=message,created_time&limit=5', fbTok);
+    return { channel: 'facebook', account: { name: (info && info.name) || page.name || '', about: (info && info.about) || '', category: (info && info.category) || '', website: (info && info.website) || '', fan_count: info && info.fan_count != null ? info.fan_count : null }, samples: ((posts && posts.data) || []).map(x => ({ caption: String(x.message || '').slice(0, 500), timestamp: x.created_time || '' })) };
+  }
   const igTok = await tokenFor(env, uh, 'ig');
-  if (igTok) {
+  if (igTok && want !== 'facebook') {
     let pages = []; try { pages = await listPages(env, igTok, uh); } catch (e) {}
     for (const page of pages) {
       const pj = await graphJson(g, '/' + encodeURIComponent(page.id) + '?fields=instagram_business_account{id,username,name,biography,followers_count,media_count}', igTok);
@@ -197,14 +206,7 @@ async function onboardingContext(env, uh) {
     }
     return { channel: 'instagram', account: null, samples: [], unlinked: true, pages: pages.map(x => ({ id: x.id, name: x.name })) };
   }
-  const fbTok = await tokenFor(env, uh, 'fb');
-  if (!fbTok) return null;
-  let pages = []; try { pages = await listPages(env, fbTok, uh); } catch (e) { return { channel: 'facebook', account: null, samples: [], error: 'pages_permission' }; }
-  const page = pages[0];
-  if (!page) return { channel: 'facebook', account: null, samples: [] };
-  const info = await graphJson(g, '/' + encodeURIComponent(page.id) + '?fields=name,about,category,website,fan_count', fbTok);
-  const posts = await graphJson(g, '/' + encodeURIComponent(page.id) + '/posts?fields=message,created_time&limit=5', fbTok);
-  return { channel: 'facebook', account: { name: (info && info.name) || page.name || '', about: (info && info.about) || '', category: (info && info.category) || '', website: (info && info.website) || '', fan_count: info && info.fan_count != null ? info.fan_count : null }, samples: ((posts && posts.data) || []).map(x => ({ caption: String(x.message || '').slice(0, 500), timestamp: x.created_time || '' })) };
+  return null;
 }
 
 export async function handleBrain(request, env, url) {
@@ -213,11 +215,12 @@ export async function handleBrain(request, env, url) {
   const p = url.pathname, now = Date.now();
   if (p === '/api/brain/onboarding') {
     const posts = (await listJson(env, 'p:' + s.uh + ':')).map(x => x[1]);
-    const existing = posts.find(x => x.source === 'onboarding' && x.status !== 'rejected') || null;
-    const ctx = await onboardingContext(env, s.uh);
+    const want = ['facebook', 'instagram'].includes(url.searchParams.get('channel')) ? url.searchParams.get('channel') : null;
+    const ctx = await onboardingContext(env, s.uh, want);
     if (!ctx) return J(env, request, { error: 'not_linked' }, 409);
     if (ctx.unlinked) return J(env, request, { error: 'instagram_not_linked_to_page', pages: ctx.pages || [] }, 409);
     if (!ctx.account) return J(env, request, { error: 'no_account_data', channel: ctx.channel }, 409);
+    const existing = posts.find(x => x.source === 'onboarding' && x.platform === ctx.channel && x.status !== 'rejected') || null;
     return J(env, request, { ...ctx, existing_post: existing });
   }
   if (p === '/api/brain/review') {
