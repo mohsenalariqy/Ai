@@ -1,4 +1,4 @@
-import { handlePosts } from './posts.mjs';
+import { handlePosts, logEvent } from './posts.mjs';
 import { handleMeta, wipeMeta } from './meta.mjs';
 import { handleSecrets } from './secrets.mjs';
 import { handleIdentity } from './identity.mjs';
@@ -65,6 +65,22 @@ export async function handleAuth(request, env, url) {
     const ts = Date.now();
     await env.CONNECT_KV.put('a:' + s.uh + ':' + String(ts).padStart(14, '0') + ':' + hex(crypto.getRandomValues(new Uint8Array(3))), JSON.stringify({ ts, type: b.type, count: n, actor: 'user_tool', source: 'client_tool', detail: String(b.detail || '').slice(0, 120) }));
     return J(env, request, { ok: true });
+  }
+  if (p === '/api/media/create' && request.method === 'POST') {
+    const s = await session(env, request);
+    if (!s) return J(env, request, { error: 'auth' }, 401);
+    if (await limited(env, request, 'media', 30)) return J(env, request, { error: 'rate' }, 429);
+    let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
+    const m = String(b.data_url || '').match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/i);
+    if (!m) return J(env, request, { error: 'media_type' }, 400);
+    const raw = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    if (!raw.length || raw.length > 4 * 1024 * 1024) return J(env, request, { error: 'media_size' }, 400);
+    const ext = m[1].toLowerCase().includes('png') ? '.png' : m[1].toLowerCase().includes('webp') ? '.webp' : '.jpg';
+    const id = crypto.randomUUID();
+    await env.CONNECT_KV.put('media:' + id, raw, { expirationTtl: 86400, metadata: { type: m[1], uh: s.uh } });
+    const media_url = new URL(request.url).origin + '/media/' + id + ext;
+    await logEvent(env, s.uh, 'media_uploaded', ext.slice(1), 'user', 'calendar');
+    return J(env, request, { media_url, expires_at: Date.now() + 86400000 });
   }
   if (p === '/api/stats') {
     const s = await session(env, request);

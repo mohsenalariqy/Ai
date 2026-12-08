@@ -60,7 +60,8 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 <div class="row"><div><label for="pf">المنصة</label><select id="pf"><option value="instagram">إنستقرام</option><option value="facebook">فيسبوك</option><option value="tiktok">تيكتوك</option><option value="snapchat">سناب شات</option><option value="threads">Threads</option><option value="x">X</option><option value="linkedin">LinkedIn</option></select></div>
 <div><label for="pw">الموعد المقترح (اختياري)</label><input type="datetime-local" id="pw"></div></div>
 <label for="pt">النص</label><textarea id="pt" maxlength="2000" placeholder="اكتب نص المنشور"></textarea>
-<div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div class="note" style="margin:10px 0 0"><b>للنشر الآن على فيسبوك:</b> اختر «فيسبوك»، اكتب النص، ثم احفظ كمسودة. بعدها تظهر أزرار البطاقة بالترتيب: «قدّم للموافقة» ← «اعتمد» ← «انشر الآن على فيسبوك». لا يُنشر شيء قبل تأكيدك الأخير.</div><div id="msg"></div></div>
+<label for="pm">صورة المنشور (مطلوبة لإنستقرام)</label><input type="file" id="pm" accept="image/png,image/jpeg,image/webp"><div class="note" style="margin-top:6px">تُحفظ الصورة برابط مؤقت (24 ساعة) حتى تستطيع ميتا قراءتها وقت النشر فقط.</div>
+<div style="margin-top:10px"><button id="add">احفظ كمسودة</button></div><div class="note" style="margin:10px 0 0"><b>للنشر الآن:</b> فيسبوك ينشر نصًا، وإنستقرام يحتاج صورة/فيديو. احفظ مسودة، ثم «قدّم للموافقة» ← «اعتمد» ← «انشر الآن». لا يُنشر شيء قبل تأكيدك الأخير.</div><div id="msg"></div></div>
 
 <div class="ap" id="ap">جارٍ تحميل إعداد النشر…</div>
 <div class="ap" id="br">جارٍ تحميل النتائج…</div>
@@ -83,7 +84,7 @@ const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem('mt_session')||'';
 const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
 const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',scheduled:'مجدول للنشر التلقائي',publishing:'قيد النشر',rejected:'مرفوض',published:'منشور'};
-let posts=[],tab='all',AP=null,PAGES=[],PG=null,PG_MODE='publish',PG_PAGE='';
+let posts=[],tab='all',AP=null,PAGES=[],PG=null,PG_MODE='publish',PG_PAGE='',PG_TARGET='facebook';
 const AN={paused_by_user:'أوقفت النشر التلقائي',consent_revoked:'ألغيت الموافقة',not_linked:'فيسبوك غير مربوط',choose_page:'لم تختر صفحة للنشر التلقائي',page_token:'تعذر الوصول للصفحة',publish_failed_190:'انتهت صلاحية الربط',uncertain_check_page:'تعذر التأكد هل نُشر، افحص الصفحة قبل إعادة المحاولة'};
 async function call(path,body){
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -110,6 +111,7 @@ function render(){
     const wh=document.createElement('span');wh.textContent=fmt(p.when);
     m.append(st,pl,wh);
     const tx=document.createElement('div');tx.className='txt';tx.textContent=p.text;
+    if(p.media_url){const im=document.createElement('img');im.src=p.media_url;im.alt='وسائط المنشور';im.style.cssText='max-width:140px;max-height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:6px 0';tx.append(document.createElement('br'),im);}
     const a=document.createElement('div');a.className='act';
     const B=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;a.append(b);};
     const act=(action)=>async()=>{try{const r=await call('/api/posts/action',{id:p.id,action});if(r.post)upsert(r.post);else{posts=posts.filter(x=>x.id!==p.id);render();}}catch(e){say('تعذر التنفيذ: '+e.message,1);}};
@@ -120,6 +122,8 @@ function render(){
     if(p.status==='pending'){B('اعتمد','ok',act('approve'));B('ارفض','bad',act('reject'));B('أعده مسودة','g',act('reopen'));}
     if(p.status==='approved'){
       if(p.platform==='facebook')B('انشر الآن على فيسبوك','ok',()=>publish(p));
+      if(p.platform==='instagram'&&p.media_url)B('انشر الآن على إنستقرام','ok',()=>publish(p));
+      if(p.platform==='instagram'&&!p.media_url)B('أضف صورة لإنستقرام','g',()=>attachMedia(p));
       B('أعده مسودة للتعديل','g',act('reopen'));}
     if(p.status==='published'){const n=document.createElement('span');n.textContent=p.auto?'نشره الوكيل تلقائيًا':'نُشر على صفحة: '+(p.page||'');a.append(n);}
     if(p.decided_by==='agent'){const n=document.createElement('span');n.textContent='قرار الوكيل: '+(p.decision_reason||'');a.append(n);}
@@ -128,47 +132,51 @@ function render(){
     c.append(m,tx,a);L.append(c);
   });
 }
-const PUBERR={not_linked:'اربط حساب فيسبوك أولًا من صفحة اربط.',relink:'انتهت صلاحية الربط، أعد ربط فيسبوك من صفحة اربط.',pages_permission:'ميتا لم تمنح صلاحية قراءة الصفحات بعد لهذا الحساب.',page_token:'تعذر الحصول على إذن الصفحة.',publish_failed:'رفضت ميتا النشر.',not_configured:'ربط ميتا غير مفعّل.',not_publishable:'هذا المنشور غير معتمد للنشر.'};
-function pageName(id){const p=PAGES.find(x=>x.id===id);return p?p.name:'';}
+const PUBERR={not_linked:'اربط الحساب أولًا من صفحة اربط.',relink:'انتهت صلاحية الربط، أعد الربط من صفحة اربط.',pages_permission:'ميتا لم تمنح صلاحية قراءة الصفحات بعد لهذا الحساب.',page_token:'تعذر الحصول على إذن الصفحة.',publish_failed:'رفضت ميتا النشر.',container_failed:'رفضت ميتا تجهيز الوسائط.',container_not_ready:'لم تجهز الوسائط بعد، أعد المحاولة بعد قليل.',not_configured:'هذا الربط غير مفعّل بعد.',not_publishable:'هذا المنشور غير جاهز للنشر؛ إنستقرام يحتاج اعتمادًا وصورة.',needs_media:'إنستقرام يحتاج صورة أو فيديو.'};
+function targetName(x){return PG_TARGET==='instagram'?('@'+(x.username||x.id)+' — '+x.page_name):x.name;}
+function pageName(id){const p=PAGES.find(x=>x.id===id);return p?targetName(p):'';}
 function pgSay(t,bad){const m=$('pgmsg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)';}
-function closePG(){$('pg').hidden=true;PG=null;PG_PAGE='';pgSay('');}
+function closePG(){$('pg').hidden=true;PG=null;PG_PAGE='';PG_TARGET='facebook';pgSay('');}
 function renderPG(){
-  $('pgtitle').textContent=PG_MODE==='publish'?'اختر صفحة فيسبوك لهذا المنشور':'اختر الصفحة الافتراضية لهذا الربط';
+  const ig=PG_TARGET==='instagram';
+  $('pgtitle').textContent=PG_MODE==='publish'?(ig?'اختر حساب إنستقرام لهذا المنشور':'اختر صفحة فيسبوك لهذا المنشور'):'اختر الصفحة الافتراضية لهذا الربط';
   const def=AP&&AP.page_id?pageName(AP.page_id):'';
-  $('pgnote').textContent=PG_MODE==='publish'?(def?'الصفحة الافتراضية محددة مسبقًا، ويمكنك تغييرها لهذا المنشور.':'اختر الصفحة بالاسم قبل النشر؛ لن يُنشر شيء قبل ضغط زر النشر هنا.'):'ستُقترح هذه الصفحة عند كل نشر أو جدولة تلقائية، ويمكنك تغييرها لأي منشور قبل النشر.';
+  $('pgnote').textContent=ig?'اختر حساب إنستقرام الاحترافي المربوط بالصفحة الصحيحة؛ لن يُنشر شيء قبل ضغط زر النشر هنا.':(PG_MODE==='publish'?(def?'الصفحة الافتراضية محددة مسبقًا، ويمكنك تغييرها لهذا المنشور.':'اختر الصفحة بالاسم قبل النشر؛ لن يُنشر شيء قبل ضغط زر النشر هنا.'):'ستُقترح هذه الصفحة عند كل نشر أو جدولة تلقائية، ويمكنك تغييرها لأي منشور قبل النشر.');
   const pv=$('pgpost'); if(PG_MODE==='publish'&&PG){pv.hidden=false;pv.textContent=PG.text;} else pv.hidden=true;
   const L=$('pglist');L.replaceChildren();
-  PAGES.forEach(pg=>{const b=document.createElement('button');b.type='button';b.className='pageopt'+(pg.id===PG_PAGE?' sel':'');const d=document.createElement('span');d.className='dot';d.textContent=pg.id===PG_PAGE?'✓':'';const n=document.createElement('span');n.textContent=pg.name;b.append(d,n);b.onclick=()=>{PG_PAGE=pg.id;pgSay('');renderPG();};L.append(b);});
+  PAGES.forEach(pg=>{const b=document.createElement('button');b.type='button';b.className='pageopt'+(pg.id===PG_PAGE?' sel':'');const d=document.createElement('span');d.className='dot';d.textContent=pg.id===PG_PAGE?'✓':'';const n=document.createElement('span');n.textContent=targetName(pg);b.append(d,n);b.onclick=()=>{PG_PAGE=pg.id;pgSay('');renderPG();};L.append(b);});
   const sel=pageName(PG_PAGE);
-  const pub=$('pgpublish');pub.hidden=PG_MODE!=='publish';pub.disabled=!sel;pub.textContent=sel?('انشر الآن على «'+sel+'»'):'انشر الآن على الصفحة المختارة';
-  const df=$('pgdefault');df.disabled=!sel;df.textContent=PG_MODE==='publish'?'احفظها كصفحة افتراضية للربط':'احفظ الصفحة الافتراضية';
+  const pub=$('pgpublish');pub.hidden=PG_MODE!=='publish';pub.disabled=!sel;pub.textContent=sel?('انشر الآن على «'+sel+'»'):'انشر الآن على المختار';
+  const df=$('pgdefault');df.hidden=ig;df.disabled=!sel;df.textContent=PG_MODE==='publish'?'احفظها كصفحة افتراضية للربط':'احفظ الصفحة الافتراضية';
 }
-async function fetchPages(){PAGES=(await call('/api/meta/pages')).pages||[];return PAGES;}
-function openPG(p,mode){PG=p;PG_MODE=mode;PG_PAGE=(AP&&AP.page_id&&PAGES.some(x=>x.id===AP.page_id))?AP.page_id:'';$('pg').hidden=false;renderPG();}
-function openPGLoading(p,mode){
-  PG=p;PG_MODE=mode;PG_PAGE='';$('pg').hidden=false;$('pgtitle').textContent=mode==='publish'?'اختر صفحة فيسبوك لهذا المنشور':'اختر الصفحة الافتراضية لهذا الربط';
-  $('pgnote').textContent='جارٍ جلب صفحات فيسبوك…';$('pgpost').hidden=true;$('pglist').replaceChildren();$('pgpublish').disabled=true;$('pgdefault').disabled=true;pgSay('');
+async function fetchTargets(target){PAGES=target==='instagram'?((await call('/api/meta/instagram/accounts')).accounts||[]):((await call('/api/meta/pages')).pages||[]);return PAGES;}
+function openPG(p,mode,target){PG=p;PG_MODE=mode;PG_TARGET=target||'facebook';PG_PAGE=(!target&&AP&&AP.page_id&&PAGES.some(x=>x.id===AP.page_id))?AP.page_id:'';$('pg').hidden=false;renderPG();}
+function openPGLoading(p,mode,target){
+  PG=p;PG_MODE=mode;PG_TARGET=target||'facebook';PG_PAGE='';$('pg').hidden=false;$('pgtitle').textContent=target==='instagram'?'اختر حساب إنستقرام لهذا المنشور':(mode==='publish'?'اختر صفحة فيسبوك لهذا المنشور':'اختر الصفحة الافتراضية لهذا الربط');
+  $('pgnote').textContent=target==='instagram'?'جارٍ جلب حسابات إنستقرام…':'جارٍ جلب صفحات فيسبوك…';$('pgpost').hidden=true;$('pglist').replaceChildren();$('pgpublish').disabled=true;$('pgdefault').disabled=true;pgSay('');
 }
 async function chooseDefaultPage(){
-  openPGLoading(null,'default');
-  try{const pg=await fetchPages();if(!pg.length){pgSay('لا توجد صفحات في حسابك.',1);return;}openPG(null,'default');}
+  openPGLoading(null,'default','facebook');
+  try{const pg=await fetchTargets('facebook');if(!pg.length){pgSay('لا توجد صفحات في حسابك.',1);return;}openPG(null,'default','facebook');}
   catch(e){pgSay(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
 }
 async function publish(p){
-  openPGLoading(p,'publish');
-  try{const pg=await fetchPages();if(!pg.length){pgSay('لا توجد صفحات في حسابك.',1);return;}openPG(p,'publish');}
-  catch(e){pgSay(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
+  const target=p.platform==='instagram'?'instagram':'facebook';
+  if(target==='instagram'&&!p.media_url){say('أضف صورة للمنشور أولًا؛ أي إضافة تعيده مسودة لتحصل على الموافقة من جديد.',1);return;}
+  openPGLoading(p,'publish',target);
+  try{const pg=await fetchTargets(target);if(!pg.length){pgSay(target==='instagram'?'لم يظهر حساب إنستقرام احترافي مربوط بصفحة مفوّضة.':'لا توجد صفحات في حسابك.',1);return;}openPG(p,'publish',target);}
+  catch(e){pgSay(PUBERR[e.message]||('تعذر جلب الحسابات: '+e.message),1);}
 }
 $('pgcancel').onclick=closePG;
 $('pgdefault').onclick=async()=>{
-  if(!PG_PAGE)return;const name=pageName(PG_PAGE);
+  if(!PG_PAGE||PG_TARGET==='instagram')return;const name=pageName(PG_PAGE);
   try{AP=await call('/api/autopilot/page',{page_id:PG_PAGE});renderAP();pgSay('الصفحة الافتراضية: '+name);if(PG_MODE==='default')setTimeout(closePG,500);}
   catch(e){pgSay('تعذر حفظ الصفحة: '+e.message,1);}
 };
 $('pgpublish').onclick=async()=>{
   if(!PG||!PG_PAGE)return;const p=PG,name=pageName(PG_PAGE),b=$('pgpublish');b.disabled=true;
   try{
-    const r=await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE});
+    const r=PG_TARGET==='instagram'?await call('/api/meta/instagram/publish',{id:p.id,ig_id:PG_PAGE}):await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE});
     upsert(r.post);closePG();say('نُشر على صفحة '+name);
   }catch(e){
     try{const latest=(await call('/api/posts')).posts.find(x=>x.id===p.id);if(latest){upsert(latest);if(latest.status==='published'){closePG();say('نُشر على صفحة '+name);return;}if(latest.status==='publishing'){pgSay('وصل طلب النشر وما زال قيد التنفيذ؛ انتظر قليلًا قبل أي محاولة أخرى.',1);b.disabled=false;return;}}}
@@ -180,11 +188,18 @@ async function edit(p){
   const t=prompt('عدّل النص',p.text); if(t===null||!t.trim()) return;
   try{const r=await call('/api/posts/update',{id:p.id,text:t});upsert(r.post);}catch(e){say('تعذر الحفظ: '+e.message,1);}
 }
+async function attachMedia(p){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>4*1024*1024){say('الصورة أكبر من 4MB',1);return;}try{say('جاري رفع الصورة…');const data_url=await fileData(f);const m=await call('/api/media/create',{data_url});const r=await call('/api/posts/update',{id:p.id,media_url:m.media_url});upsert(r.post);say(p.status==='approved'?'أُضيفت الصورة وعاد المنشور مسودة للموافقة من جديد':'أُضيفت الصورة');}catch(e){say('تعذر رفع الصورة: '+e.message,1);}};
+  inp.click();
+}
+function fileData(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
+async function uploadMedia(){ const f=$('pm').files&&$('pm').files[0]; if(!f)return null; if(f.size>4*1024*1024)throw new Error('media_size'); say('جاري رفع الصورة…'); const data_url=await fileData(f); const j=await call('/api/media/create',{data_url}); return j.media_url; }
 $('add').onclick=async()=>{
   const text=$('pt').value.trim(); if(!text){say('اكتب نص المنشور أولًا',1);return;}
   const w=$('pw').value?new Date($('pw').value).getTime():null;
-  try{const r=await call('/api/posts/create',{platform:$('pf').value,text,when:w});$('pt').value='';$('pw').value='';say('حُفظ كمسودة');tab='draft';upsert(r.post);}
-  catch(e){say(e.message==='limit'?'وصلت للحد الأقصى (200 منشور)':'تعذر الحفظ: '+e.message,1);}
+  try{const media_url=await uploadMedia(); const r=await call('/api/posts/create',{platform:$('pf').value,text,when:w,media_url});$('pt').value='';$('pw').value='';$('pm').value='';say('حُفظ كمسودة');tab='draft';upsert(r.post);}
+  catch(e){say(e.message==='limit'?'وصلت للحد الأقصى (200 منشور)':e.message==='media_size'?'الصورة أكبر من 4MB':'تعذر الحفظ: '+e.message,1);}
 };
 async function loadAP(){ try{ AP=await call('/api/autopilot/status'); }catch(e){ AP=null; } renderAP(); }
 function renderAP(){

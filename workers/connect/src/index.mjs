@@ -34,6 +34,14 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith('/r/')) return handleRedirect(request, env, url);
+    if (url.pathname.startsWith('/media/')) {
+      const id = url.pathname.split('/')[2] || '';
+      const safe = id.replace(/\.(png|jpe?g|webp)$/i, '');
+      if (!/^[0-9a-f-]{36}$/i.test(safe)) return new Response('not found', { status: 404 });
+      const got = await env.CONNECT_KV.getWithMetadata('media:' + safe, { type: 'arrayBuffer' });
+      if (!got.value) return new Response('not found', { status: 404 });
+      return new Response(got.value, { headers: { 'content-type': (got.metadata && got.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
+    }
     if (url.pathname.startsWith('/auth/') || url.pathname.startsWith('/api/')) return handleAuth(request, env, url);
     if (url.pathname === '/meta/deauthorize' || url.pathname === '/meta/data-deletion') return metaHooks(request, env, url);
     if (url.pathname === '/meta/callback') return metaCallback(request, env, url);
