@@ -67,14 +67,19 @@ async function listPages(env, user, uh) {
     const dbg = await fetch(g + '/debug_token?input_token=' + encodeURIComponent(user), { headers: { Authorization: 'Bearer ' + env.META_APP_ID + '|' + env.META_APP_SECRET } });
     const dj = dbg.ok ? (await dbg.json()).data : null;
     const ids = new Set();
-    for (const gr of ((dj && dj.granular_scopes) || [])) if (String(gr.scope || '').startsWith('pages_')) for (const id of (gr.target_ids || [])) ids.add(String(id));
+    const scopes = [];
+    for (const gr of ((dj && dj.granular_scopes) || [])) if (String(gr.scope || '').startsWith('pages_')) { scopes.push(String(gr.scope) + ':' + String((gr.target_ids || []).length)); for (const id of (gr.target_ids || [])) ids.add(String(id)); }
+    await logEvent(env, uh, 'meta_pages_debug', scopes.join(' | ') || 'no page target ids', 'user', 'meta');
     const have = new Set(pages.map(x => String(x.id)));
     const added = [];
+    const missed = [];
     for (const id of ids) {
       if (have.has(id)) continue;
       const pr = await fetch(g + '/' + encodeURIComponent(id) + '?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
       if (pr.ok) { const pg = await pr.json(); if (pg && pg.id && pg.name) { pages.push({ id: String(pg.id), name: String(pg.name) }); have.add(String(pg.id)); added.push(String(pg.name)); } }
+      else { const pe = await pr.json().catch(() => ({})); missed.push(String((pe.error && (pe.error.code + ' ' + pe.error.message)) || pr.status).slice(0, 80)); }
     }
+    if (missed.length) await logEvent(env, uh, 'meta_pages_direct_failed', missed.join(' | '), 'user', 'meta');
     if (added.length) await logEvent(env, uh, 'meta_pages_recovered', added.join(' | '), 'user', 'meta');
   } catch (e) { /* Keep the API list if token debugging is unavailable. */ }
   return pages;
