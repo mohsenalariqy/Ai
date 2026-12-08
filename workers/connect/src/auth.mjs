@@ -163,6 +163,13 @@ export async function handleAuth(request, env, url) {
     await env.CONNECT_KV.delete('u:' + s.uh);
     await env.CONNECT_KV.delete('s:' + s.sh);
     await wipeMeta(env, s.uh);
+    const sallaMerchant = await env.CONNECT_KV.get('salla_user:' + s.uh);
+    if (sallaMerchant) {
+      await env.CONNECT_KV.delete('salla_user:' + s.uh);
+      await env.CONNECT_KV.delete('salla_owner:' + sallaMerchant);
+      await env.CONNECT_KV.delete('salla:' + sallaMerchant);
+      await env.CONNECT_KV.delete('salla_email:' + await sha(s.u.email));
+    }
     { let c; do { const l = await env.CONNECT_KV.list({ prefix: 'l:', cursor: c }); for (const k of l.keys) { const v = await env.CONNECT_KV.get(k.name, 'json'); if (v && v.uh === s.uh) await env.CONNECT_KV.delete(k.name); } c = l.list_complete ? null : l.cursor; } while (c); }
     await env.CONNECT_KV.delete('i:' + s.uh);
     await env.CONNECT_KV.delete('ac:' + s.uh + ':' + new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10));
