@@ -1,5 +1,5 @@
 // Autopilot for ORGANIC posts only. Rules (product decision by the owner):
-//  - first 7 days after signup: every post needs the user's explicit approval (mode 'trial');
+//  - first 7 days after signup, or after a recorded client/brand trial start: every post needs the user's explicit approval (mode 'trial');
 //  - after that, and only if the user gave one-time consent at signup/settings, scheduled organic Facebook posts publish themselves;
 //  - paid/sponsored content has no automatic path at all; the user can pause at any time; every automatic post is logged; daily cap applies.
 import { J, session, limited } from './auth.mjs';
@@ -9,7 +9,7 @@ import { dec, ready, ver } from './meta.mjs';
 const dayKey = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
 
 export function statusOf(u, now = Date.now(), usedToday = 0) {
-  const start = Date.parse(u.created || '') || now;
+  const start = Date.parse(u.autopilot_trial_started_at || u.created || '') || now;
   return { mode: publishMode(u, now), consent: Boolean(u.autopilot_consent_at), paused: Boolean(u.autopilot_paused), trial_ends: start + TRIAL_MS, cap: DAILY_AUTO_CAP, used_today: usedToday, page_id: u.autopilot_page_id || null };
 }
 async function usedToday(env, uh, now) {

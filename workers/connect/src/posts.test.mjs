@@ -17,6 +17,7 @@ import { publishMode, canAutoPublish, TRIAL_MS } from './posts.mjs';
 const t0 = Date.parse('2026-12-08T00:00:00Z');
 assert.equal(publishMode({ created: new Date(t0).toISOString() }, t0 + 9 * 864e5), 'manual', 'no consent: always manual');
 assert.equal(publishMode({ created: new Date(t0).toISOString(), autopilot_consent_at: 'x' }, t0 + 2 * 864e5), 'trial', 'week one: trial');
+assert.equal(publishMode({ created: new Date(t0 - 30 * 864e5).toISOString(), autopilot_trial_started_at: new Date(t0).toISOString(), autopilot_consent_at: 'x' }, t0 + 2 * 864e5), 'trial', 'client trial start overrides old account signup');
 assert.equal(publishMode({ created: new Date(t0).toISOString(), autopilot_consent_at: 'x' }, t0 + TRIAL_MS + 1), 'auto', 'after the week with consent');
 assert.equal(publishMode({ created: new Date(t0).toISOString(), autopilot_consent_at: 'x', autopilot_paused: true }, t0 + 9 * 864e5), 'manual', 'paused');
 assert.equal(applyAction({ status: 'draft' }, 'schedule').status, 'scheduled');

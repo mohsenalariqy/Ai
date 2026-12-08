@@ -21,12 +21,13 @@ export function applyAction(post, action) {
   return { ...post, status: to };
 }
 // Publishing mode, computed on the server only. Organic posts only; paid/sponsored never auto-publish.
-// manual: every post needs the user's explicit approval. trial: first 7 days after signup (manual).
+// manual: every post needs the user's explicit approval. trial: first 7 days after signup, or after a
+// client/brand-specific trial start when one is recorded (manual).
 // auto: only after the user's one-time consent, after the trial week, and while not paused.
 export const TRIAL_MS = 7 * 864e5;
 export function publishMode(u, now = Date.now()) {
   if (!u || !u.autopilot_consent_at || u.autopilot_paused) return 'manual';
-  const start = Date.parse(u.created || '') || now;
+  const start = Date.parse(u.autopilot_trial_started_at || u.created || '') || now;
   return now < start + TRIAL_MS ? 'trial' : 'auto';
 }
 export const DAILY_AUTO_CAP = 3;
