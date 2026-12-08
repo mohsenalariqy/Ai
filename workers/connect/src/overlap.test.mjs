@@ -28,3 +28,20 @@ const rs = await Promise.all([runDaily(env, noon), runDaily(env, noon)]);
 console.log(JSON.stringify(rs));
 const rep = JSON.parse(store.get('rv:U1:latest')); console.log(JSON.stringify({ problems: rep.problems.map(p => p.code), decisions: rep.decisions.length, learned: rep.learned.enough }));
 console.log('overlap test done');
+
+// Safety: queued posts never send after pause, consent withdrawal or disconnect (meta record removed)
+async function scenario(name, mutate) {
+  store.clear();
+  store.set('u:U1', JSON.stringify({ created: new Date(now - 10 * 864e5).toISOString(), autopilot_consent_at: new Date(now - 9 * 864e5).toISOString(), autopilot_page_id: '123' }));
+  store.set('meta:U1', JSON.stringify({ iv: b64(iv), ct: b64(ct) }));
+  store.set('p:U1:1', JSON.stringify({ id: '1', platform: 'facebook', text: 'queued', status: 'scheduled', kind: 'organic', when: now - 1000, created: 1 }));
+  mutate();
+  feeds = 0; await runAutopilot(env, now);
+  const p = JSON.parse(store.get('p:U1:1'));
+  assert.equal(feeds, 0, name + ': nothing sent'); assert.notEqual(p.status, 'published', name);
+  console.log(name, 'ok ->', p.status, p.auto_note || '');
+}
+await scenario('paused', () => { const u = JSON.parse(store.get('u:U1')); u.autopilot_paused = true; store.set('u:U1', JSON.stringify(u)); });
+await scenario('consent withdrawn', () => { const u = JSON.parse(store.get('u:U1')); u.autopilot_consent_at = null; store.set('u:U1', JSON.stringify(u)); });
+await scenario('disconnected', () => { store.delete('meta:U1'); });
+await scenario('account deleted', () => { store.delete('u:U1'); });

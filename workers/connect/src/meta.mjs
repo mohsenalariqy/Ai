@@ -84,6 +84,7 @@ export async function handleMeta(request, env, url) {
   }
   if (p === '/api/meta/disconnect') {
     await wipeMeta(env, s.uh);
+    { const l = await env.CONNECT_KV.list({ prefix: 'p:' + s.uh + ':', limit: 1000 }); for (const k of l.keys) { const x = await env.CONNECT_KV.get(k.name, 'json'); if (x && x.status === 'scheduled') await env.CONNECT_KV.put(k.name, JSON.stringify({ ...x, status: 'draft', auto_note: 'not_linked', updated: Date.now() })); } }
     return J(env, request, { ok: true });
   }
   if (p === '/api/meta/pages' || p === '/api/meta/publish') {
