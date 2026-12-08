@@ -73,6 +73,7 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <p class="desc" id="sstat">منتجاتك وأقسامك وطلباتك: الوكيل يقرأها ويحلل أداءها.</p>
 <div class="pending" id="spend">نستكمل تفعيل تطبيق سلة خلال ساعات. جرّب ربط جوجل الآن، ويصلك تنبيه فور جاهزية سلة.</div>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من سلة (OAuth)</div>
+<div id="sres"></div>
 <div class="det" id="d-salla"><b>يقرأ:</b><ul><li>المنتجات والأقسام والطلبات</li></ul><b>يعدّل (بموافقتك):</b><ul><li>الأوصاف وتنظيم المتجر</li></ul><b>للمتاجر القائمة:</b> وضع «حماية فقط» بلا أي تعديل.<br><b>قطع الربط:</b> من تطبيقات متجرك في سلة أو من صفحة <a href="delete.html">الحذف</a>.</div>
 <div class="btns"><button id="sbtn">اربط</button><button id="sout" class="ghost" style="display:none">قطع الربط</button><button class="ghost" data-det="d-salla">تفاصيل</button></div></div>
 
@@ -262,7 +263,17 @@ $('sbtn').onclick = () => { if(needOk()) location.href = SALLA_START; };
     $('sstat').innerHTML = '<span class="ok">✓ مرتبط</span> — ' + (name ? 'متجر «' + esc(name) + '»' : 'متجرك') + ' — الوكيل يقرأ منتجاتك وطلباتك ويحللها';
     $('sbtn').textContent = 'إعادة الربط';
     $('sout').style.display = '';
+    summary();
   };
+  async function summary(){
+    const TK=localStorage.getItem('mt_session'); if(!TK)return;
+    try{
+      const r=await fetch(API+'/api/salla/summary',{headers:{Authorization:'Bearer '+TK}}); if(!r.ok)return;
+      const j=await r.json(); const products=j.products||[], orders=j.orders||[], store=j.store||{};
+      const pname=x=>esc(x.name||x.title||x.id||'');
+      $('sres').innerHTML='<div class="res"><b>المتجر:</b> '+esc(store.name||'')+(store.status?' — '+esc(store.status):'')+'<br><b>آخر المنتجات:</b><ul>'+(products.slice(0,5).map(x=>'<li>'+pname(x)+'</li>').join('')||'<li>لا توجد منتجات بعد</li>')+'</ul><b>الطلبات المقروءة:</b> '+orders.length+'</div>';
+    }catch(e){}
+  }
   async function status(attempts){
     const TK=localStorage.getItem('mt_session');
     if(!TK){ $('sstat').textContent='سجّل دخولك إلى المنصة أولًا ثم اربط سلة.'; return; }
