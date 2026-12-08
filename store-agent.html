@@ -45,7 +45,7 @@ $('f').onsubmit=async e=>{
  if(!channels.length){$('err').textContent='اختر قناة تسويقية واحدة على الأقل.';return}
  $('err').textContent='';localStorage.setItem('mt_intake',JSON.stringify(d));$('start').disabled=true;$('start').textContent='جارٍ الحفظ…';
  if(tok()){try{await fetch(API+'/api/brain/intake',{method:'POST',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify(d)})}catch(x){}}
- location.href='onboard.html';
+ location.href='setup-assets.html';
 };
 </script>
 </body></html>

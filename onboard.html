@@ -24,7 +24,16 @@ async function svgToPng(svg){
   try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const c=document.createElement('canvas');c.width=1080;c.height=1080;c.getContext('2d').drawImage(img,0,0);return c.toDataURL('image/png')}
   finally{URL.revokeObjectURL(url)}
 }
+async function preparedSetupPost(channel){
+  let ids={};try{ids=JSON.parse(localStorage.getItem('mt_setup_posts')||'{}')}catch(e){}
+  const id=ids[channel];if(!id)return null;
+  const list=await call('/api/posts');const p=(list.posts||[]).find(x=>x.id===id&&x.platform===channel);
+  if(!p)return null;
+  if(p.status==='draft'){await call('/api/posts/action',{method:'POST',body:JSON.stringify({id:p.id,action:'submit'})})}
+  return p;
+}
 async function prepare(channel){
+  const setup=await preparedSetupPost(channel);if(setup)return setup;
   const j=await call('/api/brain/onboarding?channel='+channel);
   if(j.existing_post){const p=j.existing_post;if(p.status==='draft'){await call('/api/posts/action',{method:'POST',body:JSON.stringify({id:p.id,action:'submit'})})}return p}
   const texts=(j.samples||[]).map(x=>'- '+String(x.caption||'').slice(0,300)).filter(Boolean).join('\n');

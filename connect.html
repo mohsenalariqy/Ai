@@ -101,14 +101,14 @@ button[disabled]{background:#1a2230;color:var(--muted);cursor:default}
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div id="igres"></div>
 <div class="det" id="d-ig"><b>يقرأ:</b><ul><li>الحساب والمحتوى والأداء</li></ul><b>ينشر (بموافقتك على كل نص وصورة):</b><ul><li>صور وفيديوهات الحساب الاحترافي</li></ul><b>الشرط:</b> حساب Professional مربوط بصفحة فيسبوك. إن لم يكونا مربوطين، لا يمكن ربطهما عبر API؛ سنعرض خطوات الربط ونفحصها من داخل المنصة.</div>
-<div class="btns"><button id="igbtn">اربط</button><button id="igout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
+<div class="btns"><button id="igbtn">اربط</button><button id="igout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><a href="setup-assets.html">جهّز حسابًا جديدًا</a><button class="ghost" data-det="d-ig">تفاصيل</button></div></div>
 
 <div class="card" data-name="فيسبوك facebook ميتا" data-cat="social mkt" data-order="4" id="c-fb">
 <div class="top"><span class="bd">API</span><div class="ic">f</div><h3>فيسبوك<span class="chip soon">تجريبي</span></h3></div>
 <p class="desc" id="fbstat">ربط حسابك عبر تسجيل دخول ميتا الرسمي. بعد أول ربط يحلل الحساب ويقترح أول منشور بصورة للموافقة.</p>
 <div class="meth"><b>الطريقة:</b> تسجيل دخول رسمي من ميتا (OAuth)</div>
 <div class="det" id="d-fb"><b>يقرأ:</b><ul><li>الصفحة والمنشورات والأداء</li></ul><b>ينشر (بموافقتك):</b><ul><li>منشورات الصفحة</li></ul></div>
-<div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
+<div class="btns"><button id="fbbtn">اربط</button><button id="fbout" class="ghost" style="display:none">قطع الربط</button><a href="store-agent.html">ابدأ</a><a href="setup-assets.html">جهّز صفحة جديدة</a><button class="ghost" data-det="d-fb">تفاصيل</button></div></div>
 
 <div class="card" data-name="تيكتوك tiktok" data-cat="social" data-order="5">
 <div class="top"><span class="bd">API</span><div class="ic">♪</div><h3>تيكتوك<span class="chip later">قريبًا</span></h3></div>
@@ -424,6 +424,9 @@ layout();
   function add(cls,txt){const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;log.append(d);log.scrollTop=log.scrollHeight;return d;}
   async function ask(txt){
     txt=String(txt||'').trim(); if(!txt)return;
+    if(/(إنشاء|انشاء|أنشئ|اعمل|افتح).*(صفحة|حساب)|ما (عندي|لدي).*(صفحة|حساب)|لا (أملك|املك).*(صفحة|حساب)/.test(txt)){
+      q.value=''; add('me',txt); add('bot','لا ننشئ صفحة فيسبوك أو حساب إنستقرام العادي من داخل التطبيق في وضع ميتا الحالي. افتح صفحة «تجهيز الصفحات» من زر «جهّز صفحة جديدة»: سأقترح الاسم والتصنيف والنبذة والصور وأول منشور، تراجعها وتعدلها وتوافق عليها، ثم تنشئ الحسابات يدويًا بخطوات قصيرة، وبعدها أربطها وأكتشفها تلقائيًا. لا يُنشر شيء قبل موافقتك.'); return;
+    }
     q.value=''; send.disabled=true; add('me',txt); const wait=add('bot','…');
     try{
       const r=await fetch(CONNECT_API+'/api/brain/chat',{method:'POST',headers:{Authorization:'Bearer '+(localStorage.getItem('mt_session')||sessionStorage.getItem('mt_session')||''),'Content-Type':'application/json'},body:JSON.stringify({message:txt,history:hist})});
