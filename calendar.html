@@ -52,7 +52,7 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 </style>
 </head>
 <body>
-<header><h1>تقويم المحتوى</h1><span class="v">رؤية 2030</span><a href="app.html">← لوحتي</a></header>
+<header><h1>تقويم المحتوى</h1><span class="v">رؤية 2030</span><span class="v" style="color:#7fb0ff;border-color:#7fb0ff">picker-2</span><a href="app.html">← لوحتي</a></header>
 <main>
 <div class="note"><b>الدورة:</b> مسودة ← بانتظار الموافقة ← معتمد أو مرفوض. <b>الاعتماد لا ينشر شيئًا</b>: المنشور المعتمد يبقى جاهزًا فقط، ولا يخرج لأي منصة إلا بإجراء منفصل وموافقتك الصريحة. أي تعديل بعد التقديم أو الاعتماد يعيده إلى مسودة. الاستثناء الوحيد: إن فعّلت النشر التلقائي، تُنشر المنشورات العضوية المجدولة تلقائيًا بعد أسبوع التجربة (انظر الإعداد أعلاه).</div>
 
@@ -145,13 +145,19 @@ function renderPG(){
 }
 async function fetchPages(){PAGES=(await call('/api/meta/pages')).pages||[];return PAGES;}
 function openPG(p,mode){PG=p;PG_MODE=mode;PG_PAGE=(AP&&AP.page_id&&PAGES.some(x=>x.id===AP.page_id))?AP.page_id:'';$('pg').hidden=false;renderPG();}
+function openPGLoading(p,mode){
+  PG=p;PG_MODE=mode;PG_PAGE='';$('pg').hidden=false;$('pgtitle').textContent=mode==='publish'?'اختر صفحة فيسبوك لهذا المنشور':'اختر الصفحة الافتراضية لهذا الربط';
+  $('pgnote').textContent='جارٍ جلب صفحات فيسبوك…';$('pgpost').hidden=true;$('pglist').replaceChildren();$('pgpublish').disabled=true;$('pgdefault').disabled=true;pgSay('');
+}
 async function chooseDefaultPage(){
-  try{const pg=await fetchPages();if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}openPG(null,'default');}
-  catch(e){say(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
+  openPGLoading(null,'default');
+  try{const pg=await fetchPages();if(!pg.length){pgSay('لا توجد صفحات في حسابك.',1);return;}openPG(null,'default');}
+  catch(e){pgSay(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
 }
 async function publish(p){
-  try{const pg=await fetchPages();if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}openPG(p,'publish');}
-  catch(e){say(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
+  openPGLoading(p,'publish');
+  try{const pg=await fetchPages();if(!pg.length){pgSay('لا توجد صفحات في حسابك.',1);return;}openPG(p,'publish');}
+  catch(e){pgSay(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
 }
 $('pgcancel').onclick=closePG;
 $('pgdefault').onclick=async()=>{

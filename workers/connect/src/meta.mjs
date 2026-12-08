@@ -96,7 +96,7 @@ export async function handleMeta(request, env, url) {
     let user; try { user = JSON.parse(await dec(rec, env.TOKEN_ENC_KEY)).access_token; } catch (e) { return J(env, request, { error: 'token' }, 500); }
     const g = 'https://graph.facebook.com/' + ver(env);
     const r = await fetch(g + '/me/accounts?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
-    if (!r.ok) { const er = await r.json().catch(() => ({})); if (er.error && er.error.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
+    if (!r.ok) { const er = await r.json().catch(() => ({})); await logEvent(env, s.uh, 'meta_pages_failed', String((er.error && (er.error.code + ' ' + er.error.message)) || r.status).slice(0, 120), 'user', 'meta'); if (er.error && er.error.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
     const pages = ((await r.json()).data || []);
     if (p === '/api/meta/pages') { await logEvent(env, s.uh, 'meta_pages_listed', pages.map(x => x.name).join(' | '), 'user', 'meta'); return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) }); }
     // Publish ONE already-approved post. Never publishes anything else.
@@ -105,6 +105,7 @@ export async function handleMeta(request, env, url) {
     const key = 'p:' + s.uh + ':' + String(b.id || '');
     const post = await env.CONNECT_KV.get(key, 'json');
     if (!post) return J(env, request, { error: 'not_found' }, 404);
+    await logEvent(env, s.uh, 'meta_publish_attempt', (b.dry_run ? 'dry_run ' : 'publish ') + post.id, 'user', 'meta');
     if (!canPublish(post)) return J(env, request, { error: 'not_publishable', status: post.status, platform: post.platform }, 409);
     const page = pages.find(x => x.id === String(b.page_id || (pages.length === 1 ? pages[0].id : '')));
     if (!page) return J(env, request, { error: 'choose_page', pages: pages.map(x => ({ id: x.id, name: x.name })) }, 409);
