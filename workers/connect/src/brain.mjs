@@ -111,7 +111,7 @@ export async function collectMetrics(env, uh, u, posts, now) {
     const m = { ts: now, likes: (j.likes && j.likes.summary && j.likes.summary.total_count) || 0, comments: (j.comments && j.comments.summary && j.comments.summary.total_count) || 0, shares: (j.shares && j.shares.count) || 0, views: null };
     const iv = await fetch(g + '/' + p.remote_id + '/insights?metric=post_media_view', { headers: { Authorization: 'Bearer ' + pt.token } });
     if (iv.ok) { const ij = await iv.json().catch(() => ({})); const v = ij.data && ij.data[0] && ij.data[0].values && ij.data[0].values[0]; if (v) m.views = v.value; }
-    await env.CONNECT_KV.put('m:' + uh + ':' + p.id, JSON.stringify(m), { expirationTtl: 90 * 864e5 });
+    await env.CONNECT_KV.put('m:' + uh + ':' + p.id, JSON.stringify(m), { expirationTtl: 90 * 86400 });
     n++;
   }
   return { linked: true, collected: n };
@@ -149,7 +149,7 @@ export async function reviewUser(env, uh, u, now = Date.now()) {
     }
   }
   const report = { ts: now, day: dayKey(now), linked: Boolean(mres.linked), problems: found.problems, opportunities: found.opportunities, learned, decisions, posts_total: posts.length, metrics_collected: mres.collected || 0 };
-  await env.CONNECT_KV.put('rv:' + uh + ':latest', JSON.stringify(report), { expirationTtl: 90 * 864e5 });
+  await env.CONNECT_KV.put('rv:' + uh + ':latest', JSON.stringify(report), { expirationTtl: 90 * 86400 });
   await logEvent(env, uh, 'daily_review', found.problems.length + ' مشكلة، ' + decisions.length + ' قرار', 'agent', 'brain');
   return report;
 }
@@ -206,7 +206,7 @@ export async function handleRedirect(request, env, url) {
   if (!BOT.test(request.headers.get('user-agent') || '')) {
     const k = 'ck:' + l.uh + ':' + dayKey(Date.now()) + ':' + (l.post || '-');
     const cur = await env.CONNECT_KV.get(k, 'json');
-    await env.CONNECT_KV.put(k, JSON.stringify({ n: ((cur && cur.n) || 0) + 1 }), { expirationTtl: 400 * 864e5 });
+    await env.CONNECT_KV.put(k, JSON.stringify({ n: ((cur && cur.n) || 0) + 1 }), { expirationTtl: 400 * 86400 });
   }
   return Response.redirect(l.url, 302);
 }
