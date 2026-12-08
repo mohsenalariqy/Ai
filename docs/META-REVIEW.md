@@ -23,7 +23,7 @@ Allowed-usage statement: the app posts only content the Page admin wrote or gene
 5. In the explicit Page picker, choose the Page by name (pages_show_list), optionally save it as the connection default, then press the Publish button that names the selected Page (pages_manage_posts).
 6. Open the Facebook Page in another tab and show the published post.
 7. Click Disconnect; show status "not linked". Show delete.html and privacy.html.
-Current app-side segment: `/downloads/rv/smart-marketer-app-flow-en-v2.mp4` (36 seconds, 223 KB) shows the draft → submit → approve → explicit Page picker → published flow. The final submission video still needs Mohsen's continuous recording of the real Facebook consent screens and the real Page post.
+Current app-side segment prepared separately: `smart-marketer-app-flow-en-v2.mp4` (36 seconds, 223 KB) shows the draft → submit → approve → explicit Page picker → published flow. The final submission video still needs Mohsen's continuous recording of the real Facebook consent screens and the real Page post.
 
 ## 4. Review notes (paste in the notes box)
 "The app is a marketing assistant for merchants. Test steps: 1) sign in with the test account provided in the credentials field; 2) open Connect > Facebook > Connect and log in with the Facebook test user; 3) open Calendar, create a draft, Submit, Approve; 4) choose the Page and click Publish; 5) verify the post on the Page. All UI text is Arabic; each step has an English caption in the screencast. Data deletion: privacy.html and delete.html, callbacks /meta/deauthorize and /meta/data-deletion."
