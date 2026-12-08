@@ -62,7 +62,7 @@ export async function handleMeta(request, env, url) {
     const left = rec && rec.expires_at ? rec.expires_at - Date.now() : null;
     return J(env, request, { configured: ready(env), linked: Boolean(rec), name: rec ? rec.name : null, linked_at: rec ? rec.linked_at : null, expires_at: rec ? rec.expires_at || null : null, needs_relink: left !== null && left < 7 * 864e5 });
   }
-  if (request.method !== 'POST') return J(env, request, { error: 'method' }, 405);
+  if (request.method !== 'POST' && !(p === '/api/meta/pages' && request.method === 'GET')) return J(env, request, { error: 'method' }, 405);
   if (p === '/api/meta/start') {
     if (!ready(env)) return J(env, request, { error: 'not_configured' }, 503);
     if (await limited(env, request, 'ms', 20)) return J(env, request, { error: 'rate' }, 429);
