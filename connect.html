@@ -392,6 +392,7 @@ layout();
   const q=new URLSearchParams(location.search), isIg=q.get('ch')==='ig';
   async function accounts(){ const r=await fetch(API+'/api/meta/instagram/accounts',{headers:H}); if(!r.ok) return; const j=await r.json(); if(j.accounts&&j.accounts.length){ res.innerHTML='<div class="res"><b>حسابات إنستقرام المتاحة:</b><ul>'+j.accounts.map(x=>'<li>@'+esc(x.username||x.id)+' — عبر صفحة '+esc(x.page_name)+'</li>').join('')+'</ul></div>'; } else res.innerHTML='<div class="res">لم يظهر حساب إنستقرام احترافي مربوط بصفحة مفوّضة بعد.</div>'; }
   async function status(){ if(!TK) return; try{ const r=await fetch(API+'/api/meta/instagram/status',{headers:H}); if(!r.ok) return; const j=await r.json();
+    if(j.configured){ const chip=st.closest('.card')&&st.closest('.card').querySelector('.chip.soon'); chip&&(chip.style.display='none'); }
     if(j.linked){ st.textContent='مرتبط'+(j.name?(' بحساب ميتا: '+j.name):'')+'. لا ننشر شيئًا دون موافقتك.'; o.style.display=''; b.style.display='none'; const card=res.closest('.card'); card&&card.classList.add('conn'); accounts(); layout&&layout(); }
     else if(!j.configured) st.textContent='الربط الرسمي جاهز في المنصة وينتظر إعداد Configuration الخاص بإنستقرام في ميتا.'; }catch(e){} }
   b.onclick=async()=>{ if(!needOk()) return; if(!TK){ location.href='signup.html'; return; }
