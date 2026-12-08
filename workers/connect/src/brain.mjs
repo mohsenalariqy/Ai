@@ -185,14 +185,15 @@ async function graphJson(g, path, token) {
 
 const GEMINI_PROXY = 'https://gemini-proxy.itmamsa3.workers.dev';
 const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const GEMINI_CHAT_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
 
 async function geminiChat(env, history, uid) {
   const system = 'أنت مساعد داخل منصة المسوق الذكي. أجب بالعربية باختصار ووضوح، واشرح أي خطوة أو ميزة يسأل عنها العميل. القواعد الأساسية: يربط العميل فيسبوك أو إنستقرام أو جوجل، يضغط ابدأ، يعمل التحليل في الخلفية، ثم يراجع أول منشور بصورة ويعتمد أو يعدل. لا يُنشر أي شيء ولا يُنفق أي مبلغ قبل موافقة العميل الصريحة. المتاح الآن: ربط جوجل وميتا، تحليل أول حساب واقتراح أول منشور، تقويم المحتوى والموافقات، وكيل المحتوى، تصميم الهوية وصفحات الهبوط، فحص الظهور في مساعدات الذكاء، وسجل نشاط بأرقام حقيقية. سلة قيد التفعيل. ميزات الحملات المدفوعة والنشر الواسع والتقارير المتقدمة قريبة أو تحتاج اعتمادًا وموافقة منفصلة، فلا تقدمها كمتاحة. إذا لم تكن متأكدًا من حالة ميزة قل ذلك بدل التخمين. لا تطلب كلمات مرور أو معلومات حساسة، ولا تدّعِ تنفيذ إجراء لم يحدث.';
   const contents = history.slice(-8).map(x => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(x.text || '').slice(0, 2000) }] })).filter(x => x.parts[0].text);
-  for (const model of GEMINI_MODELS) {
+  for (const model of GEMINI_CHAT_MODELS) {
     try {
       const target = GEMINI_PROXY + '/v1beta/models/' + model + ':generateContent';
-      const init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Origin': env.PAGES_ORIGIN, 'x-mt-uid': uid }, body: JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 0.3, maxOutputTokens: 700 } }), signal: AbortSignal.timeout(45000) };
+      const init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Origin': env.PAGES_ORIGIN, 'x-mt-uid': uid }, body: JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 0.2, maxOutputTokens: 1200 } }), signal: AbortSignal.timeout(45000) };
       const r = env.GEMINI_PROXY ? await env.GEMINI_PROXY.fetch(target, init) : await fetch(target, init);
       if (!r.ok) continue;
       const j = await r.json();
