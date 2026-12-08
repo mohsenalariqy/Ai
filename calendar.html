@@ -44,6 +44,10 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 .txt{white-space:pre-wrap;font-size:14px;line-height:1.8;margin:4px 0 10px}
 .act{display:flex;gap:8px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:24px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal[hidden]{display:none}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;width:100%;max-width:540px;max-height:86vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.sheet h2{font-size:16px;margin:0 0 8px}.pageopt{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--ink);text-align:right}.pageopt.sel{border-color:var(--ok);background:#0f2a1c}.pageopt .dot{width:18px;height:18px;border:1px solid var(--muted);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--ok);font-weight:900}.pageopt.sel .dot{border-color:var(--ok)}.preview{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.7;margin:10px 0;max-height:110px;overflow:auto;padding:10px;white-space:pre-wrap}
+@media(max-width:560px){.modal{align-items:flex-end;padding:0}.sheet{border-radius:18px 18px 0 0;max-height:92vh}}
 #msg{font-size:13px;margin-top:8px;min-height:18px}
 </style>
 </head>
@@ -63,13 +67,23 @@ button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
 </main>
+<div class="modal" id="pg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pgtitle">
+    <h2 id="pgtitle">اختر صفحة فيسبوك</h2>
+    <div class="note" id="pgnote"></div>
+    <div class="preview" id="pgpost" hidden></div>
+    <div id="pglist"></div>
+    <div id="pgmsg"></div>
+    <div class="act" style="margin-top:12px"><button class="ok" id="pgpublish">انشر الآن على الصفحة المختارة</button><button class="g" id="pgdefault">احفظ كصفحة افتراضية للربط</button><button class="bad" id="pgcancel">إلغاء</button></div>
+  </div>
+</div>
 <script>
 const API='https://connect.itmamsa3.workers.dev';
 const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem('mt_session')||'';
 const PN={instagram:'إنستقرام',facebook:'فيسبوك',tiktok:'تيكتوك',snapchat:'سناب شات',threads:'Threads',x:'X',linkedin:'LinkedIn'};
 const SN={draft:'مسودة',pending:'بانتظار الموافقة',approved:'معتمد (لم يُنشر)',scheduled:'مجدول للنشر التلقائي',publishing:'قيد النشر',rejected:'مرفوض',published:'منشور'};
-let posts=[],tab='all',AP=null;
+let posts=[],tab='all',AP=null,PAGES=[],PG=null,PG_MODE='publish',PG_PAGE='';
 const AN={paused_by_user:'أوقفت النشر التلقائي',consent_revoked:'ألغيت الموافقة',not_linked:'فيسبوك غير مربوط',choose_page:'لم تختر صفحة للنشر التلقائي',page_token:'تعذر الوصول للصفحة',publish_failed_190:'انتهت صلاحية الربط',uncertain_check_page:'تعذر التأكد هل نُشر، افحص الصفحة قبل إعادة المحاولة'};
 async function call(path,body){
   const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -115,20 +129,44 @@ function render(){
   });
 }
 const PUBERR={not_linked:'اربط حساب فيسبوك أولًا من صفحة اربط.',relink:'انتهت صلاحية الربط، أعد ربط فيسبوك من صفحة اربط.',pages_permission:'ميتا لم تمنح صلاحية قراءة الصفحات بعد لهذا الحساب.',page_token:'تعذر الحصول على إذن الصفحة.',publish_failed:'رفضت ميتا النشر.',not_configured:'ربط ميتا غير مفعّل.',not_publishable:'هذا المنشور غير معتمد للنشر.'};
-async function publish(p){
-  try{
-    let page_id;
-    try{ await call('/api/meta/publish',{id:p.id,dry_run:true}); }
-    catch(e){ if(e.message!=='choose_page') throw e; }
-    const pg=(await call('/api/meta/pages')).pages||[];
-    if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}
-    if(pg.length===1) page_id=pg[0].id; else { const k=parseInt(prompt('اختر رقم الصفحة:\n'+pg.map((x,i)=>(i+1)+') '+x.name).join('\n')),10); if(!pg[k-1]) return; page_id=pg[k-1].id; }
-    const name=pg.find(x=>x.id===page_id).name;
-    if(!confirm('سيُنشر هذا النص الآن على صفحة «'+name+'»:\n\n'+p.text+'\n\nمتأكد؟')) return;
-    const r=await call('/api/meta/publish',{id:p.id,page_id});
-    upsert(r.post); say('نُشر على صفحة '+name);
-  }catch(e){ say(PUBERR[e.message]||('تعذر النشر: '+e.message),1); }
+function pageName(id){const p=PAGES.find(x=>x.id===id);return p?p.name:'';}
+function pgSay(t,bad){const m=$('pgmsg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)';}
+function closePG(){$('pg').hidden=true;PG=null;PG_PAGE='';pgSay('');}
+function renderPG(){
+  $('pgtitle').textContent=PG_MODE==='publish'?'اختر صفحة فيسبوك لهذا المنشور':'اختر الصفحة الافتراضية لهذا الربط';
+  const def=AP&&AP.page_id?pageName(AP.page_id):'';
+  $('pgnote').textContent=PG_MODE==='publish'?(def?'الصفحة الافتراضية محددة مسبقًا، ويمكنك تغييرها لهذا المنشور.':'اختر الصفحة بالاسم قبل النشر؛ لن يُنشر شيء قبل ضغط زر النشر هنا.'):'ستُقترح هذه الصفحة عند كل نشر أو جدولة تلقائية، ويمكنك تغييرها لأي منشور قبل النشر.';
+  const pv=$('pgpost'); if(PG_MODE==='publish'&&PG){pv.hidden=false;pv.textContent=PG.text;} else pv.hidden=true;
+  const L=$('pglist');L.replaceChildren();
+  PAGES.forEach(pg=>{const b=document.createElement('button');b.type='button';b.className='pageopt'+(pg.id===PG_PAGE?' sel':'');const d=document.createElement('span');d.className='dot';d.textContent=pg.id===PG_PAGE?'✓':'';const n=document.createElement('span');n.textContent=pg.name;b.append(d,n);b.onclick=()=>{PG_PAGE=pg.id;pgSay('');renderPG();};L.append(b);});
+  const sel=pageName(PG_PAGE);
+  const pub=$('pgpublish');pub.hidden=PG_MODE!=='publish';pub.disabled=!sel;pub.textContent=sel?('انشر الآن على «'+sel+'»'):'انشر الآن على الصفحة المختارة';
+  const df=$('pgdefault');df.disabled=!sel;df.textContent=PG_MODE==='publish'?'احفظها كصفحة افتراضية للربط':'احفظ الصفحة الافتراضية';
 }
+async function fetchPages(){PAGES=(await call('/api/meta/pages')).pages||[];return PAGES;}
+function openPG(p,mode){PG=p;PG_MODE=mode;PG_PAGE=(AP&&AP.page_id&&PAGES.some(x=>x.id===AP.page_id))?AP.page_id:'';$('pg').hidden=false;renderPG();}
+async function chooseDefaultPage(){
+  try{const pg=await fetchPages();if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}openPG(null,'default');}
+  catch(e){say(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
+}
+async function publish(p){
+  try{const pg=await fetchPages();if(!pg.length){say('لا توجد صفحات في حسابك.',1);return;}openPG(p,'publish');}
+  catch(e){say(PUBERR[e.message]||('تعذر جلب الصفحات: '+e.message),1);}
+}
+$('pgcancel').onclick=closePG;
+$('pgdefault').onclick=async()=>{
+  if(!PG_PAGE)return;const name=pageName(PG_PAGE);
+  try{AP=await call('/api/autopilot/page',{page_id:PG_PAGE});renderAP();pgSay('الصفحة الافتراضية: '+name);if(PG_MODE==='default')setTimeout(closePG,500);}
+  catch(e){pgSay('تعذر حفظ الصفحة: '+e.message,1);}
+};
+$('pgpublish').onclick=async()=>{
+  if(!PG||!PG_PAGE)return;const p=PG,name=pageName(PG_PAGE),b=$('pgpublish');b.disabled=true;
+  try{
+    await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE,dry_run:true});
+    const r=await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE});
+    upsert(r.post);closePG();say('نُشر على صفحة '+name);
+  }catch(e){pgSay(PUBERR[e.message]||('تعذر النشر: '+e.message),1);b.disabled=false;}
+};
 async function edit(p){
   const t=prompt('عدّل النص',p.text); if(t===null||!t.trim()) return;
   try{const r=await call('/api/posts/update',{id:p.id,text:t});upsert(r.post);}catch(e){say('تعذر الحفظ: '+e.message,1);}
@@ -150,18 +188,21 @@ function renderAP(){
   if(!AP.consent){
     e.append(T('النشر: بموافقتك على كل منشور. ',1),T('يمكنك تفعيل النشر التلقائي للمنشورات العضوية بعد أسبوع التجربة (حتى '+ends+'). الإعلانات والحملات المدفوعة لا تُنشر ولا تبدأ إلا بموافقتك الصريحة دائمًا.'));
     Bn('فعّل النشر التلقائي بعد أسبوع التجربة','',()=>{ if(confirm('بعد أسبوع التجربة ينشر الوكيل المنشورات العضوية المجدولة تلقائيًا على صفحتك (حتى '+AP.cap+' يوميًا). الإعلانات المدفوعة لا تبدأ إلا بموافقتي. أستطيع الإيقاف في أي وقت. أوافق؟')) set('/api/autopilot/consent',{consent:true}); });
+    Bn('اختر الصفحة الافتراضية للربط','g',chooseDefaultPage);
   } else if(AP.paused){
     e.append(T('النشر التلقائي موقوف. ',1),T('كل منشور بموافقتك الآن.'));
     Bn('استأنف النشر التلقائي','',()=>set('/api/autopilot/pause',{paused:false}));
+    Bn('اختر الصفحة الافتراضية للربط','g',chooseDefaultPage);
     Bn('ألغِ موافقة النشر التلقائي','bad',()=>{ if(confirm('إلغاء الموافقة؟')) set('/api/autopilot/revoke'); });
   } else if(AP.mode==='trial'){
     e.append(T('أسبوع التجربة: ',1),T('كل منشور بموافقتك حتى '+ends+'. بعدها ينشر الوكيل المنشورات العضوية المجدولة تلقائيًا (موافقتك محفوظة). الإعلانات المدفوعة بموافقتك دائمًا.'));
     Bn('أوقف النشر التلقائي','g',()=>set('/api/autopilot/pause',{paused:true}));
+    Bn('اختر الصفحة الافتراضية للربط','g',chooseDefaultPage);
   } else {
     e.append(T('النشر التلقائي يعمل ',1),T('للمنشورات العضوية المجدولة على فيسبوك (حتى '+AP.cap+' يوميًا؛ نُشر اليوم '+AP.used_today+'). الإعلانات المدفوعة بموافقتك دائمًا. كل نشر تلقائي مسجّل ويظهر بوسم «نشره الوكيل».'));
     Bn('أوقف النشر التلقائي','bad',()=>{ if(confirm('إيقاف النشر التلقائي؟ كل المجدول يعود مسودة.')) set('/api/autopilot/pause',{paused:true}); });
-    Bn('اختر صفحة النشر التلقائي','g',async()=>{ try{ const pg=(await call('/api/meta/pages')).pages||[]; if(!pg.length){say('لا توجد صفحات. اربط فيسبوك أولًا.',1);return;} let i=0; if(pg.length>1){ i=parseInt(prompt('اختر رقم الصفحة:\n'+pg.map((x,k)=>(k+1)+') '+x.name).join('\n')),10)-1; if(!pg[i])return; } await set('/api/autopilot/page',{page_id:pg[i].id}); say('الصفحة المختارة: '+pg[i].name); }catch(x){say('تعذر: '+x.message,1);} });
-    if(AP.page_id){const d=document.createElement('span');d.className='m2';d.textContent=' صفحة محددة.';e.append(d);} else {const d=document.createElement('span');d.style.color='var(--warn)';d.textContent=' اختر الصفحة قبل أول نشر.';e.append(d);}
+    Bn('اختر الصفحة الافتراضية للربط','g',chooseDefaultPage);
+    if(AP.page_id){const d=document.createElement('span');d.className='m2';d.textContent=' الصفحة الافتراضية: '+(pageName(AP.page_id)||'محددة');e.append(d);} else {const d=document.createElement('span');d.style.color='var(--warn)';d.textContent=' اختر الصفحة قبل أول نشر.';e.append(d);}
   }
   e.append(R);
 }

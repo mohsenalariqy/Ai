@@ -98,7 +98,7 @@ export async function handleMeta(request, env, url) {
     const r = await fetch(g + '/me/accounts?fields=id,name', { headers: { Authorization: 'Bearer ' + user } });
     if (!r.ok) { const er = await r.json().catch(() => ({})); if (er.error && er.error.code === 190) return J(env, request, { error: 'relink' }, 401); return J(env, request, { error: 'pages_permission', hint: 'pages_show_list' }, 403); }
     const pages = ((await r.json()).data || []);
-    if (p === '/api/meta/pages') return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) });
+    if (p === '/api/meta/pages') { await logEvent(env, s.uh, 'meta_pages_listed', pages.map(x => x.name).join(' | '), 'user', 'meta'); return J(env, request, { pages: pages.map(x => ({ id: x.id, name: x.name })) }); }
     // Publish ONE already-approved post. Never publishes anything else.
     if (await limited(env, request, 'mp', 20)) return J(env, request, { error: 'rate' }, 429);
     let b; try { b = await request.json(); } catch (e) { return J(env, request, { error: 'bad' }, 400); }
