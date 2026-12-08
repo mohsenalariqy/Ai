@@ -168,10 +168,13 @@ $('pgdefault').onclick=async()=>{
 $('pgpublish').onclick=async()=>{
   if(!PG||!PG_PAGE)return;const p=PG,name=pageName(PG_PAGE),b=$('pgpublish');b.disabled=true;
   try{
-    await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE,dry_run:true});
     const r=await call('/api/meta/publish',{id:p.id,page_id:PG_PAGE});
     upsert(r.post);closePG();say('نُشر على صفحة '+name);
-  }catch(e){pgSay(PUBERR[e.message]||('تعذر النشر: '+e.message),1);b.disabled=false;}
+  }catch(e){
+    try{const latest=(await call('/api/posts')).posts.find(x=>x.id===p.id);if(latest){upsert(latest);if(latest.status==='published'){closePG();say('نُشر على صفحة '+name);return;}if(latest.status==='publishing'){pgSay('وصل طلب النشر وما زال قيد التنفيذ؛ انتظر قليلًا قبل أي محاولة أخرى.',1);b.disabled=false;return;}}}
+    catch(_){ }
+    pgSay(PUBERR[e.message]||(e.message==='Failed to fetch'?'لم يصل طلب النشر للخادم. تحقق من الاتصال ثم أعد المحاولة لهذا المنشور فقط.':'تعذر النشر: '+e.message),1);b.disabled=false;
+  }
 };
 async function edit(p){
   const t=prompt('عدّل النص',p.text); if(t===null||!t.trim()) return;
